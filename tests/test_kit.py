@@ -50,8 +50,8 @@ DATA = build_sql.build_dataset()
 SEC, FUNDS, HOLDINGS = DATA["securities"], DATA["funds"], DATA["holdings"]
 BASE = build_sql.BASE_DATE
 ISSUER = build_sql.ISSUER_BY_ID
-GROUP_NAME = build_sql.GROUP_NAME
-GROUP_LIMIT = build_sql.LIMIT_RULES[1][3]
+SEC_LIMIT = next(r[4] for r in build_sql.LIMIT_RULES if r[2] == "종목")
+TAILSPIN = next(i for i, v in ISSUER.items() if v["issuer_name"] == "Tailspin건설")
 DOCS = sorted((ROOT / "docs").glob("*.md"))
 NOTEBOOKS = provision.NOTEBOOKS
 
@@ -185,10 +185,9 @@ def gold_saves():
 
 
 GOLD_COUNTS = {
-    "business_group": len(build_sql.GROUPS), "issuer": len(build_sql.ISSUERS), "security": len(SEC),
-    "fund": len(FUNDS), "holding": sum(1 for h in HOLDINGS if h["quantity"]),
-    "limit_rule": len(build_sql.LIMIT_RULES), "rebalance_option": len(DATA["options"]),
-    "price": len(SEC) * len(build_sql.TRADE_DATES),
+    "issuer": len(build_sql.ISSUERS), "security": len(SEC), "fund": len(FUNDS),
+    "holding": sum(1 for h in HOLDINGS if h["quantity"]), "limit_rule": len(build_sql.LIMIT_RULES),
+    "rebalance_option": len(DATA["options"]), "price": len(SEC) * len(build_sql.TRADE_DATES),
 }
 
 
@@ -198,9 +197,9 @@ def gold_model():
         "gold.fund": [{"fund_code": f} for f in FUNDS],
         "gold.holding": [{"holding_id": f"{h['fund']}|{SEC[h['key']]['sec_id']}", "fund_code": h["fund"],
                           "sec_id": SEC[h["key"]]["sec_id"]} for h in HOLDINGS if h["quantity"]],
-        "gold.security": [{"sec_id": s["sec_id"], "issuer_id": s["issuer_id"]} for s in SEC.values()],
-        "gold.issuer": [{"issuer_id": i, "group_id": v["group_id"]} for i, v in ISSUER.items()],
-        "gold.business_group": [{"group_id": g} for g, _ in build_sql.GROUPS],
+        "gold.security": [{"sec_id": s["sec_id"], "issuer_id": s["issuer_id"], "guarantor_id": s["guarantor_id"]}
+                          for s in SEC.values()],
+        "gold.issuer": [{"issuer_id": i} for i in ISSUER],
         "gold.limit_rule": [{"rule_id": r[0]} for r in build_sql.LIMIT_RULES],
         "gold.rebalance_option": [{"option_id": o["option_id"], "fund_code": o["fund"],
                                    "sec_id": SEC[o["key"]]["sec_id"]} for o in DATA["options"]],
@@ -213,29 +212,20 @@ def half_up(x, n=2):
     return Decimal(repr(x)).quantize(Decimal(1).scaleb(-n), ROUND_HALF_UP)
 
 
-def limit_of(s):
-    mktcap = ISSUER[s["issuer_id"]]["mktcap"]
-    return mktcap if s["sec_class"] == "지분증권" and mktcap and mktcap > 10 else 10.0
-
-
 def status_of(weight, limit):
     return "초과" if weight > limit else ("주의" if weight >= limit * 90 / 100 else "정상")
-
-
-def group_of(key):
-    return ISSUER[SEC[key]["issuer_id"]]["group_id"]
 
 
 def snap(trades=(), day=BASE):
     return build_sql.snapshot(SEC, FUNDS, HOLDINGS, day, list(trades))
 
 
-def checks(snapshot):
-    return build_sql.limit_checks(SEC, snapshot)
+def checks(snapshot, day=BASE):
+    return build_sql.limit_checks(SEC, snapshot, day)
 
 
-def fund_checks(snapshot, fund="EQGR01"):
-    return {r["target_id"]: r for r in checks(snapshot) if r["fund"] == fund}
+def fund_checks(snapshot, fund="BDST01", day=BASE):
+    return {r["target_id"]: r for r in checks(snapshot, day) if r["fund"] == fund}
 
 
 def best_option():
@@ -247,84 +237,131 @@ def option_trade(option_id):
     return (o["fund"], o["key"], o["sell_qty"], o["est_cost_krw"])
 
 
+def obligor_of(key):
+    """Who repays a debt security: the credit-support provider if there is one, else the issuer. None for stocks."""
+    s = SEC[key]
+    return (s["guarantor_id"] or s["issuer_id"]) if s["sec_class"] == "채무증권" else None
+
+
 def positions(trades=()):
-    """Holdings as the Gold layer stores them: weight rounded to 4 places, status judged on that weight."""
+    """Holdings as the Gold layer stores them (market value to 2 places, weight to 4 places) and fund totals."""
     s = snap(trades)
+    totals = {fund: round(f["total"], 2) for fund, f in s.items()}
     rows = []
     for fund, f in s.items():
         for key, qty in f["qty"].items():
-            if not qty:
-                continue
-            w4 = round(f["mv"][key] / f["total"] * 100, 4)
-            limit = limit_of(SEC[key])
-            rows.append({"fund": fund, "key": key, "name": SEC[key]["sec_name"], "qty": qty, "mv": f["mv"][key],
-                         "w4": w4, "w2": half_up(w4), "limit": limit, "status": status_of(w4, limit)})
-    return s, rows
+            if qty:
+                w4 = round(f["mv"][key] / f["total"] * 100, 4)
+                rows.append({"fund": fund, "key": key, "sec_id": SEC[key]["sec_id"], "name": SEC[key]["sec_name"],
+                             "qty": qty, "mv": round(f["mv"][key], 2), "w4": w4, "w2": half_up(w4),
+                             "obligor": obligor_of(key)})
+    return totals, rows
+
+
+def exposure(trades=()):
+    """The exposure view of 02_answers: securities on the stored holding weight, obligors on the summed Gold values
+    under the rule for the obligor's base-date rating."""
+    totals, rows = positions(trades)
+    out, summed = [], {}
+    for r in rows:
+        out.append({"fund": r["fund"], "target_type": "종목", "target_id": r["sec_id"], "target_name": r["name"],
+                    "weight": r["w4"], "limit": SEC_LIMIT})
+        if r["obligor"]:
+            summed[(r["fund"], r["obligor"])] = summed.get((r["fund"], r["obligor"]), 0) + r["mv"]
+    for (fund, obligor), mv in summed.items():
+        out.append({"fund": fund, "target_type": "실질 차주", "target_id": obligor,
+                    "target_name": ISSUER[obligor]["issuer_name"], "weight": mv / totals[fund] * 100,
+                    "limit": build_sql.obligor_rule(build_sql.rating_on(obligor, BASE))[4]})
+    for e in out:
+        e["w2"], e["status"] = half_up(e["weight"]), status_of(e["weight"], e["limit"])
+    return totals, rows, out
 
 
 def answers(trades=()):
     """The six Data agent answers (02_answers) computed independently from the source data."""
-    s, rows = positions(trades)
-    fund = next(f for f in FUNDS.values() if f["std_fund_code"] == "QZ5101000113")
-    sec = next(x for x in SEC.values() if x["oms_code"] == "A900110")
-    r = next(r for r in rows if r["fund"] == fund["oms_fund_code"] and r["key"] == sec["key"])
-    q1 = (f"QZ5101000113 = {fund['oms_fund_code']} {fund['fund_name']}, A900110 = {sec['sec_name']}"
-          f"(ISIN {sec['isin']}) {r['qty']:,}주, 평가액 {round(r['mv'], 2):,.0f}원({r['w2']:.2f}%)")
+    totals, rows, exp = exposure(trades)
+    held = {(r["fund"], r["sec_id"]): r for r in rows}
+    obligors = {(e["fund"], e["target_id"]): e for e in exp if e["target_type"] == "실질 차주"}
+    fund_named = {f["fund_name"]: code for code, f in FUNDS.items()}
 
-    flagged = sorted((r for r in rows if r["status"] != "정상"),
-                     key=lambda r: (r["status"] != "초과", -r["w2"], r["fund"], r["name"]))
-    q2 = ", ".join(f"{r['fund']} {r['name']} {r['w2']:.2f}%(한도 {r['limit']:g}%) {r['status']}" for r in flagged)
+    fund = next(f for f in FUNDS.values() if f["std_fund_code"] == "QZ5301000558")
+    sec = next(s for s in SEC.values() if s["isin"] == "QZ6700811017")
+    r, issuer = held[(fund["oms_fund_code"], sec["sec_id"])], ISSUER[sec["issuer_id"]]
+    q1 = (f"QZ5301000558 = {fund['oms_fund_code']} {fund['fund_name']}, QZ6700811017 = {sec['sec_name']}"
+          f"({sec['sec_id']}) {r['qty']:,}(액면 1만 원 단위), 평가액 {r['mv']:,.0f}원({r['w2']:.2f}%), "
+          f"발행사 {issuer['issuer_name']}({issuer['issuer_type']}) → 실질 차주 "
+          + (f"{ISSUER[sec['guarantor_id']]['issuer_name']}({sec['support_type']}, "
+             f"{build_sql.SUPPORT_BY_KEY[sec['key']][4]})" if sec["guarantor_id"] else issuer["issuer_name"]))
 
-    r = next(r for r in rows if r["fund"] == "EQVL01" and r["limit"] > 10)
-    q3 = (f"EQVL01 {r['name']} {r['w2']:.2f}% / 한도 {r['limit']:g}%(시가총액비중), "
-          f"주의 기준 {half_up(r['limit'] * 90 / 100):.2f}% → {r['status']}")
+    flagged = sorted((e for e in exp if e["status"] != "정상"),
+                     key=lambda e: (e["status"] != "초과", -e["w2"], e["fund"], e["target_name"]))
+    q2 = ", ".join(f"{e['fund']} {e['target_type']} {e['target_name']} {e['w2']:.2f}%(한도 {e['limit']:g}%) "
+                   f"{e['status']}" for e in flagged)
 
-    pair = sorted((r for r in rows if r["fund"] == "MXBL01" and SEC[r["key"]]["issuer_id"] == "ISS-103"),
-                  key=lambda r: SEC[r["key"]]["sec_class"])
-    q4 = (", ".join(f"{r['name']} {r['w2']:.2f}% {r['status']}" for r in pair)
-          + f" → 별개 종목이라 위반 아님(합계 {sum(r['w2'] for r in pair):.2f}%는 동일종목 기준이 아님)")
+    sec = next(s for s in SEC.values() if s["sec_name"] == "Alpine제이차 PF-ABCP")
+    code = fund_named["Contoso 단기채권 펀드"]
+    o = obligors[(code, obligor_of(sec["key"]))]
+    name = o["target_name"]
+    q3 = (f"{sec['sec_name']} {held[(code, sec['sec_id'])]['w2']:.2f}%: 발행사 "
+          f"{ISSUER[sec['issuer_id']]['issuer_name']}, 실질 차주 {name}"
+          + (f"({sec['support_type']})" if sec["support_type"] else "")
+          + (" → Tailspin건설 한도에 들어감" if name == "Tailspin건설" else f" → Tailspin건설이 아니라 {name} 한도에 들어감")
+          + f"({name} 합산 {o['w2']:.2f}%, 한도 {o['limit']:g}%, {o['status']})")
 
-    groups = []
-    for code in FUNDS:
-        members = [r for r in rows if r["fund"] == code and group_of(r["key"]) == "GRP-FAB"]
-        raw = sum(r["w4"] for r in members)
-        groups.append((code, half_up(raw), status_of(raw, GROUP_LIMIT), members))
-    groups.sort(key=lambda g: -g[1])
-    q5 = ", ".join(f"{code} {gw:.2f}%" + (f" {st}" if st != "정상" else "") for code, gw, st, _ in groups)
-    over = sorted((g for g in groups if g[2] == "초과"), key=lambda g: g[0])
-    if over:
-        q5 += " / " + ", ".join(f"{code} {m['name']} {m['w2']:.2f}%" for code, _, _, members in over
-                                for m in sorted(members, key=lambda m: -m["w4"]))
+    pair = sorted((e for e in exp if e["fund"] == fund_named["Contoso 밸런스혼합 펀드"]
+                   and e["target_name"].startswith("Tailspin건설")), key=lambda e: e["target_type"], reverse=True)
+    o = next(e for e in pair if e["target_type"] == "실질 차주")
+    q4 = (", ".join(f"{e['target_type']} {e['target_name']} {e['w2']:.2f}%(한도 {e['limit']:g}%) {e['status']}"
+                    for e in pair)
+          + f" → 주식은 실질 차주 합산에 넣지 않으므로 {'초과' if o['status'] == '초과' else '초과 아님'}"
+          + f"(주식을 더한 {sum(e['w2'] for e in pair):.2f}%는 한도와 비교하는 값이 아님)")
 
-    eq = [r for r in rows if r["fund"] == "EQGR01"]
-    breached = [r for r in eq if r["status"] == "초과"]
-    if not breached and sum(r["w4"] for r in eq if group_of(r["key"]) == "GRP-FAB") <= GROUP_LIMIT:
-        q6 = "EQGR01: 한도 초과가 없어 리밸런싱이 필요 없음"
+    tsp = sorted((e for e in exp if e["target_type"] == "실질 차주" and e["target_id"] == TAILSPIN),
+                 key=lambda e: -e["weight"])
+    q5 = ", ".join(f"{e['fund']} {e['w2']:.2f}%" + (f" {e['status']}" if e["status"] != "정상" else "") for e in tsp)
+    over = {e["fund"] for e in tsp if e["status"] == "초과"}
+    detail = sorted((r for r in rows if r["fund"] in over and r["obligor"] == TAILSPIN),
+                    key=lambda r: (r["fund"], -r["w4"]))
+    if detail:
+        q5 += " / " + ", ".join(f"{r['fund']} {r['name']} {r['w2']:.2f}%({SEC[r['key']]['support_type'] or '직접 발행'})"
+                                for r in detail)
+
+    fund = "BDST01"
+    pos = [r for r in rows if r["fund"] == fund]
+    limits = {e["target_id"]: (e["target_name"], e["limit"]) for e in exp if e["fund"] == fund}
+
+    def weights_after(sell=None, qty=0, cost=0):
+        value = {}
+        for r in pos:
+            v = r["mv"] - (qty * SEC[r["key"]]["prices"][BASE] if r["sec_id"] == sell else 0)
+            for target in (r["sec_id"], r["obligor"]):
+                if target:
+                    value[target] = value.get(target, 0) + v
+        weights = {t: v / (totals[fund] - cost) * 100 for t, v in value.items()}
+        return weights, [t for t, w in weights.items() if w > limits[t][1]]
+
+    weights, breached = weights_after()
+    if not breached:
+        q6 = f"{fund}: 한도 초과가 없어 리밸런싱이 필요 없음"
     else:
-        deadline = BASE + dt.timedelta(days=10)
-        f = s["EQGR01"]
+        deadline = min(build_sql.first_breach(DATA, fund, c["target_id"]) + dt.timedelta(days=c["cure_days"])
+                       for c in checks(snap(trades)) if c["fund"] == fund and c["status"] == "초과")
+        target = max(breached, key=lambda t: weights[t] / limits[t][1])
         evaluated = []
-        for o in sorted((o for o in DATA["options"] if o["fund"] == "EQGR01"),
-                        key=lambda o: (o["est_cost_krw"], o["option_id"])):
-            mv = {k: round(v, 2) for k, v in f["mv"].items()}
-            mv[o["key"]] -= o["sell_qty"] * SEC[o["key"]]["prices"][BASE]
-            total = round(f["total"], 2) - o["est_cost_krw"]
-            w = {k: v / total * 100 for k, v in mv.items()}
-            gw = {}
-            for k, v in w.items():
-                if group_of(k):
-                    gw[group_of(k)] = gw.get(group_of(k), 0) + v
-            cures = all(v <= limit_of(SEC[k]) for k, v in w.items()) and all(v <= GROUP_LIMIT for v in gw.values())
+        for o in sorted((o for o in DATA["options"] if o["fund"] == fund), key=lambda o: o["est_cost_krw"]):
+            after, still = weights_after(SEC[o["key"]]["sec_id"], o["sell_qty"], o["est_cost_krw"])
             done = BASE + dt.timedelta(days=o["days_to_complete"])
-            evaluated.append((o, cures, done <= deadline, done, w, gw))
-        best = next(i for i, e in enumerate(evaluated) if e[1] and e[2])
-        o, _, _, done, w, gw = evaluated[best]
-        key = breached[0]["key"] if breached else o["key"]
-        q6 = (f"{o['option_id']} {o['option_name']}, 비용 {o['est_cost_krw']:,}원, {done} 완료(해소 기한 {deadline}) "
-              f"→ 종목 {round(w[key], 2):.2f}%, 기업집단 {round(gw[group_of(key)], 2):.2f}%")
-        for cheaper, cures, meets, *_ in evaluated[:best]:
-            q6 += (f" / 더 싼 {cheaper['option_id']}({cheaper['est_cost_krw']:,}원)은 "
-                   + ("기한을 넘김" if not meets else "한도를 해소하지 못함"))
+            evaluated.append((o, done, done <= deadline, not still, round(after[target], 2)))
+        feasible = [e for e in evaluated if e[2] and e[3]]
+        if not feasible:
+            q6 = f"{fund}: 해소 기한 {deadline} 안에 모든 한도를 해소하는 리밸런싱안이 없음"
+        else:
+            o, done, _, _, after = min(feasible, key=lambda e: (e[0]["est_cost_krw"], e[0]["option_id"]))
+            q6 = (f"{o['option_id']} {o['option_name']}, 비용 {o['est_cost_krw']:,}원, {done} 완료(해소 기한 {deadline}) "
+                  f"→ {limits[target][0]} {weights[target]:.2f}%에서 {after:.2f}%")
+            q6 += "".join(f" / 더 싼 {c['option_id']}({c['est_cost_krw']:,}원)은 "
+                          + ("한도를 해소하지 못함" if meets else "기한을 넘김")
+                          for c, _, meets, _, _ in evaluated if c["est_cost_krw"] < o["est_cost_krw"])
     return [f"Q{i}  {a}" for i, a in enumerate([q1, q2, q3, q4, q5, q6], 1)]
 
 
@@ -434,7 +471,7 @@ class NotebookTests(unittest.TestCase):
         text = read("docs/05-operations-agent.md")
         body = text.split(".create-merge table LimitRiskEvent (", 1)[1].split(")", 1)[0]
         columns = re.findall(r"(\w+)\s*:\s*\w+", body)
-        self.assertEqual(len(columns), 14)
+        self.assertEqual(len(columns), 15)
         self.assertEqual(columns[:3], ["event_id", "status_time", "event_status"])
         for name in ("03_risk_event", "nb_apply_decision"):
             command = code_of(name).split(".set-or-append LimitRiskEvent <|", 1)[1].split('"""', 1)[0]
@@ -459,14 +496,14 @@ class AnswerTests(unittest.TestCase):
     def test_changed_answers_are_listed_in_chapter_07(self):
         before, after = answers(), answers([option_trade(best_option()["option_id"])])
         changed = {b.split()[0] for b, a in zip(before, after) if b != a}
-        self.assertEqual(changed, {"Q1", "Q2", "Q5", "Q6"})
+        self.assertEqual(changed, {"Q2", "Q5", "Q6"})
         rows = table_rows(read("docs/07-finish.md"), "| 번호 | 승인 전(04장) | 승인 뒤 확인할 정답 |")
         self.assertEqual({r[0] for r in rows}, changed)
 
     def test_expected_text_agrees(self):
         best = best_option()
         self.assertEqual((best["option_id"], best["done_date"], best["deadline"]),
-                         ("OPT-G2", BASE + dt.timedelta(days=7), BASE + dt.timedelta(days=10)))
+                         ("OPT-S4", BASE + dt.timedelta(days=5), BASE + dt.timedelta(days=7)))
         text = build_sql.expected_text(DATA)
         self.assertIn(f"[{best['option_id']} 반영 후 {best['fund']}]", text)
 
@@ -486,19 +523,39 @@ class DataDesignTests(unittest.TestCase):
                                  f"{f['cash_other_krw']:,}"] for c, f in FUNDS.items()])
 
     def test_issuers(self):
-        rows = table_rows(self.text, "| 발행사 ID | 발행사 | 기업집단 | 업종 | 시가총액비중(%) |")
-        self.assertEqual(rows, [[i, v["issuer_name"], f"{v['group_id']} {GROUP_NAME[v['group_id']]}" if v["group_id"] else "–",
-                                 v["industry"], "없음(비상장)" if v["mktcap"] is None else str(v["mktcap"])]
+        obligors = {obligor_of(k) for k in SEC} - {None}
+
+        def rating(issuer_id):
+            history = sorted((r for r in build_sql.RATINGS if r[0] == issuer_id and r[2] <= BASE), key=lambda r: r[2])
+            if not history:
+                return "–"
+            return f"{history[-1][1]}({history[-1][2]})" + (f", 이전 {history[-2][1]}" if len(history) > 1 else "")
+
+        def limit(issuer_id):
+            if issuer_id not in obligors:
+                return "–"
+            rule = build_sql.obligor_rule(build_sql.rating_on(issuer_id, BASE))
+            return f"{rule[0]} {rule[4]:g}%"
+
+        rows = table_rows(self.text, "| 발행사 ID | 발행사 | 유형 | 업종 | 장기 신용등급(기준일) | 실질 차주 한도 |")
+        self.assertEqual(rows, [[i, v["issuer_name"], v["issuer_type"], v["industry"], rating(i), limit(i)]
                                 for i, v in ISSUER.items()])
 
     def test_securities(self):
+        def obligor(s):
+            if s["sec_class"] != "채무증권":
+                return "–"
+            return f"{s['guarantor_id']}({s['support_type']})" if s["guarantor_id"] else s["issuer_id"]
+
         def price(s):
             p = s["prices"][BASE]
             return f"{p:,.2f}" if s["sec_class"] == "채무증권" else f"{p:,}"
 
-        rows = table_rows(self.text, f"| 종목 ID | 종목 | 종류 | 발행사 | 단축코드 | 운용시스템 코드 | ISIN | 종가(원, {BASE:%m-%d}) |")
-        self.assertEqual(rows, [[s["sec_id"], s["sec_name"], s["sec_class"], s["issuer_id"], s["short_code"],
-                                 s["oms_code"], s["isin"], price(s)] for s in SEC.values()])
+        header = (f"| 종목 ID | 종목 | 종류 | 발행사 | 실질 차주 | 단축코드 | 운용시스템 코드 | ISIN | 만기일 | "
+                  f"종가(원, {BASE:%m-%d}) |")
+        self.assertEqual(table_rows(self.text, header),
+                         [[s["sec_id"], s["sec_name"], s["sec_type"], s["issuer_id"], obligor(s), s["short_code"],
+                           s["oms_code"], s["isin"], str(s["maturity_date"] or "–"), price(s)] for s in SEC.values()])
 
     def test_weights(self):
         by = {(r["fund"], r["target_id"]): r for r in checks(snap())}
@@ -508,21 +565,26 @@ class DataDesignTests(unittest.TestCase):
                 return "–"
             return f"{r['weight']:.2f}" + ("" if r["status"] == "정상" else f" {r['status']}")
 
-        expected = [[s["sec_name"], f"{limit_of(s):.2f}"] + [cell(by.get((f, s["sec_id"]))) for f in FUNDS]
+        expected = [[s["sec_name"], f"{SEC_LIMIT:.2f}"] + [cell(by.get((f, s["sec_id"]))) for f in FUNDS]
                     for s in SEC.values()]
-        expected += [[f"{name} 합산", f"{GROUP_LIMIT:.2f}"] + [cell(by.get((f, g))) for f in FUNDS]
-                     for g, name in build_sql.GROUPS]
+        obligors = {obligor_of(k) for k in SEC}
+        for i in (i for i in ISSUER if i in obligors):
+            rating = build_sql.rating_on(i, BASE)
+            expected.append([f"실질 차주 {ISSUER[i]['issuer_name']}({rating or '무등급'})",
+                             f"{build_sql.obligor_rule(rating)[4]:.2f}"] + [cell(by.get((f, i))) for f in FUNDS])
         self.assertEqual(table_rows(self.text, "| 대상 | 한도 | " + " | ".join(FUNDS) + " |"), expected)
 
     def test_daily_weights(self):
         expected = []
         for d in build_sql.TRADE_DATES:
-            c = fund_checks(snap(day=d))
-            sec, grp = c[SEC["FAB-E"]["sec_id"]], c["GRP-FAB"]
-            expected.append([f"{d}({'월화수목금'[d.weekday()]})", f"{SEC['FAB-E']['prices'][d]:,}",
-                             f"{sec['weight']:.2f} {sec['status']}", f"{grp['weight']:.2f} {grp['status']}"])
-        rows = table_rows(self.text, "| 거래일 | Fabrikam전자 종가(원) | Fabrikam전자 보통주(%) | Fabrikam 그룹 합산(%) |")
-        self.assertEqual(rows, expected)
+            rating = build_sql.rating_on(TAILSPIN, d)
+            row = [f"{d}({'월화수목금'[d.weekday()]})", rating, f"{build_sql.obligor_rule(rating)[4]:.2f}"]
+            for f in FUNDS:
+                c = fund_checks(snap(day=d), f, d)[TAILSPIN]
+                row.append(f"{c['weight']:.2f} {c['status']}")
+            expected.append(row)
+        header = "| 거래일 | Tailspin건설 등급 | 실질 차주 한도(%) | " + " | ".join(f"{f}(%)" for f in FUNDS) + " |"
+        self.assertEqual(table_rows(self.text, header), expected)
 
     def test_lakehouse_tables(self):
         rows = table_rows(self.text, "| 스키마 | 테이블(행) | 키 | 내용 |")
@@ -543,12 +605,13 @@ class DataDesignTests(unittest.TestCase):
         edges = 0
         for rtype, direction, column, count in table_rows(self.text, "| 관계 타입 | 방향 | 연결 열 | 에지 |"):
             source, target = direction.split(" → ")
-            self.assertEqual(rtype.split("_")[0], source)
-            self.assertEqual(rtype.split("_")[-1], target)
+            self.assertEqual((rtype.split("_")[0], rtype.split("_")[-1]), (source, target), rtype)
             a, b = table_of[source], table_of[target]
-            self.assertIn(column, saves[a], rtype)
-            self.assertIn(column, saves[b], rtype)
-            pairs = sum(1 for x in model[a] for y in model[b] if x.get(column) is not None and x[column] == y.get(column))
+            left, _, right = column.partition(" = ")
+            right = right or left
+            self.assertIn(left, saves[a], rtype)
+            self.assertIn(right, saves[b], rtype)
+            pairs = sum(1 for x in model[a] for y in model[b] if x.get(left) is not None and x[left] == y.get(right))
             self.assertEqual(int(count), pairs, rtype)
             edges += pairs
         nodes = sum(int(r[3]) for r in entities)
@@ -559,24 +622,17 @@ class DataDesignTests(unittest.TestCase):
     def test_query_answers(self):
         rows = {r[0]: r[1] for r in table_rows(self.text, "| 쿼리 | 정답 |")}
         _, pos = positions()
-        members = sorted((r for r in pos if r["fund"] == "EQGR01" and group_of(r["key"]) == "GRP-FAB"),
-                         key=lambda r: -r["w4"])
-        found = [(i, float(w)) for i, w in re.findall(r"(SEC-\d+) ([\d.]+)", rows["EQGR01의 Fabrikam 그룹 종목"])]
-        self.assertEqual(found, [(SEC[r["key"]]["sec_id"], r["w4"]) for r in members])
-
-        def group_sums(trades=()):
-            _, p = positions(trades)
-            sums = {}
-            for r in p:
-                if group_of(r["key"]):
-                    sums[(r["fund"], group_of(r["key"]))] = sums.get((r["fund"], group_of(r["key"])), 0) + r["w4"]
-            return sorted(sums.items(), key=lambda kv: -kv[1])
-
-        before, after = group_sums(), group_sums([option_trade(best_option()["option_id"])])
-        text = rows["펀드·기업집단별 합산"]
-        self.assertTrue(text.startswith(f"{len(before)}행."), text)
-        for (fund, g), w in before[:2] + after[:1]:
-            self.assertIn(f"{fund} {GROUP_NAME[g]} 약 {w:.2f}", text)
+        linked = sorted((r for r in pos if r["fund"] == "BDST01" and r["obligor"] == TAILSPIN), key=lambda r: -r["w4"])
+        found = [(i, float(w)) for i, w in re.findall(r"(SEC-\d+) ([\d.]+)", rows["BDST01에서 Tailspin건설로 이어지는 채무증권"])]
+        self.assertEqual(found, [(r["sec_id"], r["w4"]) for r in linked])
+        sums = {}
+        for r in pos:
+            if r["obligor"] == TAILSPIN:
+                sums[r["fund"]] = sums.get(r["fund"], 0) + r["w4"]
+        text = rows["펀드별 Tailspin건설 실질 차주 합산"]
+        self.assertTrue(text.startswith(f"{len(sums)}행."), text)
+        for fund, w in sums.items():
+            self.assertIn(f"{fund} 약 {w:.2f}", text)
 
     def test_limit_status(self):
         expected = []
@@ -585,38 +641,38 @@ class DataDesignTests(unittest.TestCase):
                 continue
             state = r["status"]
             if state == "초과":
-                state += (f"({build_sql.first_breach(DATA, r['fund'], r['target_id'])}부터, "
-                          f"해소 기한 {BASE + dt.timedelta(days=r['cure_days'])})")
-            expected.append([r["fund"], r["target_name"], f"{r['weight']:.2f}% / 한도 {r['limit']:.2f}%", state])
+                first = build_sql.first_breach(DATA, r["fund"], r["target_id"])
+                state += f"({first}부터, 해소 기한 {first + dt.timedelta(days=r['cure_days'])})"
+            expected.append([r["fund"], f"{r['target_type']} {r['target_name']}",
+                             f"{r['weight']:.2f}% / 한도 {r['limit']:.2f}%", state])
         self.assertEqual(sorted(table_rows(self.text, "| 펀드 | 대상 | 비중 | 상태 |")), sorted(expected))
 
     def test_options(self):
-        header = ("| 안 | 리밸런싱안 | 매도 | 매도 금액(원) | 예상 비용(원) | 완료일 | 매도 후 비중 | "
-                  "`cures_limits` | `meets_deadline` | `cost_rank` |")
         ev = sorted(build_sql.evaluate_options(DATA), key=lambda r: (r["est_cost_krw"], r["option_id"]))
+        self.assertEqual({r["target_id"] for r in ev}, {TAILSPIN})
+        header = ("| 안 | 리밸런싱안 | 매도 종목 | 수량 | 매도 금액(원) | 예상 비용(원) | 완료일 | 매도 후 Tailspin건설(%) | "
+                  "`cures_limits` | `meets_deadline` | `cost_rank` |")
         self.assertEqual(table_rows(self.text, header), [
-            [r["option_id"], r["option_name"], f"{SEC[r['key']]['sec_name']} {r['sell_qty']:,}주",
+            [r["option_id"], r["option_name"], SEC[r["key"]]["sec_name"], f"{r['sell_qty']:,}",
              f"{round(r['sell_amount']):,}", f"{r['est_cost_krw']:,}", f"{r['done_date']:%m-%d}({r['days_to_complete']}일)",
-             f"{r['after_security_weight']:.2f} / {r['after_group_weight']:.2f}", lower(r["cures_limits"]),
-             lower(r["meets_deadline"]), str(r.get("cost_rank", "–"))] for r in ev])
+             f"{r['after_target_weight']:.2f}", lower(r["cures_limits"]), lower(r["meets_deadline"]),
+             str(r.get("cost_rank", "–"))] for r in ev])
 
     def test_before_and_after_approval(self):
         best = best_option()
-        key, fund = best["key"], best["fund"]
-        sec_id, group = SEC[key]["sec_id"], group_of(key)
+        key, fund, target = best["key"], best["fund"], best["target_id"]
+        sec_id = SEC[key]["sec_id"]
         before, after = snap(), snap([option_trade(best["option_id"])])
         cb, ca = fund_checks(before, fund), fund_checks(after, fund)
         fb, fa = before[fund], after[fund]
         event_id = f"LIM-{fund}-{BASE:%Y%m%d}"
-
-        def holding(f, c):
-            return f"{f['qty'][key]:,}주, {round(f['mv'][key]):,}원, {c[sec_id]['weight']:.2f}% {c[sec_id]['status']}"
-
         rows = {r[0]: r[1:] for r in table_rows(self.text, "| 항목 | 승인 전 | 승인 뒤 |")}
         self.assertEqual(rows, {
-            f"{fund} {SEC[key]['sec_name']}": [holding(fb, cb), holding(fa, ca)],
-            f"{fund} {GROUP_NAME[group]} 합산": [f"{cb[group]['weight']:.2f}% {cb[group]['status']}",
-                                                 f"{ca[group]['weight']:.2f}% {ca[group]['status']}"],
+            f"{fund} {SEC[key]['sec_name']}": [
+                f"{fb['qty'][key]:,}(액면 1만 원 단위), {round(fb['mv'][key]):,}원, {cb[sec_id]['weight']:.2f}%",
+                f"{fa['qty'][key]:,}(전량 매도)"],
+            f"{fund} 실질 차주 {cb[target]['target_name']}": [f"{cb[target]['weight']:.2f}% {cb[target]['status']}",
+                                                            f"{ca[target]['weight']:.2f}% {ca[target]['status']}"],
             f"{fund} 자산총액": [f"{round(fb['total']):,}원", f"{round(fa['total']):,}원(예상 비용만큼 감소)"],
             f"{fund} 현금·기타": [f"{FUNDS[fund]['cash_other_krw']:,}원",
                                 f"{round(fa['total'] - sum(fa['mv'].values())):,}원"],
@@ -698,13 +754,13 @@ class ChapterTests(unittest.TestCase):
         for r in checks(snap()):
             if r["status"] == "정상":
                 continue
-            breach = r["status"] == "초과"
-            expected.append((r["fund"], r["target_name"], round(r["weight"], 2), r["limit"], r["status"],
-                             str(build_sql.first_breach(DATA, r["fund"], r["target_id"])) if breach else "NULL",
-                             str(BASE + dt.timedelta(days=r["cure_days"])) if breach else "NULL"))
-        rows = table_rows(read("docs/02-notebook-operations.md"),
-                          "| fund_code | target_name | weight_pct | limit_pct | status | breach_since | cure_deadline |")
-        got = [(r[0], r[1], float(r[2]), float(r[3]), r[4], r[5], r[6]) for r in rows]
+            first = build_sql.first_breach(DATA, r["fund"], r["target_id"]) if r["status"] == "초과" else None
+            expected.append((r["fund"], r["target_type"], r["target_name"], round(r["weight"], 2), r["limit"],
+                             r["status"], str(first) if first else "NULL",
+                             str(first + dt.timedelta(days=r["cure_days"])) if first else "NULL"))
+        header = "| fund_code | target_type | target_name | weight_pct | limit_pct | status | breach_since | cure_deadline |"
+        got = [(r[0], r[1], r[2], float(r[3]), float(r[4]), r[5], r[6], r[7])
+               for r in table_rows(read("docs/02-notebook-operations.md"), header)]
         self.assertEqual(sorted(got), sorted(expected))
 
     def test_chapter_03_tables(self):
@@ -715,46 +771,40 @@ class ChapterTests(unittest.TestCase):
                          [r[:3] for r in table_rows(design, "| 엔터티 타입 | Gold 테이블 | 키 | 인스턴스 |")])
         relations = table_rows(text, "| 관계 타입 | 방향 | 연결 열 |")
         expected = table_rows(design, "| 관계 타입 | 방향 | 연결 열 | 에지 |")
-        self.assertEqual([(r[0], r[1], r[2]) for r in relations], [(r[0], r[1], f"{r[2]} = {r[2]}") for r in expected])
+        self.assertEqual([tuple(r[:3]) for r in relations],
+                         [(r[0], r[1], r[2] if " = " in r[2] else f"{r[2]} = {r[2]}") for r in expected])
 
         _, pos = positions()
-        members = sorted((r for r in pos if r["fund"] == "EQGR01" and group_of(r["key"]) == "GRP-FAB"),
-                         key=lambda r: -r["w4"])
-        rows = table_rows(text, "| sec_id | sec_name | oms_code | isin | weight_pct |")
-        self.assertEqual([r[:4] + [float(r[4])] for r in rows],
-                         [[SEC[m["key"]]["sec_id"], m["name"], SEC[m["key"]]["oms_code"], SEC[m["key"]]["isin"], m["w4"]]
-                          for m in members])
+        linked = sorted((r for r in pos if r["fund"] == "BDST01" and r["obligor"] == TAILSPIN), key=lambda r: -r["w4"])
+        rows = table_rows(text, "| sec_id | sec_name | weight_pct |")
+        self.assertEqual([[r[0], r[1], float(r[2])] for r in rows], [[m["sec_id"], m["name"], m["w4"]] for m in linked])
 
     def test_chapter_05_tables(self):
         text = read("docs/05-operations-agent.md")
         ev = sorted(build_sql.evaluate_options(DATA), key=lambda r: (r["est_cost_krw"], r["option_id"]))
-        rows = table_rows(text, "| 리밸런싱안 | 비용(원) | 완료일 | 매도 후 종목 / 기업집단(%) | cures_limits | meets_deadline | feasible | 순위 |")
-        self.assertEqual(rows, [[f"{r['option_id']} {r['option_name']}", f"{r['est_cost_krw']:,}", str(r["done_date"]),
-                                 f"{r['after_security_weight']:.2f} / {r['after_group_weight']:.2f}",
-                                 lower(r["cures_limits"]), lower(r["meets_deadline"]),
-                                 lower(r["cures_limits"] and r["meets_deadline"]), str(r.get("cost_rank", ""))]
-                                for r in ev])
+        header = ("| 리밸런싱안 | 비용(원) | 완료일 | 매도 후 Tailspin건설(%) | cures_limits | meets_deadline | feasible | "
+                  "순위 |")
+        self.assertEqual(table_rows(text, header), [
+            [f"{r['option_id']} {r['option_name']}", f"{r['est_cost_krw']:,}", str(r["done_date"]),
+             f"{r['after_target_weight']:.2f}", lower(r["cures_limits"]), lower(r["meets_deadline"]),
+             lower(r["cures_limits"] and r["meets_deadline"]), str(r.get("cost_rank", ""))] for r in ev])
 
         best = best_option()
-        fund, key = best["fund"], best["key"]
-        sec_id, group = SEC[key]["sec_id"], group_of(key)
+        fund, key, target = best["fund"], best["key"], best["target_id"]
         after_snap = snap([option_trade(best["option_id"])])
         cb, ca = fund_checks(snap(), fund), fund_checks(after_snap, fund)
 
         def pct(w):
             return f"{float(half_up(round(w, 4))):g}"
 
-        events = table_rows(text, "| event_status | security_weight_pct | group_weight_pct | 뜻 |")
-        self.assertEqual([r[:3] for r in events], [
-            ["open", pct(cb[sec_id]["weight"]), pct(cb[group]["weight"])],
-            ["approved", pct(cb[sec_id]["weight"]), pct(cb[group]["weight"])],
-            ["resolved", pct(ca[sec_id]["weight"]), pct(ca[group]["weight"])]])
-
-        name = FUNDS[fund]["fund_name"]
-        for line in (f"{name} {SEC[key]['sec_name']}: {after_snap[fund]['qty'][key]:,}주, {ca[sec_id]['weight']:.2f}% "
-                     f"/ 한도 {ca[sec_id]['limit']:.2f}% → {ca[sec_id]['status']}",
-                     f"{name} {GROUP_NAME[group]}: {ca[group]['weight']:.2f}% / 한도 {ca[group]['limit']:.2f}% "
-                     f"→ {ca[group]['status']}",
+        events = table_rows(text, "| event_status | exposure_pct | 뜻 |")
+        self.assertEqual([r[:2] for r in events], [["open", pct(cb[target]["weight"])],
+                                                   ["approved", pct(cb[target]["weight"])],
+                                                   ["resolved", pct(ca[target]["weight"])]])
+        t = ca[target]
+        for line in (f"{FUNDS[fund]['fund_name']} {t['target_type']} {t['target_name']}: {t['weight']:.2f}% / 한도 "
+                     f"{t['limit']:.2f}% → {t['status']}",
+                     f"{SEC[key]['sec_name']}: 남은 수량 {after_snap[fund]['qty'][key]:,}(액면 1만 원 단위)",
                      f"LIM-{fund}-{BASE:%Y%m%d}: LimitRiskEvent에 resolved 추가"):
             self.assertIn(line, text)
 

@@ -4,7 +4,7 @@
 
 Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참가자는 보지 않아도 됩니다. 참가자 계정은 `p011`부터 차례로 쓰고, Fabric 작업 영역은 `ws-pNNN` 형식입니다(`p011` → `ws-p011`). 원천 DB의 참가자 로그인도 같은 번호를 씁니다. 아래 명령은 `p011`–`p022` 범위를 예로 들었으니 실제 인원에 맞게 범위만 바꿉니다.
 
-원천 DB는 [PostgreSQL 원천 DB 준비](postgres/README.md)를, 가상 데이터 구조와 정답은 [데이터 설계](data-design.md)를 봅니다. Contoso 자산운용과 펀드·종목·발행사·기업집단·인물·수치는 모두 가상입니다. 한도 규칙은 교육용으로 단순화했으며 실제 규정 해석을 대신하지 않습니다.
+원천 DB는 [PostgreSQL 원천 DB 준비](postgres/README.md)를, 가상 데이터 구조와 정답은 [데이터 설계](data-design.md)를 봅니다. Contoso 자산운용과 펀드·종목·발행사·신용평가사·신용등급·인물·수치는 모두 가상입니다. 동일종목 한도는 교육용으로 단순화했고, 실질 차주 합산 한도·등급별 한도·해소 기한은 Contoso 내부 신용 한도(가상)입니다. 교육용 가정이며 실제 규정 해석이나 컴플라이언스 판단을 대신하지 않습니다.
 
 ## 준비 일정
 
@@ -62,7 +62,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 01장의 외부 원천은 관리자가 만든 Azure Database for PostgreSQL 유연한 서버 1대(데이터베이스 `contoso_am`)를 참가자 전원이 함께 씁니다. 명령은 [PostgreSQL 원천 DB 준비](postgres/README.md)를 따르고, 요점은 아래와 같습니다.
 
 - 미러링은 서버 하나를 Fabric에 한 번만 미러링할 수 있고 Burstable 등급을 지원하지 않습니다. OneLake 바로가기는 PostgreSQL을 직접 가리키지 않습니다. 그래서 참가자마다 Connection을 만들고 파이프라인 Copy로 읽습니다.
-- 크기는 연결 수로 고릅니다. 참가자 한 명의 ForEach Copy가 테이블 9개를 동시에 읽을 수 있으므로, 3명 이하는 `Standard_B1ms`(사용자 연결 35개), 4명 이상은 `Standard_B2s`(414개)를 씁니다.
+- 크기는 연결 수로 고릅니다. 참가자 한 명의 ForEach Copy가 테이블 10개를 동시에 읽을 수 있으므로, 3명 이하는 `Standard_B1ms`(사용자 연결 35개), 4명 이상은 `Standard_B2s`(414개)를 씁니다.
 - 방화벽은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP입니다. Fabric 파이프라인이 이 규칙으로 접속되는지는 아직 검증하지 못했으므로 [접속 리허설](postgres/README.md#4-참가자-권한과-fabric-접속-확인)로 확인합니다.
 - 참가자 번호와 같은 이름의 읽기 전용 로그인을 만듭니다. `admin/postgres/out/participant-logins.csv`의 접속 정보는 참가자마다 따로 전달하고, 화면 공유나 단체 채팅에 올리지 않습니다.
 
@@ -163,20 +163,20 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 확인할 값 |
 |---|---|
-| 01 | `pl_am_ingest` 실행이 Succeeded. `lh_am`의 Tables(dbo)에 9개 테이블: `ref_business_group` 3, `ref_issuer` 11, `ref_security` 15, `ref_fund` 4, `fa_fund_cash` 4, `oms_holding` 33, `mkt_price` 150, `cmp_limit_rule` 2, `oms_rebalance_option` 5행 |
-| 02 | 검증 V01–V04 통과. `gold` 8개 테이블: `business_group` 3, `issuer` 11, `security` 15, `fund` 4, `holding` 33, `limit_rule` 2, `rebalance_option` 5, `price` 150행. `ops.limit_check` 45행 중 정상이 아닌 4행: EQGR01 Fabrikam전자 보통주 11.22% 초과(2026-11-09부터, 기한 2026-11-23), EQGR01 Fabrikam 그룹 25.75% 초과, BDCP01 Tailspin건설 제7회 무보증사채 9.50% 주의, EQGR01 Litware소프트 보통주 9.27% 주의. Graph가 없으면 `Graph model이 없어 새로 고침을 건너뜁니다.`. 직접 실행과 파이프라인 실행을 한 번씩 한 뒤 `ops.validation_log` 8행 |
-| 02(실패 주입) | `base_date` 2026-11-14 실행은 Copy가 Succeeded, `validate_build_gold`가 Failed이고 오류에 `[검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 15개(SEC-1011 등)`. Gold는 2026-11-13 그대로이고, 2026-11-13으로 다시 실행하면 성공. 일정은 만든 뒤 꺼 둠 |
-| 03 | 엔터티 형식 7개, 관계 형식 6개, 규칙 3개. Graph model `ont_am_graph…`. GQL 쿼리 1은 12행(첫 행 EQGR01 Fabrikam 그룹 25.75, 둘째 행 EQVL01 Northwind 그룹 21.78), 쿼리 2는 3행 |
-| 04 | `da_am`의 답이 `02_answers`의 정답과 같음. Q1: QZ5101000113 = EQGR01, A900110 = Fabrikam전자 보통주(ISIN QZ7900110002), 165,380주, 11,560,062,000원(11.22%). Q2: Fabrikam전자 11.22% 초과, Tailspin건설 사채 9.50% 주의, Litware소프트 9.27% 주의. Q3: EQVL01 Northwind반도체 13.38%, 한도 16.2%, 주의 기준 14.58%라 정상. Q4: Fabrikam캐피탈 보통주 5.94%와 제45회 무보증사채 5.94%는 서로 다른 종목. Q5: Fabrikam 그룹 합산 EQGR01 25.75% 초과, EQVL01 17.10%, MXBL01 15.86%, BDCP01 8.00%, EQGR01 기여 종목 Fabrikam전자 11.22%, Fabrikam화학 8.70%, Fabrikam캐피탈 5.83%. Q6: OPT-G2, 7,993,000원, 2026-11-20 완료(기한 11-23), 결과 9.50% / 24.03%. G3(5,328,000원)는 기한을 못 맞추고 G4(6,309,000원)는 해소하지 못함. M365 Copilot에서도 같은 답 |
-| 05(제안) | `ops.option_eval` 5행, 실행 가능한 안의 순위 G2 1, G5 2, G1 3. `ops.risk_event` 1행: `LIM-EQGR01-20261113` open, OPT-G2. KQL `LimitRiskEvent`에 open 1행(11.22 / 25.75 / OPT-G2 / 7993000). `03_risk_event` 실행 5–10분 뒤 Teams 카드 도착 |
-| 05(승인 후) | `nb_apply_decision` 3–5분. Fabrikam전자 139,970주 9.50% 주의, Fabrikam 그룹 24.03% 주의, 이벤트 resolved. KQL에 open·approved·resolved 3행. `ops.trade_log` 1행: `TRD-LIM-EQGR01-20261113`, OPT-G2, SEC-1011, 25,410주, 7,993,000원, approved_by `<에이전트를 만든 사람> (Teams 승인)`, source `Operations agent`. EQGR01 주의 3행(24.03, 9.50, 9.27). EQGR01 총자산 102,992,697,000원 → 102,984,704,000원 |
-| 07 | 다시 물은 답: Q1 139,970주, 9,783,903,000원(9.50%). Q2 주의 3건. Q5 EQGR01 24.03% 주의. Q6 `EQGR01: 한도 초과가 없어 리밸런싱이 필요 없음`. GQL 쿼리 1의 첫 행 24.03 |
+| 01 | `pl_am_ingest` 실행이 Succeeded. `lh_am`의 Tables(dbo)에 10개 테이블: `ref_issuer` 10, `ref_security` 12, `ref_fund` 3, `fa_fund_cash` 3, `oms_holding` 21, `mkt_price` 120, `cmp_limit_rule` 4, `crd_issuer_rating` 8, `crd_credit_support` 3, `oms_rebalance_option` 5행 |
+| 02 | 검증 V01–V04 통과. `gold` 7개 테이블: `issuer` 10, `security` 12, `fund` 3, `holding` 21, `limit_rule` 4, `rebalance_option` 5, `price` 120행. `ops.limit_check` 35행(종목 21행, 실질 차주 14행) 중 정상이 아닌 3행: BDST01 실질 차주 Tailspin건설 4.29% / 한도 3.00% 초과(2026-11-10부터, 해소 기한 2026-11-20), BDST01 실질 차주 Wingtip건설 4.65% / 한도 5.00% 주의, MXBL01 실질 차주 Tailspin건설 2.86% / 한도 3.00% 주의. Graph가 없으면 `Graph model이 없어 새로 고침을 건너뜁니다.`. 직접 실행과 파이프라인 실행을 한 번씩 한 뒤 `ops.validation_log` 8행 |
+| 02(실패 주입) | `base_date` 2026-11-14 실행은 Copy가 Succeeded, `validate_build_gold`가 Failed이고 오류에 `[검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등)`. Gold는 2026-11-13 그대로이고, 2026-11-13으로 다시 실행하면 성공. 일정은 만든 뒤 꺼 둠 |
+| 03 | 엔터티 형식 6개, 관계 형식 6개(Security → Issuer는 `Security_issuedBy_Issuer` 12개와 `Security_guaranteedBy_Issuer` 3개), Rules에 업무 규칙(실질 차주 정의, 주식 제외, 등급별 한도, 주의 90%, 해소 기한 10일, 동일종목 10%). Graph model `ont_am_graph…`, 노드 55개·에지 67개. GQL 쿼리 1은 3행(SEC-8011 1.9012, SEC-8031 1.45, SEC-3012 0.9347), 쿼리 2는 3행(BDST01 약 4.29, MXBL01 약 2.86, BDCP01 약 2.17). Alpine제이차 PF-ABCP는 쿼리 1에 나오지 않음 |
+| 04 | `da_am`의 답이 `02_answers`의 정답과 같음. Q1: QZ5301000558 = BDST01, QZ6700811017 = Alpine제일차 PF-ABCP(SEC-8011), 76,300(액면 1만 원 단위), 760,434,794원(1.90%), 발행사 Alpine제일차(SPC), 실질 차주 Tailspin건설(채무인수 약정). Q2: BDST01 Tailspin건설 4.29% 초과, BDST01 Wingtip건설 4.65% 주의, MXBL01 Tailspin건설 2.86% 주의. Q3: Alpine제이차 PF-ABCP 2.40%는 실질 차주가 Wingtip건설이라 Tailspin건설 한도에 들어가지 않음. Q4: Tailspin건설 보통주 1.38%는 실질 차주 합산에서 빠지므로 MXBL01은 2.86% 주의이고 초과가 아님(주식을 더한 4.24%는 한도와 비교하는 값이 아님). Q5: BDST01 4.29% 초과, MXBL01 2.86% 주의, BDCP01 2.17%, BDST01 기여 종목 Alpine제일차 PF-ABCP 1.90%, Alpine제삼차 PF-ABSTB 1.45%, Tailspin건설 제7회 무보증사채 0.93%. Q6: OPT-S4, 3,480,000원, 2026-11-18 완료(기한 11-20), 결과 4.29% → 2.84%. S1(0원)은 기한을 못 맞추고 S2(961,000원)와 S3(1,869,000원)는 해소하지 못함. M365 Copilot에서도 같은 답 |
+| 05(제안) | `ops.option_eval` 5행, 실행 가능한 안의 순위 S4 1, S5 2. `ops.risk_event` 1행: `LIM-BDST01-20261113` open, OPT-S4. KQL `LimitRiskEvent`에 open 1행(`exposure_pct` 4.29, `limit_pct` 3.0, OPT-S4, 3480000, `expected_exposure_pct` 2.84). `03_risk_event` 실행 5–10분 뒤 Teams 카드 도착 |
+| 05(승인 후) | `nb_apply_decision` 3–5분. `Contoso 단기채권 펀드 실질 차주 Tailspin건설: 2.84% / 한도 3.00% → 주의`, `Alpine제삼차 PF-ABSTB: 남은 수량 0(액면 1만 원 단위)`, 이벤트 resolved. KQL에 open·approved·resolved 3행(`exposure_pct` 4.29, 4.29, 2.84). `ops.trade_log` 1행: `TRD-LIM-BDST01-20261113`, OPT-S4, SEC-8031, 58,400(액면 1만 원 단위), 3,480,000원, approved_by `<에이전트를 만든 사람> (Teams 승인)`, source `Operations agent`. `gold.holding` 20행, `ops.limit_check` 34행, 주의 3행(BDST01 Wingtip건설 4.65, MXBL01 Tailspin건설 2.86, BDST01 Tailspin건설 2.84). BDST01 자산총액 39,997,380,505원 → 39,993,900,505원, 현금·기타 27,980,199,594원 → 28,556,700,506원 |
+| 07 | 다시 물은 답 중 Q2·Q5·Q6이 바뀜. Q2 주의 3건(BDST01 Wingtip건설 4.65%, MXBL01 Tailspin건설 2.86%, BDST01 Tailspin건설 2.84%). Q5 `MXBL01 2.86% 주의, BDST01 2.84% 주의, BDCP01 2.17%`. Q6 `BDST01: 한도 초과가 없어 리밸런싱이 필요 없음`. Graph 새로 고침 뒤 GQL 쿼리 2의 BDST01 약 2.84 |
 
 리허설에서 함께 정해 둘 운영 기준입니다.
 
 | 항목 | 사전 확인과 운영 시 기준 |
 |---|---|
-| 파이프라인 Copy | 참가자 로그인으로 Connection 생성과 9개 테이블 Copy가 성공하는지 확인합니다. 연결 수 초과 오류가 나면 참가자에게 ForEach를 Sequential로 바꾸게 안내합니다. |
+| 파이프라인 Copy | 참가자 로그인으로 Connection 생성과 10개 테이블 Copy가 성공하는지 확인합니다. 연결 수 초과 오류가 나면 참가자에게 ForEach를 Sequential로 바꾸게 안내합니다. |
 | Ontology agent | 에이전트가 만든 초안은 실행마다 조금씩 다를 수 있습니다. 시간 안에 끝내지 못한 참가자는 `--copy-ontology-from`으로 검토된 `ont_am`을 복사해 03장 6단계부터 진행하게 합니다. |
 | Graph | 새로 고침이 Cancelled나 Failed이면 Graph는 이전 데이터를 보여 줍니다. 02장을 다시 실행한 뒤 GQL 결과가 바뀌지 않으면 Graph model의 새로 고침 기록을 확인합니다. |
 | Data agent | runtime 선택 화면과 게시(Publish)에 걸리는 시간, Agent Store 게시 뒤 M365 Copilot에 보이기까지 걸리는 시간을 기록해 둡니다. |
@@ -193,22 +193,22 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 |---|---|
 | 01 | Copy assistant에서 여러 테이블을 고를 때의 대상 테이블 이름과 스키마(dbo), 만들어지는 ForEach 구성, `date`·`timestamp` 열의 변환 형식, Connection의 암호화(Encryption) 항목, Azure 서비스 허용 규칙으로 Fabric이 접속되는지 |
 | 02 | Notebook 작업의 Base parameters 자동 채움, 일정(Schedule) 화면 |
-| 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, preview 표기 |
-| 04 | runtime 선택 화면, GQL로 그룹별 합계를 내라는 지침의 효과, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
-| 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, 관리자가 만든 `eh_am`에서 Contributor가 `.create-merge`를 실행할 수 있는지, API로 만든 Eventhouse에 `eh_am_queryset`이 생기는지, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
+| 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
+| 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
+| 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, 관리자가 만든 `eh_am`에서 Contributor가 `.create-merge`를 실행할 수 있는지, API로 만든 Eventhouse에 `eh_am_queryset`이 생기는지, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
 | 06 | `fab export`로 내보낸 항목 정의를 fabric-cicd가 그대로 배포하는지 |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 
-교재에는 아직 화면 캡처가 없습니다. 리허설 때 아래 화면을 새로 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습의 화면은 다시 쓰지 않습니다.
+교재에는 아직 화면 캡처가 없습니다. 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)의 화면은 모두 새로 찍어야 합니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않습니다.
 
 | 장 | 새로 찍을 화면 |
 |---|---|
-| 01 | 작업 영역 유형과 용량, Copy assistant의 PostgreSQL 연결 양식, 테이블 선택, 파이프라인 캔버스, Copy 뒤 Lakehouse Tables |
-| 02 | Notebook 실행 결과, Notebook 작업을 추가한 파이프라인, 일정 설정, 실패한 실행의 오류 |
-| 03 | Ontology Get started, 에이전트가 만든 초안, Rules, 데이터 바인딩, Graph model, GQL 결과 |
-| 04 | Data agent 원본과 runtime, 지침, 답변, Publish 대화 상자, M365 Copilot 답변 |
-| 05 | KQL 테이블, `oa_am`의 Knowledge·Actions·Playbook, Teams 카드, Confirm, Monitor, KQL 3행, SQL 결과, Stop |
-| 07 | 다시 물은 답변 |
+| 01 | 작업 영역 유형과 용량, Copy assistant의 PostgreSQL Connection 양식, 테이블 10개 선택, 파이프라인 캔버스와 실행 결과(Succeeded), Copy 뒤 Lakehouse Tables(dbo) |
+| 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
+| 03 | Ontology Get started, 에이전트가 만든 초안, Security → Issuer 관계 2개가 보이는 다이어그램, Rules, 데이터 바인딩, Graph model, GQL 쿼리 1·2 결과 |
+| 04 | Data agent 원본과 runtime, 지침, Q1–Q6 답변, Publish 대화 상자, M365 Copilot(Teams) 답변 |
+| 05 | KQL 테이블과 `open` 행, `oa_am`의 Knowledge·Actions·Playbook, Teams 승인 카드, Confirm, Monitor, KQL 3행(open·approved·resolved), SQL 결과, Stop |
+| 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
 ## 6. 반복 실습과 초기화
 
@@ -225,7 +225,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 4.  `pl_am_ingest`(또는 `01_ingest_validate`)를 `base_date` 2026-11-13으로 실행해 Gold와 한도 점검을 처음 값으로 되돌립니다.
 5.  `oa_am`을 Start한 뒤 `03_risk_event`를 실행합니다.
 
-    확인할 결과: `ops.limit_check`에 EQGR01 Fabrikam전자 보통주 11.22% 초과와 Fabrikam 그룹 25.75% 초과가 다시 보이고, `LimitRiskEvent`에 `open` 행이 추가됩니다. 5–10분 뒤 Teams에 새 카드가 옵니다.
+    확인할 결과: `ops.limit_check`(35행)에 BDST01 실질 차주 Tailspin건설 4.29% 초과(해소 기한 2026-11-20)가 다시 보이고, `LimitRiskEvent`에 `open` 행이 추가됩니다. 5–10분 뒤 Teams에 새 카드가 옵니다.
 
 작업 영역을 아예 처음 상태로 돌리려면 작업 영역을 삭제하고 `provision.py`를 다시 실행합니다. Connection은 작업 영역이 아니라 만든 사용자에게 속하므로 작업 영역을 지워도 남습니다. 참가자 계정의 Manage connections and gateways에서 `pg_contoso_am_`으로 시작하는 Connection을 지우거나, 01장에서 새로 만들지 말고 기존 Connection을 고르게 안내합니다.
 

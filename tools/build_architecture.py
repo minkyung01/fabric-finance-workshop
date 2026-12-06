@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 1600, 1220
 TITLE = "Contoso 자산운용 투자 한도 컨트롤 타워 | Microsoft Fabric"
-DESC = ("관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 9개를 파이프라인 Copy가 OneLake의 Lakehouse "
+DESC = ("관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 OneLake의 Lakehouse "
         "dbo 스키마로 적재하고, 이어서 Notebook이 검증한 뒤 gold 업무 데이터와 ops 운영 기록을 만듭니다. gold는 "
         "Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 "
         "거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 gold와 한도 점검을 다시 계산합니다.")
@@ -261,7 +261,7 @@ def build():
     chips = [chip_x0 + i * (chip_w + chip_gap) for i in range(5)]
     pipe_mid = chips[0] + chip_w / 2
     d.card("postgres", 80, 132, 2 * (pipe_mid - 80), 104, "postgresql", "Azure Database for PostgreSQL",
-           "원천 테이블 9개 · 참가자별 읽기 전용 로그인")
+           "원천 테이블 10개 · 참가자별 읽기 전용 로그인")
 
     d.rect(40, 260, 1520, 750, fill="#F2F7FD", line=PANEL_LINE, width=1.5, radius=24,
            gradient={"stops": ["#F7FAFE", "#EBF3FC"], "dir": "v"})
@@ -278,16 +278,16 @@ def build():
     d.text(96, 470.4, "lh_am", 20, 150, fill=SUBTLE, align="center")
     d.stroke("line", [(246, 372), (246, 508)], color="#E3EAF3", width=1.5)
     d.chip("pipeline", chips[0], 396, chip_w, 88, "Pipeline | Copy", "pl_am_ingest", PLAIN, plain=True)
-    d.schema("dbo", chips[1], 396, chip_w, 88, "원천 복사본 9개")
+    d.schema("dbo", chips[1], 396, chip_w, 88, "원천 복사본 10개")
     d.chip("notebook", chips[2], 396, chip_w, 88, "Notebook | 검증", "Gold·한도 점검", PLAIN, plain=True)
-    d.schema("gold", chips[3], 396, chip_w, 88, "업무 데이터 8개")
+    d.schema("gold", chips[3], 396, chip_w, 88, "업무 데이터 7개")
     d.schema("ops", chips[4], 396, chip_w, 88, "검증·판정 기록")
     d.rect(110, 549, 46, 46, line="#CFE0F1", width=1, radius=12)
     d.icon("onelake", 116, 555, 34)
     d.text(170, 555.2, "OneLake | 공통 저장소", 24, 330, weight=600, split=True)
 
     d.card("ontology", col[0], 674, cw, 120, "ontology", "Ontology", "엔터티·관계·규칙")
-    d.card("graph", col[1], 674, cw, 120, "graph", "Graph", "계열사 합산 노출 · GQL")
+    d.card("graph", col[1], 674, cw, 120, "graph", "Graph", "실질 차주 노출 · GQL")
     d.card("eventhouse", col[3], 674, cw, 120, "eventhouse", "Eventhouse", "위험 이벤트 상태")
     d.card("dataagent", col[0], 848, cw, 132, "data-agent", "Data agent", "업무 질문·근거 답변")
     d.card("apply", col[2], 848, cw, 132, "notebook", "Notebook | 승인 반영",

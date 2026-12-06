@@ -2,7 +2,7 @@
 
 [목차](../README.md) \| 이전: [00. 시나리오와 실습 순서](00-scenario.md) \| 다음: [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md)
 
-관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, 파이프라인의 Copy 작업으로 원천 테이블 9개를 본인 Lakehouse에 적재합니다. 마지막에 같은 원천을 미러링이나 바로가기로 연결하는 방법, Snowflake 연결, 인증 방식(비밀번호·키 쌍·Entra)을 이론으로 비교합니다.
+관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, 파이프라인의 Copy 작업으로 원천 테이블 10개를 본인 Lakehouse에 적재합니다. 마지막에 같은 원천을 미러링이나 바로가기로 연결하는 방법, Snowflake 연결, 인증 방식(비밀번호·키 쌍·Entra)을 이론으로 비교합니다.
 
 작업 영역 확인 → Lakehouse 만들기 → 파이프라인과 Connection 만들기 → Copy 실행·결과 확인 → 이론 정리 순서로 진행합니다. 실습 약 18분, 이론 약 7분입니다.
 
@@ -70,14 +70,14 @@ Copy 작업은 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 �
 
     Version을 고르는 항목이 보이면 2.0을, 암호화 연결(Use encrypted connection 등) 항목이 보이면 선택된 상태로 둡니다. Azure Database for PostgreSQL은 기본적으로 암호화 연결만 받습니다.
 
-5.  Choose data에서 `am` 스키마의 테이블 9개를 모두 선택하고 Next를 누릅니다. 오른쪽 미리 보기에서 `am.oms_holding`을 누르면 주식은 `A900110` 같은 운용시스템 코드, 채권은 ISIN으로 보입니다.
+5.  Choose data에서 `am` 스키마의 테이블 10개를 모두 선택하고 Next를 누릅니다. 오른쪽 미리 보기에서 `am.oms_holding`을 누르면 주식은 `A900110` 같은 운용시스템 코드(A+단축코드), 사채·PF-ABCP 같은 채무증권은 `QZ6700811017` 같은 ISIN으로 보입니다. 신용등급 이력과 신용보강 약정은 신용심사 원장의 `am.crd_issuer_rating`·`am.crd_credit_support`에 있습니다.
 
-    `am.ref_business_group`, `am.ref_issuer`, `am.ref_security`, `am.ref_fund`, `am.fa_fund_cash`, `am.oms_holding`, `am.mkt_price`, `am.cmp_limit_rule`, `am.oms_rebalance_option`
+    `am.ref_issuer`, `am.ref_security`, `am.ref_fund`, `am.fa_fund_cash`, `am.oms_holding`, `am.mkt_price`, `am.cmp_limit_rule`, `am.crd_issuer_rating`, `am.crd_credit_support`, `am.oms_rebalance_option`
 
 6.  Choose data destination에서 OneLake catalog / OneLake 카탈로그의 본인 `lh_am`(Lakehouse)을 선택하고 Next를 누릅니다.
 7.  대상 설정에서 Tables에 새 테이블로 적재하도록 둡니다. 대상 테이블 이름과 스키마는 기본값을 그대로 둡니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
 8.  Table action(테이블 작업)이 보이면 Overwrite로 바꿉니다. Append로 두면 다시 실행할 때마다 행이 한 번 더 쌓여, 02장 검증의 V02 키 중복에서 실패합니다.
-9.  Review 화면에서 원천 9개 → `lh_am` 구성을 확인하고 OK(또는 Save)를 누릅니다. 바로 실행하는 확인란이 있으면 선택하지 않습니다. 4단계에서 직접 실행합니다.
+9.  Review 화면에서 원천 10개 → `lh_am` 구성을 확인하고 OK(또는 Save)를 누릅니다. 바로 실행하는 확인란이 있으면 선택하지 않습니다. 4단계에서 직접 실행합니다.
 
 예상 결과: `pl_am_ingest` 캔버스에 복사 작업이 생깁니다. 테이블을 여러 개 골랐으므로 테이블 목록을 반복하는 ForEach 작업 안에 Copy 작업이 들어간 형태로 만들어질 수 있습니다. Copy 작업을 선택하고 아래 Destination 탭에서 Table action이 Overwrite인지 한 번 더 확인합니다. 도구 모음의 저장 아이콘으로 저장합니다.
 
@@ -89,15 +89,15 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 2.  캔버스 아래 Output 탭에서 작업별 Activity status가 In progress → Succeeded로 바뀔 때까지 기다립니다. 보통 1–3분 걸립니다. Copy 작업 이름 위에 마우스를 올리면 나오는 Details(상세) 아이콘에서 읽은 행 수와 쓴 행 수를 볼 수 있습니다.
 3.  `lh_am`을 열고 Explorer의 Tables에서 …→ Refresh를 누릅니다.
 
-예상 결과: Tables 아래에 원천 테이블 9개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
+예상 결과: Tables 아래에 원천 테이블 10개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
 
 | 원천 테이블 | 행 | 원천 테이블 | 행 |
 |---|---|---|---|
-| `ref_business_group` | 3 | `oms_holding` | 33 |
-| `ref_issuer` | 11 | `mkt_price` | 150 |
-| `ref_security` | 15 | `cmp_limit_rule` | 2 |
-| `ref_fund` | 4 | `oms_rebalance_option` | 5 |
-| `fa_fund_cash` | 4 | | |
+| `am.ref_issuer` | 10 | `am.ref_security` | 12 |
+| `am.ref_fund` | 3 | `am.fa_fund_cash` | 3 |
+| `am.oms_holding` | 21 | `am.mkt_price` | 120 |
+| `am.cmp_limit_rule` | 4 | `am.crd_issuer_rating` | 8 |
+| `am.crd_credit_support` | 3 | `am.oms_rebalance_option` | 5 |
 
 이 단계까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 같은 파이프라인에 Notebook 작업을 이어 붙여 합니다.
 
@@ -134,7 +134,7 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 
 ## 이 장의 완료 기준
 
-본인 작업 영역에 스키마 사용 Lakehouse `lh_am`과 파이프라인 `pl_am_ingest`가 있고, Copy 실행이 Succeeded입니다. `lh_am`의 Tables에 원천 테이블 9개가 있고 행 수가 표와 같습니다. Copy의 Table action이 Overwrite입니다.
+본인 작업 영역에 스키마 사용 Lakehouse `lh_am`과 파이프라인 `pl_am_ingest`가 있고, Copy 실행이 Succeeded입니다. `lh_am`의 Tables에 원천 테이블 10개가 있고 행 수가 표와 같습니다. Copy의 Table action이 Overwrite입니다.
 
 ## Troubleshooting
 

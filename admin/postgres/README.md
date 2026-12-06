@@ -4,7 +4,7 @@
 
 01장의 외부 원천은 관리자가 준비한 Azure Database for PostgreSQL 유연한 서버(Flexible Server) 1대입니다. 관리자가 서버와 데이터베이스 `contoso_am`을 만들고 가상 운용 데이터를 적재한 뒤, 참가자마다 읽기 전용 로그인(실습자 ID와 같은 pNNN)을 나눠 줍니다. 참가자는 각자 Fabric에서 Connection을 만들고 파이프라인 Copy로 같은 데이터베이스를 읽어 본인 Lakehouse에 적재합니다.
 
-모든 회사·펀드·종목·코드·수치는 가상입니다. 표준코드의 국가 자리에는 ISO 3166 사용자 지정 코드 `QZ`를 써서 실제 코드와 겹치지 않게 했습니다. 한도 규칙은 교육용으로 단순화했으며 실제 규정 해석을 대신하지 않습니다. 데이터 구조와 정답은 [데이터 설계](../data-design.md)를 봅니다.
+모든 회사·펀드·종목·코드·신용등급·수치는 가상입니다. 표준코드의 국가 자리에는 ISO 3166 사용자 지정 코드 `QZ`를 써서 실제 코드와 겹치지 않게 했습니다. 한도 규칙은 교육용으로 단순화했고 실질 차주 합산 한도는 Contoso 내부 신용 한도(가상)이며, 실제 규정 해석을 대신하지 않습니다. 데이터 구조와 정답은 [데이터 설계](../data-design.md)를 봅니다.
 
 ## 미러링이 아니라 파이프라인으로 하는 이유
 
@@ -21,9 +21,9 @@
 | 항목 | 값 |
 |---|---|
 | 서버 | Azure Database for PostgreSQL 유연한 서버, PostgreSQL 16, Burstable 등급, 스토리지 32 GiB |
-| 크기 | 참가자 3명 이하는 `Standard_B1ms`(1 vCore, 2 GiB, 사용자 연결 35개), 4명 이상은 `Standard_B2s`(2 vCore, 4 GiB, 사용자 연결 414개). 참가자 한 명이 테이블 9개를 동시에 복사할 수 있으므로 연결 수를 기준으로 고릅니다([연결 한도](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits)). |
+| 크기 | 참가자 3명 이하는 `Standard_B1ms`(1 vCore, 2 GiB, 사용자 연결 35개), 4명 이상은 `Standard_B2s`(2 vCore, 4 GiB, 사용자 연결 414개). 참가자 한 명이 테이블 10개를 동시에 복사할 수 있으므로 연결 수를 기준으로 고릅니다([연결 한도](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits)). |
 | 지역 | 가능하면 Fabric 용량과 같은 지역(예: Korea Central) |
-| 데이터베이스 | `contoso_am`, 스키마 `am`, 테이블 9개 |
+| 데이터베이스 | `contoso_am`, 스키마 `am`, 테이블 10개 |
 | 역할 | `am_reader`(로그인 불가, `am` 스키마 읽기만), 참가자 로그인 pNNN(`am_reader`만 받음) |
 | 네트워크 | 공용 액세스. 방화벽 규칙은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP. 아래 4단계에서 Fabric 접속을 리허설합니다. |
 | 비용 | 서버가 실행 중인 동안 과금됩니다. 실습이 끝나면 6단계대로 삭제합니다. |
@@ -55,19 +55,20 @@ psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=conto
 psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/02_data.sql
 ```
 
-`01_schema.sql`은 `am` 스키마와 테이블 9개, `am_reader` 역할과 읽기 권한을 만듭니다. 테이블을 지우고 다시 만들기 때문에 여러 번 실행해도 됩니다. `02_data.sql`은 가상 데이터를 넣습니다.
+`01_schema.sql`은 `am` 스키마와 테이블 10개, `am_reader` 역할과 읽기 권한을 만듭니다. 테이블을 지우고 다시 만들기 때문에 여러 번 실행해도 됩니다. `02_data.sql`은 가상 데이터를 넣습니다.
 
 | 테이블 | 원천 시스템(가상) | 행 수 |
 |---|---|---|
-| `am.ref_business_group` | 기준정보: 기업집단 | 3 |
-| `am.ref_issuer` | 기준정보: 발행사 | 11 |
-| `am.ref_security` | 기준정보: 종목(ISIN·단축코드) | 15 |
-| `am.ref_fund` | 기준정보: 펀드(운용시스템 코드·표준코드) | 4 |
-| `am.fa_fund_cash` | 사무관리: 펀드별 현금·기타 자산 | 4 |
-| `am.oms_holding` | 운용시스템: 펀드별 보유 수량 | 33 |
-| `am.mkt_price` | 시세: ISIN별 일별 종가 | 150 |
-| `am.cmp_limit_rule` | 컴플라이언스: 투자 한도 규칙 | 2 |
-| `am.oms_rebalance_option` | 운용시스템: 리밸런싱 후보안 | 5 |
+| `am.ref_issuer` | 기준정보: 발행사(일반 기업·금융회사·SPC) | 10 |
+| `am.ref_security` | 기준정보: 종목(ISIN·단축코드. 운용시스템은 주식을 A+단축코드로, 채무증권을 ISIN으로 부름) | 12 |
+| `am.ref_fund` | 기준정보: 펀드(운용시스템 코드·표준코드) | 3 |
+| `am.fa_fund_cash` | 사무관리: 펀드별 현금·기타 자산(표준코드 기준) | 3 |
+| `am.oms_holding` | 운용시스템: 펀드별 보유 수량(주식은 주, 채무증권은 액면 1만 원 단위) | 21 |
+| `am.mkt_price` | 시세: ISIN별 일별 종가(채무증권은 액면 1만 원당 가격) | 120 |
+| `am.cmp_limit_rule` | 컴플라이언스: 투자 한도 규칙(동일종목 1개, 등급별 실질 차주 3개) | 4 |
+| `am.crd_issuer_rating` | 신용심사: 발행사 장기 신용등급 이력(가상 신용평가사) | 8 |
+| `am.crd_credit_support` | 신용심사: 부동산 PF 유동화증권의 신용보강 약정(ISIN 기준, 보강 제공자는 발행사 ID) | 3 |
+| `am.oms_rebalance_option` | 운용시스템: 리밸런싱 후보안(운용시스템 코드 기준) | 5 |
 
 ## 3. 참가자 로그인 만들기
 
@@ -96,7 +97,7 @@ psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=conto
     psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=p011 sslmode=require" -f admin/postgres/03_check.sql
     ```
 
-    확인할 결과: 9개 테이블의 `result`가 모두 `OK`이고, 마지막 결과의 `can_write`가 `f`(false)입니다.
+    확인할 결과: 첫 결과에 10개 테이블이 나오고 `result`가 모두 `OK`(`actual_rows`와 `expected_rows`가 같음)입니다. 마지막 결과의 `login`은 접속한 참가자 로그인이고 `can_write`는 `f`(false)입니다.
 
 2.  관리자 작업 영역에서 01장 2–4단계(Lakehouse, 파이프라인과 Connection, Copy 실행)를 참가자 로그인으로 그대로 진행합니다. Connection 생성과 Copy 실행이 성공하면 Fabric에서 서버에 접속할 수 있는 것입니다.
 

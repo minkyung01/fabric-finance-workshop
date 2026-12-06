@@ -10,18 +10,18 @@ Notebook 직접 실행 → 파이프라인에 이어 붙이기 → 파이프라�
 
 ## 시작 전 확인
 
-- 01장을 마쳐 `lh_am`의 Tables에 원천 테이블 9개가 있습니다.
+- 01장을 마쳐 `lh_am`의 Tables에 원천 테이블 10개가 있습니다.
 - 관리자가 넣어 둔 Notebook `01_ingest_validate`가 본인 작업 영역에 있습니다.
 
 `01_ingest_validate`가 하는 일은 아래와 같습니다. 데이터가 수백 행 이하로 작아서 Spark로 읽은 뒤 Python으로 검증·계산합니다.
 
 | 순서 | 내용 | 결과 |
 |---|---|---|
-| 1 | V01 원천 적재: 원천 테이블 9개와 필요한 열·행이 있는가<br>V02 키 중복: 종목 ID·펀드 코드 같은 키가 한 번씩만 나오는가 | 검증 결과 |
-| 2 | V03 코드 연결: 운용시스템 종목코드·ISIN·표준코드가 모두 기준정보와 연결되는가 | 검증 결과 |
+| 1 | V01 원천 적재: 원천 테이블 10개와 필요한 열·행이 있는가<br>V02 키 중복: 종목 ID·펀드 코드 같은 키가 한 번씩만 나오는가 | 검증 결과 |
+| 2 | V03 코드 연결: 운용시스템의 펀드 코드·종목 코드(ISIN·A+단축코드), 사무관리 표준코드, 시세 ISIN, 신용보강 약정의 ISIN과 보강 제공자가 모두 기준정보와 연결되고, 신용등급이 등급 체계(AAA … D) 안에 있는가 | 검증 결과 |
 | 3 | V04 기준일 데이터: 기준일 종가와 그 이전의 보유 수량·현금이 있는가. 검증 결과를 기록하고 하나라도 실패하면 여기서 멈춥니다. | `ops.validation_log`(실행마다 추가) |
-| 4 | 코드를 종목 ID(`sec_id`)와 운용 펀드 코드(`fund_code`)로 통일하고 평가액·비중을 계산합니다. | `gold` 스키마 8개 테이블 |
-| 5 | 동일종목·기업집단 한도를 판정하고 초과이면 해소 기한을 계산합니다. | `ops.limit_check` |
+| 4 | 코드를 종목 ID(`sec_id`)와 운용 펀드 코드(`fund_code`)로 통일합니다. 발행사에는 기준일 현재 신용등급과 실질 차주 한도를, PF 유동화증권에는 신용보강 제공자를 붙이고 평가액·비중을 계산합니다. | `gold` 스키마 7개 테이블 |
+| 5 | 동일종목 한도와 등급별 실질 차주 합산 한도(신용보강 제공자 기준, 주식 제외)를 판정하고, 초과이면 시작일과 해소 기한을 계산합니다. | `ops.limit_check` |
 | 6 | 03장에서 만들 Graph가 있으면 새로 고칩니다. | Graph 새로 고침 요청 |
 
 ## 1. Notebook을 Lakehouse에 연결하고 직접 실행
@@ -36,26 +36,36 @@ Notebook 직접 실행 → 파이프라인에 이어 붙이기 → 파이프라�
 예상 결과: 마지막 셀까지 오류 없이 끝나고 아래와 같은 내용이 차례로 출력됩니다. 원천 테이블의 위치는 01장 Copy 설정에 따라 `dbo.ref_fund`나 `am.ref_fund`처럼 다를 수 있습니다.
 
 ``` text
-ref_business_group     dbo.ref_business_group                 3행
-…
+ref_issuer             dbo.ref_issuer                        10행
+ref_security           dbo.ref_security                      12행
+ref_fund               dbo.ref_fund                           3행
+fa_fund_cash           dbo.fa_fund_cash                       3행
+oms_holding            dbo.oms_holding                       21행
+mkt_price              dbo.mkt_price                        120행
+cmp_limit_rule         dbo.cmp_limit_rule                     4행
+crd_issuer_rating      dbo.crd_issuer_rating                  8행
+crd_credit_support     dbo.crd_credit_support                 3행
 oms_rebalance_option   dbo.oms_rebalance_option               5행
 V01 원천 적재: 통과
 V02 키 중복: 통과
 V03 코드 연결: 통과
 V04 기준일 데이터: 통과
 (검증 결과 4행 표)
-gold.business_group          3행
-…
-gold.price                 150행
-ops.limit_check             45행
-EQGR01 Fabrikam 그룹: 25.75% / 한도 25.00% → 초과 (2026-11-09부터, 해소 기한 2026-11-23)
-EQGR01 Fabrikam전자 보통주: 11.22% / 한도 10.00% → 초과 (2026-11-09부터, 해소 기한 2026-11-23)
-BDCP01 Tailspin건설 제7회 무보증사채: 9.50% / 한도 10.00% → 주의
-EQGR01 Litware소프트 보통주: 9.27% / 한도 10.00% → 주의
+gold.issuer                 10행
+gold.security               12행
+gold.fund                    3행
+gold.holding                21행
+gold.limit_rule              4행
+gold.rebalance_option        5행
+gold.price                 120행
+ops.limit_check             35행
+BDST01 실질 차주 Tailspin건설: 4.29% / 한도 3.00% → 초과 (2026-11-10부터, 해소 기한 2026-11-20)
+BDST01 실질 차주 Wingtip건설: 4.65% / 한도 5.00% → 주의
+MXBL01 실질 차주 Tailspin건설: 2.86% / 한도 3.00% → 주의
 Graph model이 없어 새로 고침을 건너뜁니다.
 ```
 
-`gold` 테이블의 행 수는 `business_group` 3, `issuer` 11, `security` 15, `fund` 4, `holding` 33, `limit_rule` 2, `rebalance_option` 5, `price` 150입니다. `ops.limit_check`는 펀드 4개 × (보유 종목 + 기업집단)의 판정 결과 45행이고, 위 4행 외에는 모두 `정상`입니다. Graph는 03장에서 만들기 때문에 지금은 새로 고침을 건너뜁니다.
+`gold` 테이블의 행 수는 `issuer` 10, `security` 12, `fund` 3, `holding` 21, `limit_rule` 4, `rebalance_option` 5, `price` 120입니다. `ops.limit_check`는 보유 종목별 동일종목 판정 21행과 펀드별 실질 차주 합산 판정 14행을 합친 35행이고, 위 3행 외에는 모두 `정상`입니다. 실질 차주 행은 주식을 빼고 채무증권만 신용보강 제공자(없으면 발행사)별로 합칩니다. Graph는 03장에서 만들기 때문에 지금은 새로 고침을 건너뜁니다.
 
 ## 2. 파이프라인에 Notebook 작업 이어 붙이기
 
@@ -90,7 +100,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
     FROM ops.validation_log
     ORDER BY run_time DESC, check_id;
 
-    SELECT fund_code, target_name, ROUND(weight_pct, 2) AS weight_pct, limit_pct, status, breach_since, cure_deadline
+    SELECT fund_code, target_type, target_name, ROUND(weight_pct, 2) AS weight_pct, limit_pct, status, breach_since, cure_deadline
     FROM ops.limit_check
     WHERE status <> N'정상'
     ORDER BY status DESC, fund_code, target_name;
@@ -98,16 +108,15 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 
     결과 창 오른쪽 위의 Result 드롭다운에서 쿼리 1–2의 결과를 차례로 고릅니다.
 
-확인할 결과: Result: 1은 8행입니다(1단계를 여러 번 실행했다면 그만큼 더 많습니다). 파이프라인 실행(위 4행)과 1단계 직접 실행(아래 4행)의 V01–V04가 모두 `passed` = True입니다. 검증 기록은 덮어쓰지 않고 실행할 때마다 쌓입니다. Result: 2는 4행입니다.
+확인할 결과: Result: 1은 8행입니다(1단계를 여러 번 실행했다면 그만큼 더 많습니다). 파이프라인 실행(위 4행)과 1단계 직접 실행(아래 4행)의 V01–V04가 모두 `passed` = True입니다. 검증 기록은 덮어쓰지 않고 실행할 때마다 쌓입니다. Result: 2는 3행입니다.
 
-| fund_code | target_name | weight_pct | limit_pct | status | breach_since | cure_deadline |
-|---|---|---|---|---|---|---|
-| EQGR01 | Fabrikam 그룹 | 25.75 | 25 | 초과 | 2026-11-09 | 2026-11-23 |
-| EQGR01 | Fabrikam전자 보통주 | 11.22 | 10 | 초과 | 2026-11-09 | 2026-11-23 |
-| BDCP01 | Tailspin건설 제7회 무보증사채 | 9.5 | 10 | 주의 | NULL | NULL |
-| EQGR01 | Litware소프트 보통주 | 9.27 | 10 | 주의 | NULL | NULL |
+| fund_code | target_type | target_name | weight_pct | limit_pct | status | breach_since | cure_deadline |
+|---|---|---|---|---|---|---|---|
+| BDST01 | 실질 차주 | Tailspin건설 | 4.29 | 3.00 | 초과 | 2026-11-10 | 2026-11-20 |
+| BDST01 | 실질 차주 | Wingtip건설 | 4.65 | 5.00 | 주의 | NULL | NULL |
+| MXBL01 | 실질 차주 | Tailspin건설 | 2.86 | 3.00 | 주의 | NULL | NULL |
 
-`breach_since`는 종가 이력으로 거슬러 계산한 초과 시작일입니다. 매주 금요일에만 점검했기 때문에 11월 9일(월)에 시작된 초과를 13일(금)에야 찾았습니다. 다음 단계에서 매 영업일 점검하도록 일정을 겁니다.
+`breach_since`는 종가와 신용등급 이력으로 거슬러 계산한 초과 시작일입니다. 11월 10일(화)에 Tailspin건설의 등급이 BBB+로 내려가 한도가 5%에서 3%로 줄면서 BDST01이 초과가 되었습니다. 매주 금요일에만 수기로 점검했기 때문에 이 초과를 13일(금)에야 찾았습니다. 주의 2행도 확인합니다. BDST01의 Wingtip건설 4.65%에는 이름이 비슷한 Alpine제이차 PF-ABCP가 들어 있고, MXBL01의 Tailspin건설 2.86%에는 주식(Tailspin건설 보통주)이 빠져 있습니다. 다음 단계에서 매 영업일 점검하도록 일정을 겁니다.
 
 ## 4. 일정 실행 설정
 
@@ -143,7 +152,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
     확인할 결과: 오류 메시지 안에 아래 문구가 있습니다. 어느 작업이(`validate_build_gold`), 어느 검증에서(V04), 왜(기준일 종가 없음) 실패했는지가 한 번에 보입니다.
 
     ``` text
-    [검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 15개(SEC-1011 등) — ops.validation_log를 확인하세요.
+    [검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) — ops.validation_log를 확인하세요.
     ```
 
 4.  왼쪽 Monitor(모니터링 허브)를 열고 `pl_am_ingest`의 실패한 실행 이름을 누릅니다. 실행 상세 화면에서 파이프라인 다이어그램, 실행 ID, 오류, 작업별 실행 기록과 입력·출력을 볼 수 있습니다. 여러 사람이 운영할 때는 이 화면의 실행 ID로 같은 실행을 가리킵니다.
@@ -157,7 +166,13 @@ Graph model이 없어 새로 고침을 건너뜁니다.
     SELECT DISTINCT base_date FROM gold.holding;
     ```
 
-    확인할 결과: Result: 1의 최근 4행은 `base_date` `2026-11-14`이고, V01–V03은 True, V04만 False이며 `detail`에 종가가 없는 종목 수가 있습니다. Result: 2는 `2026-11-13` 한 행입니다. 검증에 실패하면 Gold를 덮어쓰지 않으므로 Ontology·Data agent는 계속 마지막으로 검증을 통과한 데이터를 봅니다.
+    확인할 결과: Result: 1의 최근 4행은 `base_date` `2026-11-14`이고, V01–V03은 True, V04만 False입니다. V04 행의 `detail`을 보면 세 펀드가 보유한 12종목 모두 토요일 종가가 없습니다.
+
+    | check_id | passed | detail |
+    |---|---|---|
+    | V04 | False | 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) |
+
+    Result: 2는 `2026-11-13` 한 행입니다. 검증에 실패하면 Gold를 덮어쓰지 않으므로 Ontology·Data agent는 계속 마지막으로 검증을 통과한 데이터를 봅니다.
 
 6.  원인을 고쳐 다시 실행합니다. Run을 누르고 `base_date`를 `2026-11-13`으로 되돌려 실행합니다. 모니터링 허브의 Rerun(전체·실패한 작업부터·선택한 작업부터)은 원래 매개 변수를 그대로 쓰므로, 이번처럼 매개 변수가 원인일 때는 새로 실행합니다.
 
@@ -175,7 +190,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 
 ## 이 장의 완료 기준
 
-`pl_am_ingest`가 복사 작업 → `validate_build_gold` 순서로 이어져 있고 `base_date` 매개 변수를 넘깁니다. 기준일 2026-11-13 실행이 Succeeded이고, `ops.limit_check`에 초과 2행(EQGR01의 Fabrikam전자 보통주 11.22%, Fabrikam 그룹 25.75%)과 주의 2행이 있습니다. 2026-11-14 실행이 V04에서 실패한 기록이 `ops.validation_log`에 남았고, Gold 기준일은 2026-11-13 그대로입니다. 일정은 만들어 두었고 꺼져 있습니다.
+`pl_am_ingest`가 복사 작업 → `validate_build_gold` 순서로 이어져 있고 `base_date` 매개 변수를 넘깁니다. 기준일 2026-11-13 실행이 Succeeded이고, `ops.limit_check`에 초과 1행(BDST01의 실질 차주 Tailspin건설 4.29%, 2026-11-10부터, 해소 기한 2026-11-20)과 주의 2행(BDST01의 Wingtip건설 4.65%, MXBL01의 Tailspin건설 2.86%)이 있습니다. 2026-11-14 실행이 V04에서 실패한 기록이 `ops.validation_log`에 남았고, Gold 기준일은 2026-11-13 그대로입니다. 일정은 만들어 두었고 꺼져 있습니다.
 
 ## Troubleshooting
 

@@ -1,8 +1,8 @@
 # Workshop: 자산운용 투자 한도 컨트롤 타워
 
-Contoso 자산운용의 Contoso 성장주식 펀드(`EQGR01`)는 보유한 Fabrikam전자 보통주의 주가가 오르면서 비중이 <b>11.22%</b>가 되어 동일종목 투자 한도 10%를 넘었습니다. 같은 Fabrikam 그룹 계열사의 증권을 합치면 <b>25.75%</b>로 내부 기업집단 합산 한도 25%도 넘었습니다. 시스템마다 같은 펀드와 종목을 다른 코드로 부르고 한도 점검을 매주 수기로 하다 보니, 초과를 나흘 늦게 찾았습니다. 어느 펀드가 한도를 넘었는지, 기한 안에 비중을 맞추는 리밸런싱안 가운데 비용이 가장 낮은 안은 무엇인지 데이터로 확인해야 합니다.
+Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 사채를 0.93%만 직접 가지고 있습니다. 2026-11-10 가상 신용평가사 Adatum신용평가가 Tailspin건설의 신용등급을 A-에서 BBB+로 낮추자, Contoso 내부 신용 한도에 따라 Tailspin건설의 실질 차주 합산 한도가 5%에서 3%로 줄었습니다. 이 펀드에는 Tailspin건설이 채무인수·자금보충 약정으로 신용을 보강한 부동산 PF 유동화증권 2종목도 있어서, 상환을 실제로 책임지는 회사(실질 차주) 기준으로 합치면 <b>4.29%</b>로 한도를 넘었습니다. 신용보강 약정은 신용심사 원장에만 있고 시스템마다 같은 펀드와 종목을 다른 코드로 부르다 보니, 매주 발행사 기준으로만 하던 수기 점검은 초과를 사흘 늦게 찾았습니다. 어느 펀드가 무엇을 왜 넘었는지, 기한 안에 한도를 해소하는 리밸런싱안 가운데 비용이 가장 낮은 안은 무엇인지 데이터로 확인해야 합니다.
 
-이 hands-on Workshop에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 계열 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 실습으로 다루기 어려운 주제(다른 연결 방식과 인증, MCP, 코드 관리)는 이론으로 다룹니다.
+이 hands-on Workshop에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 신용보강 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 실습으로 다루기 어려운 주제(다른 연결 방식과 인증, MCP, 코드 관리)는 이론으로 다룹니다.
 
 원천 적재·검증 → 코드와 관계 연결 → 한도 위험 질문 → Teams 제안·승인 → 체결 반영과 재계산
 
@@ -12,9 +12,9 @@ Contoso 자산운용의 Contoso 성장주식 펀드(`EQGR01`)는 보유한 Fabri
 
 | 주제 | 실습으로 하는 것 | 이론으로 다루는 것 | 장 |
 |---|---|---|---|
-| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, 파이프라인 Copy로 원천 테이블 9개를 Lakehouse에 적재합니다. | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake 연결, 인증 방식(사용자 이름·암호, Microsoft Entra, 키 쌍)과 게이트웨이 | 01 |
+| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, 파이프라인 Copy로 원천 테이블 10개를 Lakehouse에 적재합니다. | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake 연결, 인증 방식(사용자 이름·암호, Microsoft Entra, 키 쌍)과 게이트웨이 | 01 |
 | 노트북 파이프라인 운영 | 파이프라인에 Notebook 작업을 이어 검증·Gold 테이블·한도 점검을 만들고, 일정 실행을 건 뒤 일부러 실패시켜 원인을 진단합니다. | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 | 01–02 |
-| Ontology와 Graph | Ontology Agent로 엔터티·관계·규칙을 정의해 Gold 테이블에 바인딩하고, Graph에서 펀드 → 종목 → 발행사 → 기업집단 경로로 계열사 합산 노출을 탐색합니다. | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 | 03 |
+| Ontology와 Graph | Ontology Agent로 엔터티·관계·규칙을 정의해 Gold 테이블에 바인딩하고, Graph에서 펀드 → 종목 → 발행사·신용보강 제공자 경로로 실질 차주 합산 노출을 탐색합니다. | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 | 03 |
 | Data agent와 MCP | Ontology를 연결한 Data agent를 만들어 답을 정답 Notebook과 비교하고, M365 Copilot에 게시해 질문합니다. | MCP 서버로 쓰는 Data agent와 Ontology의 도구 목록, Claude 등 외부 에이전트 연결 | 04 |
 | Operations agent | 한도 위험 이벤트를 감시해 Teams로 받은 제안을 검토·승인하고, 체결 기록과 재계산을 확인합니다. | 실행 신원과 권한, 받는 사람, 비용 | 05 |
 | 코드 관리 | — | Fabric Git 연동, 배포 파이프라인, fabric-cicd, 클라우드 Git을 쓸 수 없는 환경의 대안 | 06 |
@@ -30,7 +30,7 @@ Contoso 자산운용의 Contoso 성장주식 펀드(`EQGR01`)는 보유한 Fabri
 | 0:00–0:10 | [00. 시나리오와 실습 순서](docs/00-scenario.md) | — | 업무 상황, 판단 기준, 실습 흐름 소개 (10분) |
 | 0:10–0:35 | [01. PostgreSQL 원천과 파이프라인 적재](docs/01-postgresql-pipeline.md) | Lakehouse `lh_am` 생성, 원천 DB Connection 생성, 파이프라인 `pl_am_ingest`의 Copy 적재 (18분) | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake, 인증 방식(암호·Microsoft Entra·키 쌍)과 게이트웨이 (7분) |
 | 0:35–1:00 | [02. Notebook 검증과 파이프라인 운영](docs/02-notebook-operations.md) | Notebook 직접 실행, 파이프라인에 Notebook 작업 연결, 일정 실행, 실패 주입과 진단 (21분) | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 (4분) |
-| 1:00–1:30 | [03. Ontology와 Graph](docs/03-ontology-graph.md) | Ontology `ont_am`(엔터티 7개, 관계 6개, 규칙 3개) 생성과 바인딩, Graph로 기업집단 합산 노출 탐색 (26분) | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 (4분) |
+| 1:00–1:30 | [03. Ontology와 Graph](docs/03-ontology-graph.md) | Ontology `ont_am`(엔터티 6개, 관계 6개, 업무 규칙) 생성과 바인딩, Graph로 실질 차주 합산 노출 탐색 (26분) | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 (4분) |
 | 1:30–2:00 | [04. Data agent와 M365 Copilot](docs/04-data-agent-m365.md) | Data agent `da_am` 구성, 질문 6개를 정답 Notebook과 비교, Agent Store 게시와 M365 Copilot·Teams에서 질문 (22분) | MCP 도구 목록, Claude 등 외부 에이전트 연결 (8분) |
 | 2:00–2:35 | [05. Operations agent](docs/05-operations-agent.md) | 위험 이벤트 → Operations agent `oa_am` → Teams 제안 → 승인 → 체결 기록과 재계산 → Stop (30분) | 실행 신원과 권한, 받는 사람, 비용, Operations agent MCP (5분) |
 | 2:35–2:50 | [06. 코드 관리 (이론)](docs/06-code-management.md) | — | Fabric Git 연동, 배포 파이프라인, fabric-cicd, 설치형 Git 환경의 대안 (15분) |
@@ -40,9 +40,9 @@ Contoso 자산운용의 Contoso 성장주식 펀드(`EQGR01`)는 보유한 Fabri
 
 ## 전체 구성
 
-관리자가 준비한 원천 DB(Azure Database for PostgreSQL) 하나에 참가자 모두가 각자 Connection을 만들어 붙습니다. 파이프라인 `pl_am_ingest`가 원천 테이블 9개를 <b>OneLake의 Lakehouse 하나(스키마 사용)</b>에 그대로 복사하고, 이어서 Notebook이 검증한 뒤 `gold` 업무 테이블과 `ops` 운영 기록을 만듭니다.
+관리자가 준비한 원천 DB(Azure Database for PostgreSQL) 하나에 참가자 모두가 각자 Connection을 만들어 붙습니다. 파이프라인 `pl_am_ingest`가 원천 테이블 10개를 <b>OneLake의 Lakehouse 하나(스키마 사용)</b>에 그대로 복사하고, 이어서 Notebook이 검증한 뒤 `gold` 업무 테이블과 `ops` 운영 기록을 만듭니다.
 
-<img src="assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 9개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다." />
+<img src="assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다." />
 
 [그림 크게 보기](assets/architecture.png)
 
@@ -124,4 +124,4 @@ python -m unittest discover -s tests -v
 - [데이터 설계](admin/data-design.md) — 테이블 구조, 코드 연결, 한도 규칙, 정답 수치
 - [구성도 아이콘 출처](assets/icon-attribution.md)
 
-Contoso 자산운용과 펀드·종목·발행사·기업집단·인물은 모두 가상입니다. 한도 규칙은 교육용으로 단순화했으며 실제 규정 해석이나 컴플라이언스 판단을 대신하지 않습니다. 공공 데이터나 외부 원본 파일은 쓰지 않습니다.
+Contoso 자산운용과 펀드·종목·발행사·신용평가사·신용등급·인물은 모두 가상입니다. 동일종목 한도는 교육용으로 단순화했고, 실질 차주 합산 한도·등급별 한도·해소 기한은 Contoso 내부 신용 한도(가상)입니다. 교육용 가정이며 실제 규정 해석이나 컴플라이언스 판단을 대신하지 않습니다. 공공 데이터나 외부 원본 파일은 쓰지 않습니다.
