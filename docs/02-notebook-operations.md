@@ -173,11 +173,13 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     <img src="../assets/screenshots/d02-add-schedule.png" width="764" alt="pl_am_ingest의 Add schedule 화면. Schedule type은 Fixed, Repeat는 Weekly이고 On days는 Monday부터 Friday까지 선택되어 있습니다. Time of day는 06:30 PM, Start date and time은 12/07/2026, End date and time은 12/11/2026, Time zone은 (UTC+09:00) Seoul입니다. 아래 Parameters에 base_date, String, 2026-11-13이 있습니다." />
 
-3.  일정 목록에 새 일정과 다음 실행 시각이 보이는지 확인합니다.
+3.  Schedules 아래에 Every week (Monday, …, Friday) 일정이 Active로 보이고, Next update에 다음 실행까지 남은 시간이 보이는지 확인합니다.
 4.  같은 Schedule 창 위쪽의 Failure notifications 칸에 본인 이름이나 이메일을 입력해 추가합니다. 일정으로 실행된 파이프라인이 실패하면 이메일이 옵니다. 직접 실행(Run)한 실패에는 메일이 가지 않습니다.
-5.  실습 중에 자동 실행되지 않도록 방금 만든 일정의 토글을 끕니다. 07장에서 꺼져 있는지 다시 확인합니다.
+5.  실습 중에 자동 실행되지 않도록 방금 만든 일정의 Turn Off를 누릅니다. 상태가 Inactive로 바뀌고 버튼이 Turn On으로 바뀝니다. 07장에서 꺼져 있는지 다시 확인합니다.
 
-예상 결과: 일정이 저장되고 꺼진 상태입니다. 파이프라인 하나에 일정을 최대 20개까지 둘 수 있고, 연필 아이콘으로 고치거나 지울 수 있습니다. 실습 데이터는 2026-11-13까지만 있어서 고정값을 넘겼습니다. 운영에서는 Notebook 작업의 `base_date` 값에 실행 날짜로 기준일을 계산하는 식(예: `@formatDateTime(convertFromUtc(pipeline().TriggerTime, 'Korea Standard Time'), 'yyyy-MM-dd')`)을 넣습니다.
+    <img src="../assets/screenshots/d02-schedule-off.png" width="650" alt="Schedule 창. 빨간 상자로 표시한 Failure notifications 칸에 본인 계정이 추가되어 있고(이름은 가렸습니다), 아래 Every week (Monday, Tuesday, Wednesday, Thursday, Friday) 일정이 빨간 상자로 표시한 Inactive 상태입니다. 오른쪽 아래에 Edit와 빨간 상자로 표시한 Turn On 버튼이 있습니다." />
+
+예상 결과: 일정이 저장되고 꺼진 상태입니다. 파이프라인 하나에 일정을 최대 20개까지 둘 수 있고, Edit로 고치거나 지울 수 있습니다. 실습 데이터는 2026-11-13까지만 있어서 고정값을 넘겼습니다. 운영에서는 Notebook 작업의 `base_date` 값에 실행 날짜로 기준일을 계산하는 식(예: `@formatDateTime(convertFromUtc(pipeline().TriggerTime, 'Korea Standard Time'), 'yyyy-MM-dd')`)을 넣습니다.
 
 ## 5. 실패 주입과 진단
 
@@ -188,7 +190,7 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     예상 결과: Copy job 작업은 Succeeded, `validate_build_gold`는 Failed이고 파이프라인 전체 상태도 Failed입니다.
 
-3.  `validate_build_gold` 행에 마우스를 올리고 Error(오류) 아이콘을 누릅니다.
+3.  `validate_build_gold` 행의 Failed 옆 말풍선 아이콘을 누릅니다. Error details 창이 열립니다. Error code는 2451, Failure type은 User configuration issue입니다.
 
     확인할 결과: 오류 메시지 안에 아래 문구가 있습니다. 어느 작업이(`validate_build_gold`), 어느 검증에서(V04), 왜(기준일 종가 없음) 실패했는지가 한 번에 보입니다.
 
@@ -196,7 +198,11 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
     [검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) — ops.validation_log를 확인하세요.
     ```
 
-4.  왼쪽 Monitor(모니터링 허브)를 열고 `pl_am_ingest`의 실패한 실행 이름을 누릅니다. 실행 상세 화면에서 파이프라인 다이어그램, 실행 ID, 오류, 작업별 실행 기록과 입력·출력을 볼 수 있습니다. 여러 사람이 운영할 때는 이 화면의 실행 ID로 같은 실행을 가리킵니다.
+    <img src="../assets/screenshots/d02-error-details.png" width="1000" alt="파이프라인 Output 탭. validate_build_gold 행의 빨간 상자로 표시한 Failed 옆 아이콘을 눌러 Error details 창을 열었습니다. 빨간 상자로 표시한 Details에 [검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) 문구가 있습니다. Copy job1 행은 Succeeded입니다." />
+
+4.  왼쪽 Monitor를 엽니다. Monitoring의 Job runs에서 `pl_am_ingest`를 누르고 Last run details 탭을 봅니다. Error 칸에 같은 오류 메시지가, Summary에 상태·실행 시각·소요 시간이 보입니다. Run history 탭에서는 지난 실행을 모아 보고, Rerun으로 다시 실행할 수 있습니다. 여러 사람이 운영할 때는 Output 탭의 Pipeline run ID로 같은 실행을 가리킵니다. 예전 화면이 열리면 같은 내용을 실행 이름을 눌러 볼 수 있습니다.
+
+    <img src="../assets/screenshots/d02-monitor-job-runs.png" width="1000" alt="Monitor의 Job runs 화면. 빨간 상자로 표시한 Job runs 메뉴에서 빨간 상자로 표시한 pl_am_ingest를 고르고, 빨간 상자로 표시한 Last run details 탭을 열었습니다. 빨간 상자로 표시한 Error 칸에 validate_build_gold 실패와 V04 검증 실패 문구, Error code 2451이 있고, 아래 Summary에 Status Failed와 실행 시각이 있습니다." />
 5.  3단계의 SQL analytics endpoint에서 아래 쿼리를 실행합니다.
 
     ``` sql
@@ -211,7 +217,7 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     | check_id | passed | detail |
     |---|---|---|
-    | V04 | False | 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) |
+    | V04 | 0 | 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) |
 
     Result: 2는 `2026-11-13` 한 행입니다. 검증에 실패하면 Gold를 덮어쓰지 않으므로 Ontology·Data agent는 계속 마지막으로 검증을 통과한 데이터를 봅니다.
 
