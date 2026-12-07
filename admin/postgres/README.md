@@ -20,8 +20,8 @@
 
 | 항목 | 값 |
 |---|---|
-| 서버 | Azure Database for PostgreSQL 유연한 서버, PostgreSQL 18, Burstable 등급, Premium SSD(`Premium_LRS`) 32 GiB, 고가용성 끔 |
-| 크기 | 참가자 3명 이하는 `Standard_B1ms`(1 vCore, 2 GiB, 사용자 연결 35개), 4명 이상은 `Standard_B2s`(2 vCore, 4 GiB, 사용자 연결 414개). 참가자 한 명이 테이블 10개를 동시에 복사할 수 있으므로 연결 수를 기준으로 고릅니다([연결 한도](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits)). |
+| 서버 | Azure Database for PostgreSQL 유연한 서버, PostgreSQL 18, General Purpose 등급, Premium SSD(`Premium_LRS`) 32 GiB, 고가용성 끔 |
+| 크기 | `Standard_D2ds_v5`(2 vCore, 8 GiB, 사용자 연결 844개). 참가자 한 명이 테이블 10개를 동시에 복사할 수 있으므로 연결 수를 기준으로 고르며, 이 크기면 참가자 수와 관계없이 충분합니다([연결 한도](https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits)). |
 | 지역 | 가능하면 Fabric 용량과 같은 지역(예: Korea Central) |
 | 데이터베이스 | `contoso_am`, 스키마 `am`, 테이블 10개 |
 | 역할 | `am_reader`(로그인 불가, `am` 스키마 읽기만), 참가자 로그인 pNNN(`am_reader`만 받음) |
@@ -37,12 +37,12 @@
 ``` text
 az login --tenant <tenant-id>
 az group create --name MAFabricHandsOn --location koreacentral
-az postgres flexible-server create --resource-group MAFabricHandsOn --name fabric-psql-server --location koreacentral --admin-user amadmin --admin-password "<관리자 비밀번호>" --tier Burstable --sku-name Standard_B1ms --storage-type Premium_LRS --storage-size 32 --version 18 --public-access 0.0.0.0
+az postgres flexible-server create --resource-group MAFabricHandsOn --name fabric-psql-server --location koreacentral --admin-user amadmin --admin-password "<관리자 비밀번호>" --tier GeneralPurpose --sku-name Standard_D2ds_v5 --storage-type Premium_LRS --storage-size 32 --version 18 --public-access 0.0.0.0
 az postgres flexible-server db create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name contoso_am
 az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name allowadmin --start-ip-address <관리자 공인 IP>
 ```
 
-참가자가 4명 이상이면 `--sku-name Standard_B2s`로 만듭니다. Azure Portal에서 만들 때 Compute + storage의 Burstable이 비활성화되어 있으면 Storage type을 Premium SSD v2에서 Premium SSD로 바꾸고 High availability를 끈 뒤 다시 고릅니다. Premium SSD v2로는 Burstable 서버를 새로 만들 수 없고, 고가용성은 General Purpose와 Memory Optimized에서만 지원됩니다([Premium SSD v2 제한](https://learn.microsoft.com/en-us/azure/postgresql/compute-storage/concepts-storage-premium-ssd-v2)). 배포가 `SkuNotAvailable`(Specified SKU is not supported in this region)로 실패하면 그 구독은 해당 지역에서 그 SKU를 쓸 수 없는 상태입니다. 실패한 서버를 지우고 `az postgres flexible-server list-skus --location koreacentral -o table`로 쓸 수 있는 SKU를 확인한 뒤 다른 Burstable SKU(예: `Standard_B2ms`)나 다른 지역(예: `japaneast`)으로 다시 만듭니다. 서버를 다른 지역에 만들어도 Fabric 파이프라인은 그대로 붙습니다. `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
+Azure Portal에서 만들 때는 Compute + storage에서 Compute tier를 General Purpose, Compute size를 Standard_D2ds_v5로 고르고 Storage type은 Premium SSD, High availability는 끕니다. 일부 구독은 Korea Central에서 Burstable SKU를 만들 수 없어(`SkuNotAvailable`) General Purpose를 기준으로 합니다. `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
 
 확인할 결과: Azure Portal에서 서버의 상태가 Ready(사용 가능)이고, Databases에 `contoso_am`, Networking에 방화벽 규칙 두 개가 보입니다.
 

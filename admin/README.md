@@ -24,7 +24,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 | 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. |
 | 작업 영역 | 참가자마다 `ws-pNNN` 1개. 참가자에게 Contributor 역할을 줍니다. |
 | 미리 넣는 항목 | Notebook 4개(`01_ingest_validate`, `02_answers`, `03_risk_event`, `nb_apply_decision`, Lakehouse 연결 없음)와 Eventhouse `eh_am`(같은 이름의 KQL Database 포함). Lakehouse `lh_am`, 파이프라인, Ontology, Data agent, Operations agent는 참가자가 만듭니다. |
-| 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. 참가자 3명 이하는 `Standard_B1ms`, 4명 이상은 `Standard_B2s`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
+| 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. General Purpose `Standard_D2ds_v5`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
 | Teams | 05장의 승인 카드는 Teams 앱 Fabric Operations Agent로 옵니다. Teams 관리 센터의 앱 정책이 이 앱을 막지 않는지 확인합니다. |
 | 네트워크 | 참가자 PC는 브라우저로 Fabric, M365 Copilot, Teams에만 접속합니다. 원천 DB에는 Fabric이 클라우드에서 연결하므로 참가자 PC에서 PostgreSQL 포트(5432)를 열 필요가 없습니다. 외부 실습 테넌트를 쓰면 참가자 회사 네트워크가 외부 테넌트 로그인을 막지 않는지 미리 확인합니다. |
 | 강사 PC(06장 시연) | Node.js 22.13 이상과 npm, 공용 npm 레지스트리 접속. 관리자 작업 영역에 Contributor 이상인 강사 계정으로 Fabric app 대시보드를 배포합니다([Fabric app 한도 대시보드](../apps/limit-dashboard/README.md)). 참가자 PC에는 필요 없습니다. |
@@ -65,7 +65,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 01장의 외부 원천은 관리자가 만든 Azure Database for PostgreSQL 유연한 서버 1대(데이터베이스 `contoso_am`)를 참가자 전원이 함께 씁니다. 명령은 [PostgreSQL 원천 DB 준비](postgres/README.md)를 따르고, 요점은 아래와 같습니다.
 
 - 미러링은 서버 하나를 Fabric에 한 번만 미러링할 수 있고 Burstable 등급을 지원하지 않습니다. OneLake 바로가기는 PostgreSQL을 직접 가리키지 않습니다. 그래서 참가자마다 Connection을 만들고 파이프라인 Copy로 읽습니다.
-- 크기는 연결 수로 고릅니다. 참가자 한 명의 ForEach Copy가 테이블 10개를 동시에 읽을 수 있으므로, 3명 이하는 `Standard_B1ms`(사용자 연결 35개), 4명 이상은 `Standard_B2s`(414개)를 씁니다.
+- 크기는 연결 수로 고릅니다. 참가자 한 명의 ForEach Copy가 테이블 10개를 동시에 읽을 수 있으므로, `Standard_D2ds_v5`(사용자 연결 844개) 하나로 참가자 수와 관계없이 충분합니다.
 - 방화벽은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP입니다. Fabric 파이프라인이 이 규칙으로 접속되는지는 아직 검증하지 못했으므로 [접속 리허설](postgres/README.md#4-참가자-권한과-fabric-접속-확인)로 확인합니다.
 - 참가자 번호와 같은 이름의 읽기 전용 로그인을 만듭니다. `admin/postgres/out/participant-logins.csv`의 접속 정보는 참가자마다 따로 전달하고, 화면 공유나 단체 채팅에 올리지 않습니다.
 

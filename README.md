@@ -70,7 +70,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | 테넌트 설정 | Fabric 항목 생성, Ontology(preview), Copilot·Azure OpenAI, 용량이 미국·EU 밖이면 용량 지역 밖 AI 처리·저장 허용, Operations agent, 06장 시연용 Fabric app(Enable Fabric App Items (preview))([설정 목록](admin/README.md#1-테넌트-설정)) |
 | 계정과 라이선스 | 참가자별 실습 계정. M365 Copilot에서 Data agent를 쓰려면 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. |
 | Microsoft 365와 Teams | Copilot 에이전트(확장) 허용, Agent Store 게시 정책 확인, Teams 앱 Fabric Operations Agent 허용 |
-| 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대(Burstable 등급), 가상 데이터, 참가자별 읽기 전용 로그인, Azure 서비스의 공용 접속 허용([PostgreSQL 원천 준비](admin/postgres/README.md)) |
+| 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대(General Purpose `Standard_D2ds_v5`), 가상 데이터, 참가자별 읽기 전용 로그인, Azure 서비스의 공용 접속 허용([PostgreSQL 원천 준비](admin/postgres/README.md)) |
 | 작업 영역 | 참가자별 작업 영역에 Notebook 4개와 Eventhouse `eh_am`을 `admin/provision.py`로 준비 |
 | Fabric app 대시보드(06장 시연) | 강사 PC에 Node.js 22.13 이상과 npm. 리허설 때 관리자 작업 영역에 [한도 대시보드](apps/limit-dashboard/README.md)를 배포해 둡니다. 앱도 작업 영역 용량의 CU를 씁니다. 참가자 PC에는 필요 없습니다. |
 | 리허설 | 실습 전에 실습 계정 하나로 00–07장을 끝까지 진행해 정답 수치와 Teams 제안을 확인 |
