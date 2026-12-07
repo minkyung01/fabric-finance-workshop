@@ -192,7 +192,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 확인할 것 |
 |---|---|
-| 01 | Copy job의 Review + save 실행 버튼(Save + Run)과 저장 직후 자동 실행 여부, 여러 테이블을 고를 때의 대상 테이블 이름과 스키마(dbo), `date`·`timestamp` 열의 변환 형식, Azure 서비스 허용 규칙으로 Fabric이 접속되는지 |
+| 01 | Save + Run 후 실행 결과 화면, 여러 테이블을 고를 때의 대상 테이블 이름과 스키마(dbo), `date`·`timestamp` 열의 변환 형식, Azure 서비스 허용 규칙으로 Fabric이 접속되는지 |
 | 02 | Notebook 작업의 Base parameters 자동 채움, 일정(Schedule) 화면 |
 | 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
 | 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |

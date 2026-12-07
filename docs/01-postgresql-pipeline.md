@@ -101,7 +101,9 @@
     <img src="../assets/screenshots/d01-copy-settings.png" width="1000" alt="Copy job의 Settings 단계. 빨간 상자로 표시한 Read method Full copy가 선택되어 있고, Destination root folder는 Tables, 빨간 상자로 표시한 Write method는 Overwrite입니다." />
 
 7.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
-8.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인합니다. Advanced settings는 바꾸지 않습니다. 실행 옵션이 보이면 한 번 실행(Run once)을 그대로 두고 Save + Run을 누릅니다. 일정은 02장에서 파이프라인에 겁니다.
+8.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인합니다. Start data transfer immediately는 선택된 그대로, Run options는 Run once 그대로 두고 Save + Run을 누릅니다. Advanced settings는 바꾸지 않습니다. 일정은 Copy job이 아니라 02장에서 파이프라인에 겁니다.
+
+    <img src="../assets/screenshots/d01-copy-review.png" width="1000" alt="Review + save 단계. 원천 PostgreSQL Connection에서 대상 lh_am Lakehouse로 Full copy, Overwrite destination, 테이블 10개가 요약되어 있습니다. 빨간 상자로 표시한 Start data transfer immediately가 선택되어 있고, Run options는 Run once이며, 오른쪽 아래 Save + Run 버튼을 누릅니다. 계정명은 가렸습니다." />
 
 예상 결과: `cj_am_ingest` 화면이 열리고 복사가 바로 시작됩니다. Full copy·Overwrite 같은 복사 설정은 이 Copy job 항목에 저장되어 있어, 나중에 바꿀 때는 이 항목을 열어 고칩니다.
 
