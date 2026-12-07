@@ -116,9 +116,15 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
 ## 3. 파이프라인 실행과 결과 확인
 
-1.  1단계의 Notebook 실행이 끝났는지 확인하고, Notebook 도구 모음의 Stop session / 세션 중지를 누릅니다. 파이프라인은 별도 세션으로 Notebook을 실행합니다.
+1.  1단계의 Notebook 실행이 끝났는지 확인하고, Notebook 도구 모음에서 Standard session 오른쪽의 네모 아이콘(Stop session / 세션 중지)을 누릅니다. 파이프라인은 별도 세션으로 Notebook을 실행합니다.
+
+    <img src="../assets/screenshots/d02-stop-session.png" width="658" alt="Notebook 도구 모음. Standard session 오른쪽에 빨간 상자로 표시한 네모 아이콘이 있고, 마우스를 올리면 빨간 상자로 표시한 Stop session 도움말이 나옵니다." />
+
 2.  `pl_am_ingest`에서 Run을 누릅니다. Pipeline run 창에 `base_date`가 `2026-11-13`으로 채워져 있는지 확인하고 OK를 누릅니다.
-3.  아래 Output 탭에서 Copy job 작업과 `validate_build_gold`가 차례로 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸립니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
+3.  아래 Output 탭이 열리고 Pipeline status가 In progress로 바뀝니다. Copy job 작업은 처음에 Queued로 보이다가 실행되고, 끝나면 `validate_build_gold` 행이 추가됩니다. 두 작업이 모두 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸립니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
+
+    <img src="../assets/screenshots/d02-pipeline-output.png" width="1000" alt="파이프라인 실행 중 화면. 빨간 상자로 표시한 Output 탭에 빨간 상자로 표시한 Pipeline status In progress가 보이고, 아래 작업 목록에 빨간 상자로 표시한 Copy job1 행이 Queued 상태입니다." />
+
 4.  `lh_am`을 열고 오른쪽 위 Lakehouse ▾를 SQL analytics endpoint로 바꿉니다. 도구 모음 맨 왼쪽의 Sync metadata from the Lakehouse 아이콘을 누릅니다. SQL analytics endpoint는 Lakehouse의 변경을 늦게 반영할 수 있어서, 누르지 않으면 새로 만든 테이블이 보이지 않을 수 있습니다.
 5.  New SQL query를 누르고 아래 쿼리를 실행합니다.
 
