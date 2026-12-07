@@ -29,8 +29,14 @@ Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이
 파이프라인에 넣기 전에 Notebook을 한 번 직접 실행해 출력을 확인합니다.
 
 1.  본인 작업 영역에서 `01_ingest_validate`를 엽니다. Copilot 안내 창이 나오면 Skip for now를 누릅니다.
-2.  왼쪽 Explorer에서 Add data items → From OneLake catalog를 누르고, 본인 `lh_am`을 선택한 뒤 Add를 누릅니다. 같은 이름의 SQL analytics endpoint가 아니라 Lakehouse를 고릅니다.
-3.  Data items 아래 OneLake의 `lh_am` 옆 … → Set as default lakehouse를 누릅니다. `lh_am` 옆에 핀 아이콘이 보이면 기본 Lakehouse로 연결된 것입니다.
+2.  왼쪽 Explorer에서 Add data items → From OneLake catalog를 누릅니다. 목록에 `lh_am`이 두 줄 보입니다. 아이콘이 Lakehouse인 줄(보통 첫 줄)을 선택하고 Add를 누릅니다. 다른 한 줄은 같은 이름의 SQL analytics endpoint입니다.
+
+    <img src="../assets/screenshots/d02-add-lakehouse.png" width="1000" alt="OneLake catalog 창. lh_am이 두 줄 있고, 빨간 상자로 표시한 Lakehouse 아이콘의 lh_am 첫 줄이 선택되어 있으며, 오른쪽 아래 Add 버튼도 빨간 상자로 표시했습니다. 소유자와 위치는 가렸습니다." />
+
+3.  Data items 아래 OneLake에 `lh_am`이 생기고, 이름 옆에 핀 아이콘이 보이면 기본 Lakehouse로 연결된 것입니다. 처음 추가한 Lakehouse는 자동으로 기본이 됩니다. 핀 아이콘이 없으면 `lh_am` 옆 … → Set as default lakehouse를 누릅니다.
+
+    <img src="../assets/screenshots/d02-default-lakehouse.png" width="334" alt="Notebook의 Explorer. 빨간 상자로 표시한 Add data items 버튼 아래 OneLake에 lh_am이 있고, 빨간 상자로 표시한 lh_am 이름 옆에 기본 Lakehouse를 뜻하는 핀 아이콘이 있습니다." />
+
 4.  도구 모음의 Run all을 누릅니다. 처음 실행할 때는 Spark 세션을 시작하느라 수십 초가 더 걸립니다. 파라미터 셀(`base_date = "2026-11-13"`)은 고치지 않습니다. 전체 실행은 약 2–3분 걸리므로 기다리는 동안 2단계를 진행해도 됩니다.
 
 예상 결과: 마지막 셀까지 오류 없이 끝나고 아래와 같은 내용이 차례로 출력됩니다. 01장 Copy job이 원천 스키마 이름을 그대로 써서 원천 테이블은 `am.ref_fund`처럼 보입니다. Map to destination을 바꿨다면 `dbo.ref_fund`처럼 다를 수 있으며, Notebook은 어느 쪽이든 찾습니다.
