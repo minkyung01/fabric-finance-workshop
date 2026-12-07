@@ -13,7 +13,7 @@
 | 계층 | Writer | 원칙 | 테이블 수 |
 |---|---|---|---|
 | PostgreSQL `am` | 관리자(`admin/postgres/02_data.sql`) | 기준정보·운용시스템·사무관리·시세·컴플라이언스·신용심사 시스템을 흉내 낸 원천. 시스템마다 다른 코드를 그대로 둠. 참가자는 읽기 전용 | 10 |
-| `dbo` | 파이프라인 `pl_am_ingest`의 복사 작업(01장) | 원천 그대로. Table action Overwrite로 실행마다 전체 교체 | 10 |
+| `dbo` | Copy job `cj_am_ingest`(01장, 02장부터 파이프라인 `pl_am_ingest`가 실행) | 원천 그대로. Write method Overwrite로 실행마다 전체 교체 | 10 |
 | `gold` | `01_ingest_validate`(02장, 파이프라인의 `validate_build_gold`) | 코드를 종목 ID(`sec_id`)·펀드 코드(`fund_code`)로 통일하고 기준일 평가액·비중을 계산한 업무 데이터. 원천 코드는 열로 유지. 발행사에는 기준일 신용등급과 실질 차주 한도 규칙을, 종목에는 신용보강 제공자(`guarantor_id`)를 붙임. 판정 결과 없음. 검증 V01–V04를 모두 통과해야 덮어씀 | 7 |
 | `ops` | `01_ingest_validate`, `03_risk_event`, `nb_apply_decision` | 검증 기록, 판정 규칙을 적용한 한도 점검, 리밸런싱안 평가, 위험 이벤트, 체결 기록 | 5 |
 | Eventhouse `eh_am` | `03_risk_event`, `nb_apply_decision` | 위험 이벤트의 상태 이력(append only). Operations agent가 감시 | 1 |

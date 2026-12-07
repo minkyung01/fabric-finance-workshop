@@ -17,8 +17,8 @@ PostgreSQL 원천을 파이프라인으로 적재·검증하고, Ontology와 Gra
 
 | 장 | 만든 것 | 확인할 결과 |
 |---|---|---|
-| 01 | Connection `pg_contoso_am_pNNN`, Lakehouse `lh_am`, Pipeline `pl_am_ingest`의 Copy job 작업과 Copy job 항목 | 공용 PostgreSQL `contoso_am`의 원천 테이블 10개(신용심사의 신용등급 이력·신용보강 약정 포함)를 본인 읽기 전용 계정으로 읽어 `lh_am`에 복사했습니다. 원천 DB는 바뀌지 않았습니다. |
-| 02 | `pl_am_ingest`의 Notebook 작업(`01_ingest_validate`)과 일정, `gold`·`ops` 테이블 | 적재 → 검증 → Gold·한도 점검이 한 번에 실행되어 BDST01의 실질 차주 Tailspin건설 4.29%(한도 3%) 초과가 나왔고, 일부러 낸 실패(기준일 2026-11-14, V04)를 실패한 작업과 `ops.validation_log`로 진단했습니다. 일정은 만들어 두고 껐습니다. |
+| 01 | Connection `pg_contoso_am_pNNN`, Lakehouse `lh_am`, Copy job `cj_am_ingest` | 공용 PostgreSQL `contoso_am`의 원천 테이블 10개(신용심사의 신용등급 이력·신용보강 약정 포함)를 본인 읽기 전용 계정으로 읽어 `lh_am`에 복사했습니다. 원천 DB는 바뀌지 않았습니다. |
+| 02 | Pipeline `pl_am_ingest`(Copy job 작업 → Notebook 작업 `01_ingest_validate`)와 일정, `gold`·`ops` 테이블 | 적재 → 검증 → Gold·한도 점검이 한 번에 실행되어 BDST01의 실질 차주 Tailspin건설 4.29%(한도 3%) 초과가 나왔고, 일부러 낸 실패(기준일 2026-11-14, V04)를 실패한 작업과 `ops.validation_log`로 진단했습니다. 일정은 만들어 두고 껐습니다. |
 | 03 | Ontology `ont_am`, Graph model | 운용 코드·표준코드, 운용시스템 종목코드·ISIN을 같은 엔터티로 묶고 신용보강 관계(`Security_guaranteedBy_Issuer`)를 이었습니다. GQL로 BDST01의 실질 차주 Tailspin건설 합산 4.29%가 채무증권 3개(Alpine제일차 PF-ABCP 1.90%, Alpine제삼차 PF-ABSTB 1.45%, Tailspin건설 제7회 무보증사채 0.93%)에서 온 것을 찾았습니다. |
 | 04 | Data agent `da_am`(Agent Store 게시), `02_answers` | 질문 6개의 답을 정답 Notebook과 대조했고, M365 Copilot에서 같은 에이전트에 BDST01의 초과 이유와 추천 리밸런싱안을 물었습니다. |
 | 05 | `LimitRiskEvent`, Operations agent `oa_am`, `03_risk_event`, `nb_apply_decision` | 추천 리밸런싱안 `OPT-S4`(비용 3,480,000원)를 Teams에서 승인했고, 체결 기록 → Alpine제삼차 PF-ABSTB 보유 0 → 한도 재점검(실질 차주 Tailspin건설 4.29% → 2.84%) → 이벤트 `resolved`까지 반영했습니다. |
@@ -73,7 +73,7 @@ PostgreSQL 원천을 파이프라인으로 적재·검증하고, Ontology와 Gra
 
 | 주제 | 실습에서 한 것 | 실제 환경에서 정할 것 | 장 |
 |---|---|---|---|
-| 원천 연결 | 공용 PostgreSQL 한 곳을 파이프라인 Copy로 읽음 | 파이프라인 복사, 미러링, 바로가기 가운데 원천과 최신성 요구에 맞는 방식. Snowflake 같은 다른 원천의 지원 여부 | 01 |
+| 원천 연결 | 공용 PostgreSQL 한 곳을 Copy job으로 읽고 파이프라인으로 검증과 엮음 | 파이프라인 복사, 미러링, 바로가기 가운데 원천과 최신성 요구에 맞는 방식. Snowflake 같은 다른 원천의 지원 여부 | 01 |
 | 인증 | 참가자별 읽기 전용 계정과 비밀번호(기본 인증) | 키 쌍, Microsoft Entra 인증, 서비스 주체·작업 영역 ID 가운데 원천이 지원하는 방식과 비밀 보관 위치. 계정에 주는 최소 권한 | 01 |
 | 파이프라인 운영 | 본인 계정으로 실행, 일정은 만든 뒤 끔, 실패는 직접 진단 | 실행 주기(신용등급 변경을 며칠 안에 반영할지), 실행 계정, 재시도와 제한 시간, 실패 알림 받을 사람, 실행 기록 보관 | 02 |
 | 지식 모델 | 한도 점검에 필요한 엔터티 타입 6개, 신용보강 관계를 포함한 관계 타입 6개와 규칙 | 도메인(운용·리스크·컴플라이언스 등)별 Ontology 범위와 관리자, 코드·용어 표준을 정하는 사람, 신용등급·신용보강 약정 데이터를 관리하는 부서 | 03 |

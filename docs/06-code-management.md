@@ -114,7 +114,7 @@ unpublish_all_orphan_items(target)
 | 항목 | Git·배포로 옮겨지는 것 | 따로 챙길 것 |
 |---|---|---|
 | `lh_am`(Lakehouse) | 이름·설명, 바로가기, OneLake 보안 역할 | 테이블과 파일 데이터는 옮겨지지 않습니다. 배포 뒤 `pl_am_ingest`를 실행해 다시 적재합니다. |
-| `pl_am_ingest`(Pipeline) | Copy 작업과 Notebook 작업 구성, `base_date` 매개 변수, Connection 참조 | Connection은 작업 영역 항목이 아니어서 Git에 들어가지 않고, 자격 증명도 저장되지 않습니다. 단계마다 Connection을 만들고 참조를 그 ID로 바꿉니다(`parameter.yml`, Variable Library). 배포 뒤 Notebook 작업이 대상 작업 영역의 `01_ingest_validate`를 가리키는지, 일정이 의도대로 켜져 있는지 확인합니다. 실행 기록은 옮겨지지 않습니다. |
+| `pl_am_ingest`(Pipeline) | Copy job 작업과 Notebook 작업 구성, `base_date` 매개 변수, Connection 참조 | Connection은 작업 영역 항목이 아니어서 Git에 들어가지 않고, 자격 증명도 저장되지 않습니다. 단계마다 Connection을 만들고 참조를 그 ID로 바꿉니다(`parameter.yml`, Variable Library). 배포 뒤 Notebook 작업이 대상 작업 영역의 `01_ingest_validate`를 가리키는지, 일정이 의도대로 켜져 있는지 확인합니다. 실행 기록은 옮겨지지 않습니다. |
 | Notebook 4개 | `notebook-content.py` 원본(셀 출력 제외), 기본 Lakehouse 정보 | 같은 작업 영역의 `lh_am`은 자동 바인딩으로 다시 연결됩니다. 다른 Lakehouse를 쓰려면 배포 규칙이나 `parameter.yml`을 씁니다. `nb_apply_decision`은 `01_ingest_validate`를 이름으로 찾아 실행하므로 두 Notebook의 이름을 바꾸지 않습니다. |
 | `ont_am`과 Graph model | 엔터티·관계 정의, 바인딩 | 바인딩이 가리키는 작업 영역·Lakehouse ID를 대상의 것으로 바꿔야 할 수 있습니다(`--copy-ontology-from`이 하는 일). Graph에 적재된 데이터는 옮겨지지 않으므로 배포 뒤 새로 고칩니다. Ontology는 미리 보기이며 Git·배포 동작은 이 워크샵에서 검증하지 않았습니다. |
 | `da_am`(Data agent) | 지침, 원본(Ontology) 설정 | 대상 단계에서 게시하고 M365 Copilot(Agent Store) 게시와 관리자 승인을 다시 확인합니다. 배포 뒤 게시 상태가 어떻게 되는지는 검증하지 않았습니다. |

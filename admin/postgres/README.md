@@ -2,7 +2,7 @@
 
 [관리자 준비 가이드](../README.md) \| [목차](../../README.md)
 
-01장의 외부 원천은 관리자가 준비한 Azure Database for PostgreSQL 유연한 서버(Flexible Server) 1대입니다. 관리자가 서버와 데이터베이스 `contoso_am`을 만들고 가상 운용 데이터를 적재한 뒤, 참가자마다 읽기 전용 로그인(실습자 ID와 같은 pNNN)을 나눠 줍니다. 참가자는 각자 Fabric에서 Connection을 만들고 파이프라인 Copy로 같은 데이터베이스를 읽어 본인 Lakehouse에 적재합니다.
+01장의 외부 원천은 관리자가 준비한 Azure Database for PostgreSQL 유연한 서버(Flexible Server) 1대입니다. 관리자가 서버와 데이터베이스 `contoso_am`을 만들고 가상 운용 데이터를 적재한 뒤, 참가자마다 읽기 전용 로그인(실습자 ID와 같은 pNNN)을 나눠 줍니다. 참가자는 각자 Fabric에서 Connection을 만들고 Copy job으로 같은 데이터베이스를 읽어 본인 Lakehouse에 적재합니다.
 
 모든 회사·펀드·종목·코드·신용등급·수치는 가상입니다. 표준코드의 국가 자리에는 ISO 3166 사용자 지정 코드 `QZ`를 써서 실제 코드와 겹치지 않게 했습니다. 한도 규칙은 교육용으로 단순화했고 실질 차주 합산 한도는 Contoso 내부 신용 한도(가상)이며, 실제 규정 해석을 대신하지 않습니다. 데이터 구조와 정답은 [데이터 설계](../data-design.md)를 봅니다.
 

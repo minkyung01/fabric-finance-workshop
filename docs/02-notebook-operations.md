@@ -1,16 +1,16 @@
 # 02. Notebook 검증과 파이프라인 운영
 
-[목차](../README.md) \| 이전: [01. PostgreSQL 원천과 파이프라인 적재](01-postgresql-pipeline.md) \| 다음: [03. Ontology와 Graph](03-ontology-graph.md)
+[목차](../README.md) \| 이전: [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md) \| 다음: [03. Ontology와 Graph](03-ontology-graph.md)
 
-01장의 Copy는 데이터를 옮기기만 했습니다. 이 장에서는 같은 파이프라인에 Notebook 작업을 이어 붙여 적재된 데이터를 검증하고, 통과하면 Ontology가 읽을 `gold` 테이블과 투자 한도 점검 결과를 만듭니다. 그다음 매 영업일 실행되게 일정을 걸고, 일부러 실패시켜 어디서 무엇이 잘못됐는지 진단합니다.
+01장의 Copy job은 데이터를 옮기기만 했습니다. 이 장에서는 파이프라인을 만들어 그 Copy job 다음에 Notebook 작업을 이어 붙여 적재된 데이터를 검증하고, 통과하면 Ontology가 읽을 `gold` 테이블과 투자 한도 점검 결과를 만듭니다. 그다음 매 영업일 실행되게 일정을 걸고, 일부러 실패시켜 어디서 무엇이 잘못됐는지 진단합니다.
 
-Notebook 직접 실행 → 파이프라인에 이어 붙이기 → 파이프라인 실행 → 일정 설정 → 실패 진단 → 운영 이론 순서로 진행합니다. 실습 약 21분, 이론 약 4분입니다.
+Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이프라인 실행 → 일정 설정 → 실패 진단 → 운영 이론 순서로 진행합니다. 실습 약 21분, 이론 약 4분입니다.
 
 이 장의 미션: 매 영업일 “적재 → 검증 → Gold·한도 점검”이 한 번에 실행되게 만들고, 실패했을 때 실패한 작업·실패한 검증·원인을 화면과 검증 기록으로 찾습니다. 검증에 실패하면 이전 Gold가 그대로 남는다는 것도 확인합니다.
 
 ## 시작 전 확인
 
-- 01장을 마쳐 `lh_am`의 Tables에 원천 테이블 10개가 있습니다.
+- 01장을 마쳐 Copy job `cj_am_ingest`가 있고, `lh_am`의 Tables에 원천 테이블 10개가 있습니다.
 - 관리자가 넣어 둔 Notebook `01_ingest_validate`가 본인 작업 영역에 있습니다.
 
 `01_ingest_validate`가 하는 일은 아래와 같습니다. 데이터가 수백 행 이하로 작아서 Spark로 읽은 뒤 Python으로 검증·계산합니다.
@@ -67,14 +67,28 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 
 `gold` 테이블의 행 수는 `issuer` 10, `security` 12, `fund` 3, `holding` 21, `limit_rule` 4, `rebalance_option` 5, `price` 120입니다. `ops.limit_check`는 보유 종목별 동일종목 판정 21행과 펀드별 실질 차주 합산 판정 14행을 합친 35행이고, 위 3행 외에는 모두 `정상`입니다. 실질 차주 행은 주식을 빼고 채무증권만 신용보강 제공자(없으면 발행사)별로 합칩니다. Graph는 03장에서 만들기 때문에 지금은 새로 고침을 건너뜁니다.
 
-## 2. 파이프라인에 Notebook 작업 이어 붙이기
+## 2. 파이프라인을 만들고 Copy job과 Notebook 이어 붙이기
 
-1.  본인 작업 영역에서 `pl_am_ingest`를 엽니다.
-2.  캔버스의 빈 곳을 누르고 아래 Parameters 탭에서 + New를 누릅니다. Name `base_date`, Type String, Default value `2026-11-13`을 입력합니다.
-3.  위쪽 Activities 탭에서 Notebook을 눌러 캔버스에 추가합니다.
-4.  01장에서 만든 Copy job 작업에 마우스를 올리고, 오른쪽에 나오는 On success(초록 체크) 연결점을 Notebook 작업으로 끌어 놓습니다. 복사가 성공했을 때만 Notebook이 실행됩니다.
-5.  Notebook 작업을 선택하고 아래 General 탭의 Name을 `validate_build_gold`로 바꿉니다. 실패했을 때 어느 작업인지 바로 알아볼 수 있게 이름을 붙입니다.
-6.  Settings 탭에서 아래처럼 설정합니다.
+Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리고, 둘을 한 일정으로 실행하고, 실패한 단계를 찾으려면 두 작업을 파이프라인으로 엮습니다.
+
+1.  본인 작업 영역에서 + New item을 누르고 `Pipeline`으로 검색해 Pipeline(한국어 UI: 파이프라인)을 선택합니다. Name에 `pl_am_ingest`를 입력하고 Create를 누릅니다.
+2.  위쪽 Activities 탭에서 Copy job을 눌러 캔버스에 추가합니다. 보이지 않으면 오른쪽 …(더 보기)에서 찾습니다.
+3.  Copy job 작업을 선택하고 아래 Settings 탭에서 아래처럼 설정합니다. Connection이 비어 있으면 파이프라인이 저장되지 않습니다.
+
+    | 항목 | 설정 |
+    |---|---|
+    | Connection | 목록에서 Browse all(또는 More)을 누르고 Copy job을 고릅니다. Authentication kind는 Organizational account로 두고 본인 계정으로 로그인한 뒤 Connect를 누릅니다. |
+    | Workspace / Copy job | 본인 작업 영역 / `cj_am_ingest` |
+
+    이 Connection은 파이프라인이 작업 영역의 다른 항목(Copy job)을 실행할 권한을 주는 것으로, 01장의 PostgreSQL Connection과 다릅니다. PostgreSQL 접속 정보는 Copy job 안에 그대로 있습니다.
+
+    <img src="../assets/screenshots/d02-copyjob-activity.png" width="704" alt="pl_am_ingest 캔버스에 빨간 상자로 표시한 Copy job 작업이 있고, 아래 Settings 탭에서 빨간 상자로 표시한 Connection에 Copy job 연결이 선택되어 있습니다. 그 아래 Workspace와 Copy job 항목이 선택되어 있고, 계정명과 작업 영역 이름은 가렸습니다." />
+
+4.  캔버스의 빈 곳을 누르고 아래 Parameters 탭에서 + New를 누릅니다. Name `base_date`, Type String, Default value `2026-11-13`을 입력합니다.
+5.  위쪽 Activities 탭에서 Notebook을 눌러 캔버스에 추가합니다.
+6.  Copy job 작업에 마우스를 올리고, 오른쪽에 나오는 On success(초록 체크) 연결점을 Notebook 작업으로 끌어 놓습니다. 복사가 성공했을 때만 Notebook이 실행됩니다.
+7.  Notebook 작업을 선택하고 아래 General 탭의 Name을 `validate_build_gold`로 바꿉니다. 실패했을 때 어느 작업인지 바로 알아볼 수 있게 이름을 붙입니다.
+8.  Settings 탭에서 아래처럼 설정합니다.
 
     | 항목 | 설정 |
     |---|---|
@@ -82,16 +96,16 @@ Graph model이 없어 새로 고침을 건너뜁니다.
     | Workspace / Notebook | 본인 작업 영역 / `01_ingest_validate` |
     | Base parameters | Notebook의 파라미터 셀에서 `base_date`, `refresh_graph`, `wait_for_graph`가 자동으로 채워집니다. 채워지지 않으면 + New로 `base_date`(String)를 추가합니다. |
 
-7.  `base_date`의 Value 칸을 누르고 Add dynamic content(동적 콘텐츠 추가)를 엽니다. Parameters 아래 `base_date`를 누르면 식 칸에 `@pipeline().parameters.base_date`가 들어갑니다. OK를 누릅니다. `refresh_graph`와 `wait_for_graph`는 기본값 그대로 둡니다.
-8.  도구 모음의 저장 아이콘으로 저장합니다.
+9.  `base_date`의 Value 칸을 누르고 Add dynamic content(동적 콘텐츠 추가)를 엽니다. Parameters 아래 `base_date`를 누르면 식 칸에 `@pipeline().parameters.base_date`가 들어갑니다. OK를 누릅니다. `refresh_graph`와 `wait_for_graph`는 기본값 그대로 둡니다.
+10.  도구 모음의 저장 아이콘으로 저장합니다.
 
-예상 결과: 캔버스에 복사 작업 → `validate_build_gold` 순서로 초록 화살표가 이어져 있습니다. Notebook 이름은 바꾸지 않습니다. 파이프라인이 이 이름으로 Notebook을 찾습니다.
+예상 결과: 캔버스에 Copy job 작업 → `validate_build_gold` 순서로 초록 화살표가 이어져 있습니다. Notebook 이름은 바꾸지 않습니다. 파이프라인이 이 이름으로 Notebook을 찾습니다.
 
 ## 3. 파이프라인 실행과 결과 확인
 
 1.  1단계의 Notebook 실행이 끝났는지 확인하고, Notebook 도구 모음의 Stop session / 세션 중지를 누릅니다. 파이프라인은 별도 세션으로 Notebook을 실행합니다.
 2.  `pl_am_ingest`에서 Run을 누릅니다. Pipeline run 창에 `base_date`가 `2026-11-13`으로 채워져 있는지 확인하고 OK를 누릅니다.
-3.  아래 Output 탭에서 복사 작업과 `validate_build_gold`가 차례로 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸립니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
+3.  아래 Output 탭에서 Copy job 작업과 `validate_build_gold`가 차례로 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸립니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
 4.  `lh_am`을 열고 오른쪽 위 Lakehouse ▾를 SQL analytics endpoint로 바꿉니다. 도구 모음 맨 왼쪽의 Sync metadata from the Lakehouse 아이콘을 누릅니다. SQL analytics endpoint는 Lakehouse의 변경을 늦게 반영할 수 있어서, 누르지 않으면 새로 만든 테이블이 보이지 않을 수 있습니다.
 5.  New SQL query를 누르고 아래 쿼리를 실행합니다.
 
@@ -145,7 +159,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 1.  `pl_am_ingest`에서 Run을 누르고 Pipeline run 창의 `base_date`를 `2026-11-14`로 바꾼 뒤 OK를 누릅니다.
 2.  Output 탭에서 결과를 봅니다.
 
-    예상 결과: 복사 작업은 Succeeded, `validate_build_gold`는 Failed이고 파이프라인 전체 상태도 Failed입니다.
+    예상 결과: Copy job 작업은 Succeeded, `validate_build_gold`는 Failed이고 파이프라인 전체 상태도 Failed입니다.
 
 3.  `validate_build_gold` 행에 마우스를 올리고 Error(오류) 아이콘을 누릅니다.
 
@@ -183,19 +197,20 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 | 주제 | 내용 |
 |---|---|
 | 실행 계정 | 실습에서는 본인 계정으로 실행했습니다. 운영에서는 담당자 퇴사·비밀번호 변경에 영향받지 않도록 Notebook 작업의 Connection에 작업 영역 ID(Workspace Identity)나 서비스 주체를 씁니다. 서비스 주체로 실행하면 Notebook 안의 Semantic Link 기능 일부가 제한되므로(이 Notebook의 Graph 새로 고침이 해당) 미리 시험합니다. |
-| 재시도 | 작업의 General 탭에서 Retry, Retry interval, Timeout을 정합니다. 연결 수 초과 같은 일시 오류에는 복사 작업 재시도가 효과적이지만, 이번처럼 데이터가 원인인 검증 실패는 재시도해도 다시 실패합니다. |
+| 재시도 | 작업의 General 탭에서 Retry, Retry interval, Timeout을 정합니다. 연결 수 초과 같은 일시 오류에는 Copy job 작업 재시도가 효과적이지만, 이번처럼 데이터가 원인인 검증 실패는 재시도해도 다시 실패합니다. |
 | 실패 알림 | 일정 실행의 실패는 4단계의 Failure notifications로 메일을 받습니다. 그 밖에 작업 실패(On fail) 경로에 Teams·Outlook 작업을 붙여 메시지를 보내거나, 새 모니터링 허브(preview)의 Alerts에서 파이프라인 단위 알림을 만듭니다. |
 | AI 진단 | 새 모니터링 허브(preview)에서 실패한 실행을 열고 Investigate를 누르면 운영 에이전트가 실행 로그를 분석해 실패한 작업과 예상 원인, 다음 조치를 알려 줍니다(preview). |
 | 실행 기록 보관 | 작업 영역 모니터링을 켜면 파이프라인·작업 실행 로그가 Eventhouse에 쌓여 KQL로 실행 이력과 실패 추세를 분석할 수 있습니다. |
 
 ## 이 장의 완료 기준
 
-`pl_am_ingest`가 복사 작업 → `validate_build_gold` 순서로 이어져 있고 `base_date` 매개 변수를 넘깁니다. 기준일 2026-11-13 실행이 Succeeded이고, `ops.limit_check`에 초과 1행(BDST01의 실질 차주 Tailspin건설 4.29%, 2026-11-10부터, 해소 기한 2026-11-20)과 주의 2행(BDST01의 Wingtip건설 4.65%, MXBL01의 Tailspin건설 2.86%)이 있습니다. 2026-11-14 실행이 V04에서 실패한 기록이 `ops.validation_log`에 남았고, Gold 기준일은 2026-11-13 그대로입니다. 일정은 만들어 두었고 꺼져 있습니다.
+`pl_am_ingest`가 Copy job 작업(`cj_am_ingest`) → `validate_build_gold` 순서로 이어져 있고 `base_date` 매개 변수를 넘깁니다. 기준일 2026-11-13 실행이 Succeeded이고, `ops.limit_check`에 초과 1행(BDST01의 실질 차주 Tailspin건설 4.29%, 2026-11-10부터, 해소 기한 2026-11-20)과 주의 2행(BDST01의 Wingtip건설 4.65%, MXBL01의 Tailspin건설 2.86%)이 있습니다. 2026-11-14 실행이 V04에서 실패한 기록이 `ops.validation_log`에 남았고, Gold 기준일은 2026-11-13 그대로입니다. 일정은 만들어 두었고 꺼져 있습니다.
 
 ## Troubleshooting
 
+- 파이프라인이 저장되지 않으면 Copy job 작업의 Settings 탭에서 Connection이 비어 있지 않은지 확인합니다(2단계 3번).
 - `[검증 실패] V01 원천 적재: … 테이블 없음`이면 01장 복사가 끝나지 않았거나 다른 Lakehouse에 적재된 것입니다. Notebook에 연결한 기본 Lakehouse가 `lh_am`인지도 확인합니다.
-- `[검증 실패] V02 키 중복`이면 Copy job의 Write method가 Append인 상태로 두 번 이상 실행된 것입니다. 01장 3단계처럼 Copy job 항목을 열어 Overwrite로 바꾸고 파이프라인을 다시 실행합니다.
+- `[검증 실패] V02 키 중복`이면 Copy job의 Write method가 Append인 상태로 두 번 이상 실행된 것입니다. `cj_am_ingest`를 열어 01장 3단계처럼 Write method를 Overwrite로 바꾸고 파이프라인을 다시 실행합니다.
 - 기준일 2026-11-13으로 실행했는데 V04에서 실패하면 Pipeline run 창이나 Base parameters에 다른 날짜가 들어갔는지 확인합니다. 날짜는 `2026-11-13`처럼 하이픈을 넣어 씁니다.
 - Notebook 작업이 Notebook을 찾지 못하면 Notebook 이름이 `01_ingest_validate`인지, Settings의 Workspace가 본인 작업 영역인지 확인합니다.
 - Base parameters가 자동으로 채워지지 않으면 + New로 `base_date`(String)만 추가해도 됩니다. 나머지는 Notebook의 기본값이 쓰입니다.
@@ -204,6 +219,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 
 ## 공식 문서
 
+- [파이프라인의 Copy job 작업과 Copy job 연결](https://learn.microsoft.com/en-us/fabric/data-factory/copy-job-activity)
 - [Notebook 작업](https://learn.microsoft.com/en-us/fabric/data-factory/notebook-activity)
 - [파이프라인 매개 변수](https://learn.microsoft.com/en-us/fabric/data-factory/parameters)
 - [파이프라인 실행과 일정](https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-runs)

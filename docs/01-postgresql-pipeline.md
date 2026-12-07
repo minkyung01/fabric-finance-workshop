@@ -1,12 +1,12 @@
-# 01. PostgreSQL 원천과 파이프라인 적재
+# 01. PostgreSQL 원천 연결과 Copy job 적재
 
 [목차](../README.md) \| 이전: [00. 시나리오와 실습 순서](00-scenario.md) \| 다음: [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md)
 
-관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, 파이프라인의 Copy job 작업으로 원천 테이블 10개를 본인 Lakehouse에 적재합니다. 마지막에 같은 원천을 미러링이나 바로가기로 연결하는 방법, Snowflake 연결, 인증 방식(비밀번호·키 쌍·Entra)을 이론으로 비교합니다.
+관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, Copy job으로 원천 테이블 10개를 본인 Lakehouse에 적재합니다. 마지막에 같은 원천을 미러링이나 바로가기로 연결하는 방법, Snowflake 연결, 인증 방식(비밀번호·키 쌍·Entra)을 이론으로 비교합니다.
 
-작업 영역 확인 → Lakehouse 만들기 → 파이프라인과 Connection 만들기 → Copy 실행·결과 확인 → 이론 정리 순서로 진행합니다. 실습 약 18분, 이론 약 7분입니다.
+작업 영역 확인 → Lakehouse 만들기 → Copy job과 Connection 만들기 → Copy 실행·결과 확인 → 이론 정리 순서로 진행합니다. 실습 약 18분, 이론 약 7분입니다.
 
-이 장의 미션: 원천 DB의 무엇을 어떤 계정과 인증으로 읽어 어디에 썼는지 설명합니다. 이 실습에서 미러링이나 바로가기 대신 파이프라인을 쓴 이유도 설명할 수 있어야 합니다.
+이 장의 미션: 원천 DB의 무엇을 어떤 계정과 인증으로 읽어 어디에 썼는지 설명합니다. 이 실습에서 미러링이나 바로가기 대신 복사(Copy job)를 쓴 이유도 설명할 수 있어야 합니다.
 
 ## 시작 전 확인
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | 원천 DB `contoso_am`(Azure Database for PostgreSQL), 참가자별 읽기 전용 로그인 | 관리자 | 본인 로그인으로 읽기만 합니다. |
 | 본인 작업 영역 `ws-pNNN`, Notebook 4개 | 관리자 | 있는지 확인만 합니다. |
-| Lakehouse `lh_am`, 파이프라인 `pl_am_ingest`, 원천 Connection | 참가자 | 직접 만듭니다. |
+| Lakehouse `lh_am`, Copy job `cj_am_ingest`, 원천 Connection | 참가자 | 직접 만듭니다. |
 
 다른 참가자의 작업 영역에서는 아무것도 실행하지 않습니다. 원천 DB는 모든 참가자가 함께 쓰지만 읽기 전용이라 서로 영향을 주지 않습니다.
 
@@ -52,21 +52,17 @@
 
 예상 결과: 본인 작업 영역에 Lakehouse `lh_am`과 같은 이름의 SQL analytics endpoint가 생깁니다. Tables에는 아직 데이터가 없습니다. `gold`·`ops` 스키마는 02장의 Notebook이 만듭니다.
 
-## 3. 파이프라인과 원천 Connection 만들기
+## 3. Copy job과 원천 Connection 만들기
 
-복사는 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 → 테이블 선택 → 대상 Lakehouse 지정 → 검토 순서의 마법사입니다. 마법사를 마치면 작업 영역에 복사 설정을 담은 Copy job 항목이 생기고, 파이프라인에는 그 Copy job을 실행하는 Copy job 작업이 놓입니다. 복사만 할 거면 Copy job 하나로도 되지만, 02장에서 이 파이프라인에 검증 Notebook을 이어 붙이고 일정과 실패 진단을 걸기 위해 파이프라인으로 감쌉니다.
+복사는 Copy job으로 만듭니다. Copy job은 파이프라인 없이 원천의 여러 테이블을 대상으로 복사하는 항목으로, 원천 연결 → 테이블 선택 → 대상 Lakehouse 지정 → 설정 → 검토 순서의 마법사로 구성합니다. 02장에서 파이프라인을 만들어 이 Copy job과 검증 Notebook을 이어 붙입니다.
 
-1.  본인 작업 영역에서 + New item을 누르고 `Pipeline`으로 검색해 Pipeline(한국어 UI: 파이프라인)을 선택합니다. Name에 `pl_am_ingest`를 입력하고 Create를 누릅니다.
+1.  본인 작업 영역에서 + New item을 누르고 `Copy job`으로 검색해 Copy job을 선택합니다. Name에 `cj_am_ingest`를 입력하고 Create를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다.
 
-2.  빈 캔버스의 Start with guidance에서 Copy data assistant를 누릅니다. 보이지 않으면 위쪽 Home 탭의 Copy data ▾ → Use copy assistant를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다(창 제목은 Copy job으로 보입니다).
-
-    <img src="../assets/screenshots/d01-pipeline-start.png" width="820" alt="새 파이프라인의 빈 캔버스. Start with guidance 아래 빨간 상자로 표시한 Copy data assistant 카드가 있습니다." />
-
-3.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)가 아닙니다.
+2.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)가 아닙니다.
 
     <img src="../assets/screenshots/d01-copy-source.png" width="1000" alt="Choose data source 단계. 검색어 post로 PostgreSQL database와 Azure Database for PostgreSQL이 보이고, 빨간 상자로 표시한 Azure Database for PostgreSQL을 고릅니다." />
 
-4.  Create new connection을 선택하고 아래처럼 입력한 뒤 Connect(또는 Next)를 누릅니다.
+3.  Create new connection을 선택하고 아래처럼 입력한 뒤 Connect(또는 Next)를 누릅니다.
 
     | 항목 | 입력 |
     |---|---|
@@ -82,19 +78,19 @@
 
     <img src="../assets/screenshots/d01-copy-connection.png" width="1000" alt="Connect to data source 화면. 서버 주소 일부는 가렸습니다. Database contoso_am, Connection name pg_contoso_am_pNNN 형식, Data gateway (none)이 입력되어 있고, 빨간 상자로 표시한 Authentication kind Basic, Username, Password와 Use encrypted connection이 보입니다." />
 
-5.  Choose data에서 `am` 스키마의 테이블 10개를 모두 선택하고 Next를 누릅니다. 아래에 이어지는 `information_schema` 등 다른 스키마는 선택하지 않습니다. 신용등급 이력과 신용보강 약정은 신용심사 원장의 `am.crd_issuer_rating`·`am.crd_credit_support`에 있습니다.
+4.  Choose data에서 `am` 스키마의 테이블 10개를 모두 선택하고 Next를 누릅니다. 아래에 이어지는 `information_schema` 등 다른 스키마는 선택하지 않습니다. 신용등급 이력과 신용보강 약정은 신용심사 원장의 `am.crd_issuer_rating`·`am.crd_credit_support`에 있습니다.
 
     `am.ref_issuer`, `am.ref_security`, `am.ref_fund`, `am.fa_fund_cash`, `am.oms_holding`, `am.mkt_price`, `am.cmp_limit_rule`, `am.crd_issuer_rating`, `am.crd_credit_support`, `am.oms_rebalance_option`
 
     <img src="../assets/screenshots/d01-copy-choose-data.png" width="1000" alt="Choose data 단계. 빨간 상자로 표시한 am 스키마 테이블 10개가 선택되어 있고, 그 아래 information_schema 테이블은 선택되지 않았습니다. 오른쪽에 am.oms_holding 미리 보기가 있습니다." />
 
-6.  Choose data destination 아래쪽 OneLake catalog / OneLake 카탈로그 목록에서 Type이 Lakehouse인 본인 `lh_am`을 선택합니다. 같은 목록의 원천 Connection(Type AzurePostgreSQL)이나 위쪽 New Fabric item의 Lakehouse(새로 만들기)를 고르지 않습니다.
+5.  Choose data destination 아래쪽 OneLake catalog / OneLake 카탈로그 목록에서 Type이 Lakehouse인 본인 `lh_am`을 선택합니다. 같은 목록의 원천 Connection(Type AzurePostgreSQL)이나 위쪽 New Fabric item의 Lakehouse(새로 만들기)를 고르지 않습니다.
 
     <img src="../assets/screenshots/d01-copy-destination.png" width="1000" alt="Choose data destination 단계. 아래 OneLake catalog 목록에서 빨간 상자로 표시한 Type Lakehouse의 lh_am 행을 고릅니다. 소유자와 위치는 가렸습니다." />
 
     Connection settings에 Lakehouse name `lh_am`과 본인 작업 영역 이름이 보이면 Connection (optional)은 (none) 그대로 두고 Next를 누릅니다. (none)이면 본인 권한으로 Lakehouse에 씁니다.
 
-7.  Settings에서 아래처럼 설정하고 Next를 누릅니다.
+6.  Settings에서 아래처럼 설정하고 Next를 누릅니다.
 
     | 항목 | 설정 |
     |---|---|
@@ -104,23 +100,17 @@
 
     <img src="../assets/screenshots/d01-copy-settings.png" width="1000" alt="Copy job의 Settings 단계. 빨간 상자로 표시한 Read method Full copy가 선택되어 있고, Destination root folder는 Tables, 빨간 상자로 표시한 Write method는 Overwrite입니다." />
 
-8.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
-9.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인하고 Save를 누릅니다. Advanced settings는 바꾸지 않습니다. 실행은 4단계에서 직접 합니다.
+7.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
+8.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인합니다. Advanced settings는 바꾸지 않습니다. 실행 옵션이 보이면 한 번 실행(Run once)을 그대로 두고 Save + Run을 누릅니다. 일정은 02장에서 파이프라인에 겁니다.
 
-10.  `pl_am_ingest` 캔버스에 Copy job 작업이 생깁니다. 작업을 선택하고 아래 Settings 탭의 Connection이 비어 있으면 Copy job 연결을 만듭니다. 비어 있으면 파이프라인이 저장되지 않습니다. Connection 목록에서 Browse all(또는 More)을 누르고 Copy job을 고른 뒤, Authentication kind는 Organizational account로 두고 본인 계정으로 로그인해 Connect를 누릅니다. 이 연결은 파이프라인이 작업 영역의 Copy job 항목을 실행할 때 쓰는 것으로, 앞에서 만든 PostgreSQL Connection과 다릅니다.
-11.  Workspace가 본인 작업 영역이고 Copy job에 마법사가 만든 항목(예: `CopyJob_1`)이 선택되어 있는지 확인하고, 도구 모음의 저장 아이콘으로 저장합니다.
+예상 결과: `cj_am_ingest` 화면이 열리고 복사가 바로 시작됩니다. Full copy·Overwrite 같은 복사 설정은 이 Copy job 항목에 저장되어 있어, 나중에 바꿀 때는 이 항목을 열어 고칩니다.
 
-    <img src="../assets/screenshots/d01-copyjob-activity.png" width="704" alt="pl_am_ingest 캔버스에 빨간 상자로 표시한 Copy job 작업이 있고, 아래 Settings 탭에서 빨간 상자로 표시한 Connection에 Copy job 연결이 선택되어 있습니다. Workspace와 Copy job 항목도 선택되어 있고, 계정명과 작업 영역 이름은 가렸습니다." />
+Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. 다른 사람이 이 Copy job을 실행하거나 고치려면 Manage connections and gateways에서 그 Connection을 공유해야 합니다.
 
-예상 결과: 파이프라인이 저장되고, 작업 영역 항목 목록에 Copy job 항목이 하나 생깁니다. Full copy·Overwrite 같은 복사 설정은 이 Copy job 항목에 들어 있습니다. 바꿀 일이 있으면 Settings 탭의 Copy job 옆 Open으로 열어 고칩니다.
+## 4. Copy 실행 결과 확인
 
-Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. 다른 사람이 이 파이프라인을 실행하거나 고치려면 Manage connections and gateways에서 그 Connection을 공유해야 합니다.
-
-## 4. Copy 실행과 결과 확인
-
-1.  도구 모음의 Run을 누릅니다. 저장 확인 창이 나오면 Save and run을 누릅니다.
-2.  캔버스 아래 Output 탭에서 작업별 Activity status가 In progress → Succeeded로 바뀔 때까지 기다립니다. 보통 1–3분 걸립니다. Copy job 작업 이름 위에 마우스를 올리면 나오는 Details(상세) 아이콘이나, Copy job 항목을 열었을 때의 실행 기록에서 테이블별 행 수를 볼 수 있습니다.
-3.  `lh_am`을 열고 Explorer의 Tables에서 …→ Refresh를 누릅니다.
+1.  `cj_am_ingest` 화면 아래 실행 기록에서 상태가 In progress → Succeeded로 바뀔 때까지 기다립니다. 보통 1–3분 걸립니다. 테이블별로 읽은 행 수·쓴 행 수와 걸린 시간을 볼 수 있습니다. 다시 실행하려면 도구 모음의 Run을 누릅니다.
+2.  `lh_am`을 열고 Explorer의 Tables에서 …→ Refresh를 누릅니다.
 
 예상 결과: Tables 아래에 원천 테이블 10개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
 
@@ -132,7 +122,7 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 | `am.cmp_limit_rule` | 4 | `am.crd_issuer_rating` | 8 |
 | `am.crd_credit_support` | 3 | `am.oms_rebalance_option` | 5 |
 
-이 단계까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 같은 파이프라인에 Notebook 작업을 이어 붙여 합니다.
+이 단계까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 합니다. 파이프라인 `pl_am_ingest`를 만들어 이 Copy job 다음에 검증 Notebook이 실행되게 이어 붙이고, 일정과 실패 진단을 겁니다.
 
 ## 5. 이론: 외부 원천 연결 방식과 인증
 
@@ -142,14 +132,15 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 |---|---|---|---|
 | 미러링 | 원본의 변경을 거의 실시간으로 OneLake에 Delta 테이블로 복제합니다. Fabric에서는 읽기 전용입니다. | 유연한 서버를 지원합니다. 서버 하나는 Fabric에 한 번만 미러링할 수 있고, Burstable 등급은 지원하지 않으며, 원본 서버에 미러링용 설정이 필요합니다. | 지원합니다. |
 | 바로가기 | 데이터를 복사하지 않고 다른 저장소의 테이블·파일을 가리킵니다. | 직접 지원하지 않습니다. 바로가기는 ADLS·S3 같은 저장소 계열을 대상으로 합니다. | Snowflake가 Iceberg 형식으로 저장한 테이블은 바로가기로 연결해 Fabric에서 읽을 수 있습니다. |
-| 파이프라인 Copy(이 실습) | 정한 일정이나 조건에 복사하고, 이어서 검증 Notebook 같은 다음 작업을 실행합니다. | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
-| Copy job | 여러 테이블의 전체·증분 복사를 설정 화면만으로 구성합니다. | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
+| 파이프라인 Copy | 정한 일정이나 조건에 복사하고, 이어서 검증 Notebook 같은 다음 작업을 실행합니다. 파이프라인 안에서 Copy job을 실행할 수도 있습니다(02장). | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
+| Copy job(이 실습) | 여러 테이블의 전체·증분 복사를 설정 화면만으로 구성합니다. 자체 일정도 걸 수 있습니다. | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
 
-이 실습이 미러링 대신 파이프라인을 쓴 이유: 참가자 여러 명이 서버 한 대를 함께 쓰기 때문입니다. 미러링은 서버당 하나만 가능합니다. 운영 환경에서는 아래 기준으로 고릅니다.
+이 실습이 미러링 대신 복사를 쓴 이유: 참가자 여러 명이 서버 한 대를 함께 쓰기 때문입니다. 미러링은 서버당 하나만 가능합니다. 운영 환경에서는 아래 기준으로 고릅니다.
 
 - 운영 DB의 최신 상태를 변환 없이 분석에 바로 쓰려면 미러링을 고려합니다.
 - 데이터가 이미 저장소에 Delta·Iceberg 같은 열린 형식으로 있으면 복사 없이 바로가기로 연결합니다.
-- 적재 → 검증 → 변환을 한 흐름으로 묶고 일정·실패 처리를 관리해야 하면 파이프라인을 씁니다. 02장에서 이 부분을 실습합니다.
+- 여러 테이블을 정해진 대로 복사만 하면 되면 Copy job이 가장 간단합니다.
+- 적재 → 검증 → 변환을 한 흐름으로 묶고 일정·실패 처리를 관리해야 하면 파이프라인으로 Copy job과 Notebook을 엮습니다. 02장에서 이 부분을 실습합니다.
 
 ### 인증 방식 비교
 
@@ -167,7 +158,7 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 
 ## 이 장의 완료 기준
 
-본인 작업 영역에 스키마 사용 Lakehouse `lh_am`과 파이프라인 `pl_am_ingest`가 있고, Copy 실행이 Succeeded입니다. `lh_am`의 Tables에 원천 테이블 10개가 있고 행 수가 표와 같습니다. Copy job의 Write method가 Overwrite입니다.
+본인 작업 영역에 스키마 사용 Lakehouse `lh_am`과 Copy job `cj_am_ingest`가 있고, Copy job 실행이 Succeeded입니다. `lh_am`의 Tables에 원천 테이블 10개가 있고 행 수가 표와 같습니다. Copy job의 Write method가 Overwrite입니다.
 
 ## Troubleshooting
 
@@ -176,15 +167,13 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 - `remaining connection slots are reserved` 같은 연결 수 초과 오류가 나면 1–2분 뒤 다시 실행합니다. 계속되면 관리자에게 알립니다.
 - Tables에 테이블이 보이지 않으면 Tables의 …→ Refresh를 누릅니다. Copy가 Succeeded인데도 없으면 대상이 본인 `lh_am`인지 확인합니다.
 - 행 수가 두 배이면 Write method가 Append인 상태로 두 번 실행한 것입니다. Copy job 항목을 열어 Edit write method에서 Overwrite로 바꾸고 다시 실행합니다.
-- 파이프라인이 저장되지 않으면 Copy job 작업의 Settings 탭에서 Connection이 비어 있지 않은지 확인합니다(3단계 10번).
 - 작업 영역을 열었는데 "Unable to complete the action because this Fabric capacity is currently paused"가 보이면 용량이 일시 중지된 상태입니다. 관리자에게 알립니다.
 
 ## 공식 문서
 
 - [Azure Database for PostgreSQL 커넥터의 지원 기능·인증·게이트웨이](https://learn.microsoft.com/en-us/fabric/data-factory/connector-azure-database-for-postgresql-overview)
 - [PostgreSQL Copy 작업 설정](https://learn.microsoft.com/en-us/fabric/data-factory/connector-azure-database-for-postgresql-copy-activity)
-- [Copy assistant로 Copy 작업 만들기](https://learn.microsoft.com/en-us/fabric/data-factory/copy-data-activity)
-- [파이프라인의 Copy job 작업과 Copy job 연결](https://learn.microsoft.com/en-us/fabric/data-factory/copy-job-activity)
+- [Copy job 만들기](https://learn.microsoft.com/en-us/fabric/data-factory/create-copy-job)·[Copy job 개요](https://learn.microsoft.com/en-us/fabric/data-factory/what-is-copy-job)
 - [Lakehouse 대상의 Table action](https://learn.microsoft.com/en-us/fabric/data-factory/connector-lakehouse-copy-activity)
 - [PostgreSQL 미러링](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql)·[미러링 FAQ](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql-mirroring-faq)·[미러링 제한](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql-limitations)
 - [OneLake 바로가기](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts)·[Snowflake Iceberg 테이블 연결](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-snowflake)

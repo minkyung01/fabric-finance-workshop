@@ -64,7 +64,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 
 01장의 외부 원천은 관리자가 만든 Azure Database for PostgreSQL 유연한 서버 1대(데이터베이스 `contoso_am`)를 참가자 전원이 함께 씁니다. 명령은 [PostgreSQL 원천 DB 준비](postgres/README.md)를 따르고, 요점은 아래와 같습니다.
 
-- 미러링은 서버 하나를 Fabric에 한 번만 미러링할 수 있고 Burstable 등급을 지원하지 않습니다. OneLake 바로가기는 PostgreSQL을 직접 가리키지 않습니다. 그래서 참가자마다 Connection을 만들고 파이프라인 Copy로 읽습니다.
+- 미러링은 서버 하나를 Fabric에 한 번만 미러링할 수 있고 Burstable 등급을 지원하지 않습니다. OneLake 바로가기는 PostgreSQL을 직접 가리키지 않습니다. 그래서 참가자마다 Connection을 만들고 Copy job으로 읽습니다.
 - 크기는 연결 수로 고릅니다. 참가자 한 명의 Copy job이 테이블 10개를 동시에 읽을 수 있으므로, `Standard_D2ds_v5`(사용자 연결 844개) 하나로 참가자 수와 관계없이 충분합니다.
 - 방화벽은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP입니다. Fabric 파이프라인이 이 규칙으로 접속되는지는 아직 검증하지 못했으므로 [접속 리허설](postgres/README.md#4-참가자-권한과-fabric-접속-확인)로 확인합니다.
 - 참가자 번호와 같은 이름의 읽기 전용 로그인을 만듭니다. `admin/postgres/out/participant-logins.csv`의 접속 정보는 참가자마다 따로 전달하고, 화면 공유나 단체 채팅에 올리지 않습니다.
@@ -163,7 +163,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 확인할 값 |
 |---|---|
-| 01 | `pl_am_ingest` 실행이 Succeeded. `lh_am`의 Tables(dbo)에 10개 테이블: `ref_issuer` 10, `ref_security` 12, `ref_fund` 3, `fa_fund_cash` 3, `oms_holding` 21, `mkt_price` 120, `cmp_limit_rule` 4, `crd_issuer_rating` 8, `crd_credit_support` 3, `oms_rebalance_option` 5행 |
+| 01 | `cj_am_ingest` 실행이 Succeeded. `lh_am`의 Tables(dbo)에 10개 테이블: `ref_issuer` 10, `ref_security` 12, `ref_fund` 3, `fa_fund_cash` 3, `oms_holding` 21, `mkt_price` 120, `cmp_limit_rule` 4, `crd_issuer_rating` 8, `crd_credit_support` 3, `oms_rebalance_option` 5행 |
 | 02 | 검증 V01–V04 통과. `gold` 7개 테이블: `issuer` 10, `security` 12, `fund` 3, `holding` 21, `limit_rule` 4, `rebalance_option` 5, `price` 120행. `ops.limit_check` 35행(종목 21행, 실질 차주 14행) 중 정상이 아닌 3행: BDST01 실질 차주 Tailspin건설 4.29% / 한도 3.00% 초과(2026-11-10부터, 해소 기한 2026-11-20), BDST01 실질 차주 Wingtip건설 4.65% / 한도 5.00% 주의, MXBL01 실질 차주 Tailspin건설 2.86% / 한도 3.00% 주의. Graph가 없으면 `Graph model이 없어 새로 고침을 건너뜁니다.`. 직접 실행과 파이프라인 실행을 한 번씩 한 뒤 `ops.validation_log` 8행 |
 | 02(실패 주입) | `base_date` 2026-11-14 실행은 Copy가 Succeeded, `validate_build_gold`가 Failed이고 오류에 `[검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등)`. Gold는 2026-11-13 그대로이고, 2026-11-13으로 다시 실행하면 성공. 일정은 만든 뒤 꺼 둠 |
 | 03 | 엔터티 형식 6개, 관계 형식 6개(Security → Issuer는 `Security_issuedBy_Issuer` 12개와 `Security_guaranteedBy_Issuer` 3개), Rules에 업무 규칙(실질 차주 정의, 주식 제외, 등급별 한도, 주의 90%, 해소 기한 10일, 동일종목 10%). Graph model `ont_am_graph…`, 노드 55개·에지 67개. GQL 쿼리 1은 3행(SEC-8011 1.9012, SEC-8031 1.45, SEC-3012 0.9347), 쿼리 2는 3행(BDST01 약 4.29, MXBL01 약 2.86, BDCP01 약 2.17). Alpine제이차 PF-ABCP는 쿼리 1에 나오지 않음 |
@@ -177,7 +177,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 항목 | 사전 확인과 운영 시 기준 |
 |---|---|
-| 파이프라인 Copy | 참가자 로그인으로 Connection 생성과 10개 테이블 Copy가 성공하는지 확인합니다. 연결 수 초과 오류가 나면 1–2분 뒤 다시 실행하게 안내합니다. |
+| Copy job | 참가자 로그인으로 Connection 생성과 10개 테이블 Copy가 성공하는지 확인합니다. 연결 수 초과 오류가 나면 1–2분 뒤 다시 실행하게 안내합니다. |
 | Ontology agent | 에이전트가 만든 초안은 실행마다 조금씩 다를 수 있습니다. 시간 안에 끝내지 못한 참가자는 `--copy-ontology-from`으로 검토된 `ont_am`을 복사해 03장 6단계부터 진행하게 합니다. |
 | Graph | 새로 고침이 Cancelled나 Failed이면 Graph는 이전 데이터를 보여 줍니다. 02장을 다시 실행한 뒤 GQL 결과가 바뀌지 않으면 Graph model의 새로 고침 기록을 확인합니다. |
 | Data agent | runtime 선택 화면과 게시(Publish)에 걸리는 시간, Agent Store 게시 뒤 M365 Copilot에 보이기까지 걸리는 시간을 기록해 둡니다. |
@@ -192,7 +192,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 확인할 것 |
 |---|---|
-| 01 | Copy assistant에서 여러 테이블을 고를 때의 대상 테이블 이름과 스키마(dbo), `date`·`timestamp` 열의 변환 형식, Azure 서비스 허용 규칙으로 Fabric이 접속되는지 |
+| 01 | Copy job의 Review + save 실행 버튼(Save + Run)과 저장 직후 자동 실행 여부, 여러 테이블을 고를 때의 대상 테이블 이름과 스키마(dbo), `date`·`timestamp` 열의 변환 형식, Azure 서비스 허용 규칙으로 Fabric이 접속되는지 |
 | 02 | Notebook 작업의 Base parameters 자동 채움, 일정(Schedule) 화면 |
 | 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
 | 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
@@ -204,7 +204,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 새로 찍을 화면 |
 |---|---|
-| 01 | 작업 영역 유형과 용량, 파이프라인 실행 결과(Succeeded), Copy 뒤 Lakehouse Tables(dbo). Lakehouse 만들기, Copy data assistant, 원천 선택, Connection 양식, 테이블 10개 선택, 대상 Lakehouse 선택, Settings(Full copy·Overwrite), Copy job 작업과 Copy job 연결 화면은 넣었습니다. |
+| 01 | 작업 영역 유형과 용량, Copy job 만들기와 실행 기록(Succeeded), Copy 뒤 Lakehouse Tables(dbo). Lakehouse 만들기, 원천 선택, Connection 양식, 테이블 10개 선택, 대상 Lakehouse 선택, Settings(Full copy·Overwrite) 화면은 넣었습니다. 02장의 Copy job 작업과 Copy job 연결 화면도 넣었습니다. |
 | 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
 | 03 | Ontology Get started, 에이전트가 만든 초안, Security → Issuer 관계 2개가 보이는 다이어그램, Rules, 데이터 바인딩, Graph model, GQL 쿼리 1·2 결과 |
 | 04 | Data agent 원본과 runtime, 지침, Q1–Q6 답변, Publish 대화 상자, M365 Copilot(Teams) 답변 |

@@ -1,6 +1,6 @@
 # 00. 시나리오와 실습 순서
 
-[목차](../README.md) \| 다음: [01. PostgreSQL 원천과 파이프라인 적재](01-postgresql-pipeline.md)
+[목차](../README.md) \| 다음: [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md)
 
 ## 업무 상황
 
@@ -53,7 +53,7 @@
 
 | 장 | 하는 일 | 완성 결과 |
 |---|---|---|
-| 01–02 원천·운영 | PostgreSQL 원천에 Connection을 만들고 파이프라인 Copy로 Lakehouse에 적재합니다. Notebook 작업을 이어 붙여 검증·Gold·한도 점검을 만들고, 일정 실행과 실패 진단을 해 봅니다. 미러링·바로가기·Snowflake·인증 방식은 이론으로 비교합니다. | 매 영업일 실행할 수 있는 파이프라인 `pl_am_ingest`, 검증 기록, Gold 테이블, 한도 점검 결과 |
+| 01–02 원천·운영 | PostgreSQL 원천에 Connection을 만들고 Copy job으로 Lakehouse에 적재합니다. 파이프라인에 Copy job과 Notebook 작업을 이어 붙여 검증·Gold·한도 점검을 만들고, 일정 실행과 실패 진단을 해 봅니다. 미러링·바로가기·Snowflake·인증 방식은 이론으로 비교합니다. | 매 영업일 실행할 수 있는 파이프라인 `pl_am_ingest`, 검증 기록, Gold 테이블, 한도 점검 결과 |
 | 03 Ontology·Graph | Ontology Agent로 엔터티와 관계를 만들고 Gold 테이블에 바인딩합니다. Graph를 만들어 실질 차주 합산 노출을 경로로 탐색합니다. | Ontology `ont_am`과 Graph |
 | 04 Data agent | Ontology를 연결한 Data agent를 만들고 정답 Notebook과 비교한 뒤 M365 Copilot에 게시합니다. MCP는 이론으로 다룹니다. | M365 Copilot·Teams에서 질문할 수 있는 `da_am` |
 | 05 제안·승인·반영 | 위험 이벤트를 Eventhouse로 보내 Operations agent의 Teams 제안을 받고, 담당자가 승인합니다. | 체결 기록, 다시 계산한 비중, 종료된 위험 이벤트 |
@@ -79,7 +79,7 @@
 실습과 이론을 합쳐 3시간(180분)입니다. 휴식과 AI 응답 대기는 진행 상황에 따라 조정합니다.
 
 - 00\. 시나리오와 실습 순서 — 10분 (이 문서)
-- [01. PostgreSQL 원천과 파이프라인 적재](01-postgresql-pipeline.md) — 25분 (실습 + 외부 원천 연결·인증 이론)
+- [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md) — 25분 (실습 + 외부 원천 연결·인증 이론)
 - [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md) — 25분
 - [03. Ontology와 Graph](03-ontology-graph.md) — 30분
 - [04. Data agent와 M365 Copilot](04-data-agent-m365.md) — 30분 (실습 + MCP 이론)
@@ -89,4 +89,4 @@
 
 ## 다음 단계
 
-[01. PostgreSQL 원천과 파이프라인 적재](01-postgresql-pipeline.md)
+[01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md)

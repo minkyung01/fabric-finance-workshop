@@ -12,7 +12,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 | 주제 | 실습으로 하는 것 | 이론으로 다루는 것 | 장 |
 |---|---|---|---|
-| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, 파이프라인 Copy로 원천 테이블 10개를 Lakehouse에 적재합니다. | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake 연결, 인증 방식(사용자 이름·암호, Microsoft Entra, 키 쌍)과 게이트웨이 | 01 |
+| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, Copy job으로 원천 테이블 10개를 Lakehouse에 적재합니다. | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake 연결, 인증 방식(사용자 이름·암호, Microsoft Entra, 키 쌍)과 게이트웨이 | 01 |
 | 노트북 파이프라인 운영 | 파이프라인에 Notebook 작업을 이어 검증·Gold 테이블·한도 점검을 만들고, 일정 실행을 건 뒤 일부러 실패시켜 원인을 진단합니다. | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 | 01–02 |
 | Ontology와 Graph | Ontology Agent로 엔터티·관계·규칙을 정의해 Gold 테이블에 바인딩하고, Graph에서 펀드 → 종목 → 발행사·신용보강 제공자 경로로 실질 차주 합산 노출을 탐색합니다. | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 | 03 |
 | Data agent와 MCP | Ontology를 연결한 Data agent를 만들어 답을 정답 Notebook과 비교하고, M365 Copilot에 게시해 질문합니다. | MCP 서버로 쓰는 Data agent와 Ontology의 도구 목록, Claude 등 외부 에이전트 연결 | 04 |
@@ -29,7 +29,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | 시간 | 장 | 실습 | 이론 |
 |---|---|---|---|
 | 0:00–0:10 | [00. 시나리오와 실습 순서](docs/00-scenario.md) | — | 업무 상황, 판단 기준, 실습 흐름 소개 (10분) |
-| 0:10–0:35 | [01. PostgreSQL 원천과 파이프라인 적재](docs/01-postgresql-pipeline.md) | Lakehouse `lh_am` 생성, 원천 DB Connection 생성, 파이프라인 `pl_am_ingest`의 Copy 적재 (18분) | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake, 인증 방식(암호·Microsoft Entra·키 쌍)과 게이트웨이 (7분) |
+| 0:10–0:35 | [01. PostgreSQL 원천 연결과 Copy job 적재](docs/01-postgresql-pipeline.md) | Lakehouse `lh_am` 생성, 원천 DB Connection 생성, Copy job `cj_am_ingest`로 적재 (18분) | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake, 인증 방식(암호·Microsoft Entra·키 쌍)과 게이트웨이 (7분) |
 | 0:35–1:00 | [02. Notebook 검증과 파이프라인 운영](docs/02-notebook-operations.md) | Notebook 직접 실행, 파이프라인에 Notebook 작업 연결, 일정 실행, 실패 주입과 진단 (21분) | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 (4분) |
 | 1:00–1:30 | [03. Ontology와 Graph](docs/03-ontology-graph.md) | Ontology `ont_am`(엔터티 6개, 관계 6개, 업무 규칙) 생성과 바인딩, Graph로 실질 차주 합산 노출 탐색 (26분) | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 (4분) |
 | 1:30–2:00 | [04. Data agent와 M365 Copilot](docs/04-data-agent-m365.md) | Data agent `da_am` 구성, 질문 6개를 정답 Notebook과 비교, Agent Store 게시와 M365 Copilot·Teams에서 질문 (22분) | MCP 도구 목록, Claude 등 외부 에이전트 연결 (8분) |
@@ -41,7 +41,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 ## 전체 구성
 
-관리자가 준비한 원천 DB(Azure Database for PostgreSQL) 하나에 참가자 모두가 각자 Connection을 만들어 붙습니다. 파이프라인 `pl_am_ingest`가 원천 테이블 10개를 <b>OneLake의 Lakehouse 하나(스키마 사용)</b>에 그대로 복사하고, 이어서 Notebook이 검증한 뒤 `gold` 업무 테이블과 `ops` 운영 기록을 만듭니다.
+관리자가 준비한 원천 DB(Azure Database for PostgreSQL) 하나에 참가자 모두가 각자 Connection을 만들어 붙습니다. Copy job `cj_am_ingest`가 원천 테이블 10개를 <b>OneLake의 Lakehouse 하나(스키마 사용)</b>에 그대로 복사하고, 파이프라인 `pl_am_ingest`가 이 Copy job 다음에 Notebook을 실행해 검증한 뒤 `gold` 업무 테이블과 `ops` 운영 기록을 만듭니다.
 
 <img src="assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다. 강사는 ops 운영 기록을 읽기 전용으로 보여 주는 Fabric app 대시보드를 시연합니다." />
 
@@ -97,7 +97,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | 에이전트 사용 환경 | Ontology·Data agent·Operations agent 테넌트 설정, M365 Copilot 사용 가능 여부, Teams의 Fabric Operations Agent 앱 |
 | Teams와 M365 Copilot 로그인 | Fabric과 같은 계정으로 Teams(웹 또는 데스크톱)와 M365 Copilot에 로그인되는지 미리 확인(04·05장) |
 
-관리자가 안내한 계정과 본인 작업 영역을 사용합니다. `lh_am`, `pl_am_ingest`, `ont_am`, `da_am`, `oa_am` 같은 항목 이름은 본인 작업 영역 안에서 그대로 씁니다. 테넌트 전체에서 보이는 원천 DB Connection 이름에만 본인 번호를 붙입니다(01장).
+관리자가 안내한 계정과 본인 작업 영역을 사용합니다. `lh_am`, `cj_am_ingest`, `pl_am_ingest`, `ont_am`, `da_am`, `oa_am` 같은 항목 이름은 본인 작업 영역 안에서 그대로 씁니다. 테넌트 전체에서 보이는 원천 DB Connection 이름에만 본인 번호를 붙입니다(01장).
 
 ## 실습 파일
 

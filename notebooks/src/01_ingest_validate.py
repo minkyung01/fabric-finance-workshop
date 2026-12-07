@@ -1,7 +1,7 @@
 # %% [markdown]
 # # 01. 적재 데이터 검증과 Gold 테이블 만들기
 #
-# 파이프라인 `pl_am_ingest`의 Copy 작업이 PostgreSQL 원천 테이블 10개를 Lakehouse `lh_am`에 복사하면, 이어서 이 Notebook이 실행됩니다.
+# 파이프라인 `pl_am_ingest`의 Copy job 작업(`cj_am_ingest`)이 PostgreSQL 원천 테이블 10개를 Lakehouse `lh_am`에 복사하면, 이어서 이 Notebook이 실행됩니다.
 # 복사된 데이터를 검증하고, 통과하면 Ontology와 Data agent가 읽을 `gold` 테이블과 투자 한도 점검 결과 `ops.limit_check`를 만듭니다.
 #
 # | 검증 | 확인하는 것 | 실패하면 |
