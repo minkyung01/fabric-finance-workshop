@@ -45,13 +45,13 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 2.  Name에 `ont_am`을 입력하고 Location이 본인 작업 영역인지 확인한 뒤 Create를 누릅니다.
 3.  준비 화면이 1분 넘게 계속되면 브라우저를 새로 고칩니다. 안내 창이 나오면 오른쪽 위 X로 닫습니다.
 
-확인할 결과: 가운데에 Get started와 카드 3개(Start with Ontology agent, Import ontology, Learn more)가 보이고, 왼쪽 Explorer의 Entity types는 비어 있습니다.
+확인할 결과: 가운데에 Get started와 카드 3개(Start with Ontology agent, Import ontology, Learn more)가 보이고, 왼쪽 Explorer의 Entity Types에 No entity types available이 보입니다.
 
 ## 2. Ontology agent로 초안 만들기
 
 엔터티와 관계를 하나씩 직접 만들지 않습니다. 업무 목적과 이름 기준을 Ontology agent에 알려 주면 에이전트가 Lakehouse의 열과 샘플 행을 살펴보고 초안을 만듭니다. 참가자는 초안의 키·관계·바인딩이 위 표와 실제 데이터에 맞는지 검토합니다.
 
-1.  Start with Ontology agent 카드를 누릅니다. 오른쪽에 에이전트 창이 열립니다. 입력 칸 아래 Plan | Act 스위치가 Plan인지 확인합니다(처음 열면 Plan입니다). Plan은 조사·초안·검증·미리 보기만 하고 아무것도 바꾸지 않는 모드이고, Act는 변경을 실제로 적용하는 모드입니다.
+1.  Start with Ontology agent 카드를 누릅니다. 오른쪽에 Ontology Agent 창이 열립니다. 입력 칸 아래 Plan | Act 스위치가 Plan인지 확인합니다(처음 열면 Plan이고, 고른 쪽이 흰색으로 보입니다). Plan은 조사·초안·검증·미리 보기만 하고 아무것도 바꾸지 않는 모드이고, Act는 변경을 실제로 적용하는 모드입니다.
 2.  Say something 칸에 아래 프롬프트를 붙여 넣고 보냅니다.
 
     ``` text
@@ -67,29 +67,35 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 3.  에이전트가 작업 영역을 조사하고(Discover) 초안을 만들어(Draft) 검증할(Validate) 때까지 기다립니다. 보통 3–6분 걸립니다. 기다리는 동안 4단계의 규칙 문구를 미리 읽어 둡니다.
 
-확인할 결과: 답에 엔터티 6개와 관계 6개, 각 엔터티의 키와 원본 테이블, 확인한 원본 열·샘플 행, 검증 결과(경고·오류)가 나옵니다. 위 두 표와 키·연결 열·방향이 같은지 대조합니다. 이름은 조금 다를 수 있습니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공으로 바꿔 읽지 않습니다.
+확인할 결과: Plan 미리보기 요약에 엔터티 6개(원본 테이블)와 관계 6개(방향)가 나옵니다. 근거 요약, 모델링 결정, 검증 결과, 남은 점은 접혀 있으니 눌러서 키·연결 열과 경고를 봅니다.
+
+<img src="../assets/screenshots/d03-plan-summary.png" width="605" alt="Ontology Agent 창의 Plan 미리보기 요약. 엔터티 6개(Fund, Holding, Security, Issuer, LimitRule, RebalanceOption)와 원본 gold 테이블, 관계 6개와 방향이 나오고, 아래에 접힌 근거 요약·모델링 결정·검증 결과·남은 점과 빨간 상자로 표시한 Preview ontology 버튼이 있습니다." />
+
+위 두 표와 키·연결 열·방향이 같은지 대조합니다. 이름은 조금 다를 수 있습니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공으로 바꿔 읽지 않습니다.
 
 ## 3. 미리 보기와 적용
 
-1.  답 아래의 미리 보기 버튼(예: Preview ontology)을 누릅니다. 가운데 캔버스에 초안이 읽기 전용으로 열립니다. `Fund`에서 `Holding` → `Security` → `Issuer`로 관계가 이어지는지, `Security`와 `Issuer` 사이에 `Security_issuedBy_Issuer`와 `Security_guaranteedBy_Issuer`가 모두 있는지 확인합니다. 미리 보기는 고칠 수 없으므로, 바꿀 것이 있으면 Plan 대화에서 요청해 새 초안을 받습니다. 예를 들어 신용보강 관계가 빠졌거나 두 관계가 하나로 합쳐졌으면 아래처럼 요청합니다.
+1.  답 아래의 Preview ontology를 누릅니다. 위쪽에 You are viewing a proposed ontology from the agent 안내가 보이고, 가운데 캔버스에 초안이 읽기 전용으로 열립니다. Explorer의 AI Proposal 아래에 제안된 엔터티가 보입니다. `Fund`에서 `Holding` → `Security` → `Issuer`로 관계가 이어지는지 확인합니다. `Security`와 `Issuer` 사이에는 관계 이름 하나와 +1만 보이므로 +1을 눌러 `Security_issuedBy_Issuer`와 `Security_guaranteedBy_Issuer`가 모두 있는지 봅니다. 미리 보기는 고칠 수 없으므로, 바꿀 것이 있으면 Plan 대화에서 요청해 새 초안을 받습니다. 예를 들어 신용보강 관계가 빠졌거나 두 관계가 하나로 합쳐졌으면 아래처럼 요청합니다.
 
     ``` text
     Security_guaranteedBy_Issuer(Security → Issuer, guarantor_id = issuer_id) 관계를 Security_issuedBy_Issuer와 따로 만드는 변경안을 보여줘. guarantor_id가 비어 있는 행은 관계가 없는 것이 정상이야. 다른 항목은 바꾸지 마.
     ```
 
-2.  초안에 문제가 없으면 입력 칸 아래 스위치를 Act로 바꾸고 아래 요청을 보냅니다.
+    <img src="../assets/screenshots/d03-proposal-preview.png" width="1000" alt="Ontology 미리 보기 화면. 위쪽에 빨간 상자로 표시한 You are viewing a proposed ontology from the agent. Approve to keep this ontology. This is a read-only view. 안내가 있고, 왼쪽 Explorer에 빨간 상자로 표시한 AI Proposal 아래 엔터티 6개가 있습니다. 캔버스에서 Security와 Issuer 사이의 +1을 눌러 빨간 상자로 표시한 Security_issuedBy_Issuer와 Security_guaranteedBy_Issuer 두 관계를 펼쳤고, 오른쪽 에이전트 창 아래에 빨간 상자로 표시한 Switch to 'Act' + approve 버튼이 있습니다." />
+
+2.  초안에 문제가 없으면 답 아래의 Switch to 'Act' + approve를 누릅니다. 이 버튼이 보이지 않으면 입력 칸 아래 스위치를 Act로 바꾸고 아래 요청을 보냅니다.
 
     ``` text
     검토한 초안을 그대로 적용해줘. 엔터티·키·속성·관계·바인딩 이름을 바꾸지 마.
     ```
 
-    답 아래에 Act로 전환하고 승인하는 버튼이 보이면 그 버튼을 눌러도 됩니다.
-
 3.  적용이 끝나고 결과 답이 나올 때까지 기다립니다. 보통 1–3분 걸립니다.
 
-확인할 결과: 답에 적용(게시) 성공이 표시되고, 왼쪽 Explorer의 Entity types에 6개, Relationship types에 6개가 보입니다. Relationship types에는 `Security_issuedBy_Issuer`와 `Security_guaranteedBy_Issuer`가 둘 다 있어야 합니다. 가운데 캔버스(Full ontology)에 엔터티와 관계가 그려집니다. 이 캔버스는 타입과 관계의 설계도이며 실제 인스턴스를 담은 Graph는 아직 없습니다. 에이전트 대화에는 되돌리기가 없습니다. 잘못 적용했으면 오른쪽 위 History에서 이전 버전으로 복원합니다.
+확인할 결과: 답에 적용했습니다와 엔터티 6개·관계 6개 생성 완료가 표시되고, 왼쪽 Explorer의 Entity Types에 6개, Relationship Types에 6개가 보입니다. Relationship Types에는 `Security_issuedBy_Issuer`와 `Security_guaranteedBy_Issuer`가 둘 다 있어야 합니다. 가운데 캔버스(Full ontology)에 엔터티와 관계가 그려집니다. 이 캔버스는 타입과 관계의 설계도이며 실제 인스턴스를 담은 Graph는 아직 없습니다. 에이전트 대화에는 되돌리기가 없습니다. 잘못 적용했으면 오른쪽 위 Version history에서 이전 버전으로 복원합니다.
 
-같은 엔터티 쌍(`Security` → `Issuer`)에 관계 타입을 두 개 두는 것과, 값이 대부분 비어 있는 `guarantor_id`로 관계를 바인딩하는 것은 실제 Fabric에서 아직 확인하지 못했습니다. 적용이나 6단계의 Graph 적재에서 이 관계만 오류가 나면 Troubleshooting을 봅니다.
+<img src="../assets/screenshots/d03-applied.png" width="1000" alt="적용 뒤 Ontology 화면. 왼쪽 Explorer에서 빨간 상자로 표시한 Entity Types에 엔터티 6개, Relationship Types에 관계 6개가 있고, 오른쪽 에이전트 창에서 빨간 상자로 표시한 답에 적용했습니다와 엔터티 6개·관계 6개 생성 완료가 나옵니다. 가운데 캔버스에 Fund, Holding, Security, Issuer, LimitRule이 관계로 이어져 그려져 있습니다." />
+
+6단계의 Graph 적재에서 `Security_guaranteedBy_Issuer`만 오류가 나면 Troubleshooting을 봅니다.
 
 ## 4. 업무 규칙 추가
 
@@ -224,7 +230,7 @@ Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프�
 - 에이전트가 "Something went wrong"을 내거나 "capacity is currently paused"가 보이면 Fabric 용량이 일시 중지된 것입니다. 관리자에게 알리고, 재개 후 페이지를 새로 고칩니다.
 - Ontology agent가 보이지 않거나 사용할 수 없다고 나오면 관리자에게 Copilot·Azure OpenAI 테넌트 설정(용량 지역 밖 처리 허용 포함)을 확인해 달라고 합니다.
 - Graph의 Review validation에서 Ineligible이면 대개 엔터티 키가 없거나, 바인딩이 없거나, 한 엔터티가 테이블 여러 개에 바인딩된 경우입니다. 에이전트에게 Plan에서 해당 엔터티의 키·바인딩을 고치는 변경안을 요청하고 Act로 적용한 뒤 다시 Manage → Graph를 엽니다.
-- 적용이나 Graph 적재에서 `Security_guaranteedBy_Issuer`만 오류가 나면 강사에게 알립니다. 값이 대부분 비어 있는 열로 관계를 바인딩하는 것과 같은 엔터티 쌍에 관계 타입을 두 개 두는 것은 실제 Fabric에서 아직 확인하지 못했습니다. 대안(이것도 아직 확인하지 못함)은 `gold.security`에서 `guarantor_id`가 있는 3행의 `sec_id`, `guarantor_id`만 담은 Lakehouse 테이블을 만들고, 관계 타입 설정의 Use mapping table로 이 관계를 그 테이블에 바인딩하는 것입니다. 이 테이블은 02장의 파이프라인이 다시 만들지 않으므로 강사의 안내에 따라 진행합니다. 확인하지 못한 항목 전체는 [관리자 준비 가이드](../admin/README.md)에 있습니다.
+- Graph 적재에서 `Security_guaranteedBy_Issuer`만 오류가 나면 강사에게 알립니다. 값이 대부분 비어 있는 열로 바인딩한 관계가 Graph에 적재되는지는 실제 Fabric에서 아직 확인하지 못했습니다. 대안(이것도 아직 확인하지 못함)은 `gold.security`에서 `guarantor_id`가 있는 3행의 `sec_id`, `guarantor_id`만 담은 Lakehouse 테이블을 만들고, 관계 타입 설정의 Use mapping table로 이 관계를 그 테이블에 바인딩하는 것입니다. 이 테이블은 02장의 파이프라인이 다시 만들지 않으므로 강사의 안내에 따라 진행합니다. 확인하지 못한 항목 전체는 [관리자 준비 가이드](../admin/README.md)에 있습니다.
 - GQL 쿼리 1에 `SEC-3012`만 나오면 `Security_guaranteedBy_Issuer`가 빠졌거나 Graph에 적재되지 않은 것입니다. `SEC-3012`가 두 번 나오고 PF 유동화증권이 없으면 이 관계가 `guarantor_id`가 아니라 `issuer_id`에 바인딩된 것입니다. Plan에서 이 관계를 `guarantor_id` = `issuer_id`로 바인딩하는 변경안을 받아 Act로 적용하고, 다시 Manage → Graph에서 적재합니다. 적재 뒤 `MATCH (s:Security)-[:Security_guaranteedBy_Issuer]->(i:Issuer) RETURN s.sec_id, i.issuer_name`을 실행하면 3행(SEC-8011·SEC-8031은 Tailspin건설, SEC-8021은 Wingtip건설)이 나와야 합니다.
 - GQL이 `[:Security_issuedBy_Issuer|Security_guaranteedBy_Issuer]`를 받아들이지 않으면 쿼리를 관계마다 한 번씩 실행해 결과를 더합니다. 쿼리 2를 `[:Security_issuedBy_Issuer]`로 바꾸면 BDST01 0.9347, BDCP01 2.1674가 나오고, `[:Security_guaranteedBy_Issuer]`로 바꾸면 BDST01 3.3512, MXBL01 2.8603이 나옵니다. 펀드별로 더하면 BDST01 4.2859, MXBL01 2.8603, BDCP01 2.1674입니다.
 - GQL에서 레이블이나 속성을 찾지 못한다는 오류가 나면 Components 창의 노드·에지 이름과 속성 이름을 확인하고 쿼리의 이름을 맞춥니다. 네임스페이스를 만들었다면 레이블 앞에 네임스페이스가 붙습니다.
