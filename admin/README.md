@@ -204,7 +204,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
 | 장 | 새로 찍을 화면 |
 |---|---|
-| 01 | 작업 영역 유형과 용량, Copy 작업이 들어간 파이프라인 캔버스와 실행 결과(Succeeded), Copy 뒤 Lakehouse Tables(dbo). 작업 영역 항목, Lakehouse·파이프라인 만들기, 원천 선택, Connection 양식, 테이블 10개 선택, 대상 Lakehouse 선택 화면은 넣었습니다. |
+| 01 | 작업 영역 유형과 용량, Copy 작업이 들어간 파이프라인 캔버스와 실행 결과(Succeeded), Copy 뒤 Lakehouse Tables(dbo). Lakehouse 만들기, Copy data assistant, 원천 선택, Connection 양식, 테이블 10개 선택, 대상 Lakehouse 선택, Settings(Full copy·Overwrite) 화면은 넣었습니다. |
 | 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
 | 03 | Ontology Get started, 에이전트가 만든 초안, Security → Issuer 관계 2개가 보이는 다이어그램, Rules, 데이터 바인딩, Graph model, GQL 쿼리 1·2 결과 |
 | 04 | Data agent 원본과 runtime, 지침, Q1–Q6 답변, Publish 대화 상자, M365 Copilot(Teams) 답변 |

@@ -40,21 +40,17 @@
 
 예상 결과: Notebook 4개가 있습니다. 없다면 관리자에게 준비를 요청합니다. Eventhouse `eh_am`은 05장에서 직접 만듭니다. Notebook 이름은 바꾸지 않습니다. `nb_apply_decision`이 `01_ingest_validate`를 이름으로 찾아 실행하기 때문입니다.
 
-<img src="../assets/screenshots/d01-workspace-items.png" width="1000" alt="작업 영역 항목 목록. Notebook 01_ingest_validate, 02_answers, 03_risk_event, nb_apply_decision 4개가 보이고 다른 항목은 없습니다." />
-
 ## 2. Lakehouse 만들기
 
 1.  본인 작업 영역에서 + New item을 누르고 `Lakehouse`로 검색해 Lakehouse를 선택합니다.
 2.  Name에 `lh_am`을 입력하고 Location이 본인 작업 영역인지 확인합니다.
 3.  Lakehouse schemas / 스키마 사용을 켠 뒤 Create를 누릅니다. 기본으로 켜져 있으면 그대로 둡니다.
 
-    <img src="../assets/screenshots/d01-new-lakehouse.png" width="546" alt="New Lakehouse 창. Name에 lh_am, Location에 본인 작업 영역이 입력되어 있고 Lakehouse schemas가 선택되어 있습니다." />
+    <img src="../assets/screenshots/d01-new-lakehouse.png" width="546" alt="New Lakehouse 창. Name에 lh_am이 입력되어 있고, 빨간 상자로 표시한 Lakehouse schemas가 선택되어 있습니다." />
 
 4.  생성된 `lh_am`의 왼쪽 Explorer에서 Tables 아래에 `dbo` 스키마가 있는지 확인합니다.
 
 예상 결과: 본인 작업 영역에 Lakehouse `lh_am`과 같은 이름의 SQL analytics endpoint가 생깁니다. Tables에는 아직 데이터가 없습니다. `gold`·`ops` 스키마는 02장의 Notebook이 만듭니다.
-
-<img src="../assets/screenshots/d01-lakehouse-empty.png" width="1000" alt="lh_am을 연 화면. 왼쪽 Explorer에 lh_am > Tables > dbo와 Files가 있고, 위쪽에 SQL analytics endpoint를 만들고 있다는 안내가 보입니다. 가운데에는 Get data in your lakehouse 카드가 있습니다." />
 
 ## 3. 파이프라인과 원천 Connection 만들기
 
@@ -62,14 +58,14 @@ Copy 작업은 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 �
 
 1.  본인 작업 영역에서 + New item을 누르고 `Pipeline`으로 검색해 Pipeline(한국어 UI: 파이프라인)을 선택합니다. Name에 `pl_am_ingest`를 입력하고 Create를 누릅니다.
 
-    <img src="../assets/screenshots/d01-new-pipeline.png" width="545" alt="New Pipeline 창. Name에 pl_am_ingest, Location에 본인 작업 영역이 입력되어 있습니다." />
-
 2.  빈 캔버스의 Start with guidance에서 Copy data assistant를 누릅니다. 보이지 않으면 위쪽 Home 탭의 Copy data ▾ → Use copy assistant를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다(창 제목은 Copy job으로 보입니다).
 
-    <img src="../assets/screenshots/d01-pipeline-start.png" width="1000" alt="새 파이프라인 pl_am_ingest의 빈 캔버스. Build a pipeline to organize and move your data 아래에 Pipeline activity, Copy data assistant, Practice with sample data, Templates 카드가 있고, 위쪽 Home 탭에 Copy data 메뉴가 있습니다." />
+    <img src="../assets/screenshots/d01-pipeline-start.png" width="820" alt="새 파이프라인의 빈 캔버스. Start with guidance 아래 빨간 상자로 표시한 Copy data assistant 카드가 있습니다." />
+
 3.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)가 아닙니다.
 
-    <img src="../assets/screenshots/d01-copy-source.png" width="1000" alt="Copy job의 Choose data source 단계. 검색어 post로 New sources에 PostgreSQL database와 Azure Database for PostgreSQL 두 개가 보입니다." />
+    <img src="../assets/screenshots/d01-copy-source.png" width="1000" alt="Choose data source 단계. 검색어 post로 PostgreSQL database와 Azure Database for PostgreSQL이 보이고, 빨간 상자로 표시한 Azure Database for PostgreSQL을 고릅니다." />
+
 4.  Create new connection을 선택하고 아래처럼 입력한 뒤 Connect(또는 Next)를 누릅니다.
 
     | 항목 | 입력 |
@@ -84,21 +80,19 @@ Copy 작업은 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 �
 
     Use encrypted connection은 선택된 상태로 둡니다. Azure Database for PostgreSQL은 기본적으로 암호화 연결만 받습니다. Version을 고르는 항목이 보이면 2.0을 고릅니다. 맨 아래 on-premises·VNet 게이트웨이 확인란은 선택하지 않습니다.
 
-    <img src="../assets/screenshots/d01-copy-connection.png" width="1000" alt="Connect to data source 화면. Server, Database contoso_am, Connection에 Create new connection, Connection name, Data gateway (none), Authentication kind Basic, Username, 가려진 Password, Privacy Level None이 입력되어 있고 Use encrypted connection이 선택되어 있습니다." />
+    <img src="../assets/screenshots/d01-copy-connection.png" width="1000" alt="Connect to data source 화면. 서버 주소 일부는 가렸습니다. Database contoso_am, Connection name pg_contoso_am_pNNN 형식, Data gateway (none)이 입력되어 있고, 빨간 상자로 표시한 Authentication kind Basic, Username, Password와 Use encrypted connection이 보입니다." />
 
 5.  Choose data에서 `am` 스키마의 테이블 10개를 모두 선택하고 Next를 누릅니다. 아래에 이어지는 `information_schema` 등 다른 스키마는 선택하지 않습니다. 신용등급 이력과 신용보강 약정은 신용심사 원장의 `am.crd_issuer_rating`·`am.crd_credit_support`에 있습니다.
 
     `am.ref_issuer`, `am.ref_security`, `am.ref_fund`, `am.fa_fund_cash`, `am.oms_holding`, `am.mkt_price`, `am.cmp_limit_rule`, `am.crd_issuer_rating`, `am.crd_credit_support`, `am.oms_rebalance_option`
 
-    <img src="../assets/screenshots/d01-copy-choose-data.png" width="1000" alt="Choose data 단계. 본인 Connection 아래 am.cmp_limit_rule부터 am.ref_security까지 am 스키마 테이블 10개가 선택되어 있고 information_schema 테이블은 선택되지 않았습니다. 오른쪽에 am.oms_holding 미리 보기가 있습니다." />
+    <img src="../assets/screenshots/d01-copy-choose-data.png" width="1000" alt="Choose data 단계. 빨간 상자로 표시한 am 스키마 테이블 10개가 선택되어 있고, 그 아래 information_schema 테이블은 선택되지 않았습니다. 오른쪽에 am.oms_holding 미리 보기가 있습니다." />
 
 6.  Choose data destination 아래쪽 OneLake catalog / OneLake 카탈로그 목록에서 Type이 Lakehouse인 본인 `lh_am`을 선택합니다. 같은 목록의 원천 Connection(Type AzurePostgreSQL)이나 위쪽 New Fabric item의 Lakehouse(새로 만들기)를 고르지 않습니다.
 
-    <img src="../assets/screenshots/d01-copy-destination.png" width="1000" alt="Copy job의 Choose data destination 단계. 위쪽에 New Fabric item과 New destinations 카드가 있고, 아래 OneLake catalog 목록에 Lakehouse lh_am과 AzurePostgreSQL 형식의 원천 Connection이 보입니다." />
+    <img src="../assets/screenshots/d01-copy-destination.png" width="1000" alt="Choose data destination 단계. 아래 OneLake catalog 목록에서 빨간 상자로 표시한 Type Lakehouse의 lh_am 행을 고릅니다. 소유자와 위치는 가렸습니다." />
 
     Connection settings에 Lakehouse name `lh_am`과 본인 작업 영역 이름이 보이면 Connection (optional)은 (none) 그대로 두고 Next를 누릅니다. (none)이면 본인 권한으로 Lakehouse에 씁니다.
-
-    <img src="../assets/screenshots/d01-copy-destination-lakehouse.png" width="1000" alt="Choose data destination의 Connection settings. Lakehouse name lh_am, 본인 작업 영역 이름, Connection (optional) (none)이 보이고, (none)은 본인 권한으로 항목에 접근한다는 안내가 있습니다." />
 
 7.  Settings에서 아래처럼 설정하고 Next를 누릅니다.
 
@@ -107,8 +101,11 @@ Copy 작업은 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 �
     | Read method | Full copy. 기본값 Incremental copy는 처음 한 번만 전체를 복사하고 이후에는 바뀐 행만 가져오므로, 실행할 때마다 원천 전체를 다시 읽는 이 실습과 맞지 않습니다. |
     | Destination root folder | Tables |
     | Write method | Overwrite. 다른 값이면 Edit write method에서 바꿉니다. Append로 두면 다시 실행할 때마다 행이 한 번 더 쌓여 02장 검증의 V02 키 중복에서 실패합니다. |
+
+    <img src="../assets/screenshots/d01-copy-settings.png" width="1000" alt="Copy job의 Settings 단계. 빨간 상자로 표시한 Read method Full copy가 선택되어 있고, Destination root folder는 Tables, 빨간 상자로 표시한 Write method는 Overwrite입니다." />
+
 8.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
-9.  Review 화면에서 원천 10개 → `lh_am` 구성을 확인하고 OK(또는 Save)를 누릅니다. 바로 실행하는 확인란이 있으면 선택하지 않습니다. 4단계에서 직접 실행합니다.
+9.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인하고 Save를 누릅니다. Advanced settings는 바꾸지 않습니다. 실행은 4단계에서 직접 합니다.
 
 예상 결과: `pl_am_ingest` 캔버스에 복사 작업이 생깁니다. 테이블을 여러 개 골랐으므로 테이블 목록을 반복하는 ForEach 작업 안에 Copy 작업이 들어간 형태로 만들어질 수 있습니다. Copy 작업을 선택하고 아래 Destination 탭에서 Table action이 Overwrite인지 한 번 더 확인합니다. 도구 모음의 저장 아이콘으로 저장합니다.
 
