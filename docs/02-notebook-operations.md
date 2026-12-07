@@ -163,12 +163,15 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     | 항목 | 설정 |
     |---|---|
-    | 일정 종류 | Fixed schedule |
-    | 반복 | 매주(Weekly), 월–금 |
-    | 시간 | 18:30(장 마감 후 종가가 들어온 뒤) |
-    | 시작·종료 | 시작은 오늘, 종료는 실습 마지막 날. 종료 날짜는 반드시 정해야 합니다. 오래 운영하려면 먼 미래로 둡니다. |
-    | 표준 시간대 | (UTC+09:00) Seoul |
-    | 매개 변수 | 항목이 보이면 `base_date`에 `2026-11-13`을 입력합니다. |
+    | Controller | 비워 둡니다. |
+    | Schedule type | Fixed |
+    | Repeat / On days | Weekly / Monday–Friday |
+    | Time of day | 06:30 PM(장 마감 후 종가가 들어온 뒤) |
+    | Start date and time / End date and time | 시작은 오늘, 종료는 실습 마지막 날. 종료 날짜는 반드시 정해야 합니다. 오래 운영하려면 먼 미래로 둡니다. |
+    | Time zone | (UTC+09:00) Seoul |
+    | Parameters | `base_date`가 String, `2026-11-13`으로 채워져 있는지 확인합니다. |
+
+    <img src="../assets/screenshots/d02-add-schedule.png" width="764" alt="pl_am_ingest의 Add schedule 화면. Schedule type은 Fixed, Repeat는 Weekly이고 On days는 Monday부터 Friday까지 선택되어 있습니다. Time of day는 06:30 PM, Start date and time은 12/07/2026, End date and time은 12/11/2026, Time zone은 (UTC+09:00) Seoul입니다. 아래 Parameters에 base_date, String, 2026-11-13이 있습니다." />
 
 3.  일정 목록에 새 일정과 다음 실행 시각이 보이는지 확인합니다.
 4.  같은 Schedule 창 위쪽의 Failure notifications 칸에 본인 이름이나 이메일을 입력해 추가합니다. 일정으로 실행된 파이프라인이 실패하면 이메일이 옵니다. 직접 실행(Run)한 실패에는 메일이 가지 않습니다.
