@@ -33,19 +33,19 @@ Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이
 3.  Data items 아래 OneLake의 `lh_am` 옆 … → Set as default lakehouse를 누릅니다. `lh_am` 옆에 핀 아이콘이 보이면 기본 Lakehouse로 연결된 것입니다.
 4.  도구 모음의 Run all을 누릅니다. 처음 실행할 때는 Spark 세션을 시작하느라 수십 초가 더 걸립니다. 파라미터 셀(`base_date = "2026-11-13"`)은 고치지 않습니다. 전체 실행은 약 2–3분 걸리므로 기다리는 동안 2단계를 진행해도 됩니다.
 
-예상 결과: 마지막 셀까지 오류 없이 끝나고 아래와 같은 내용이 차례로 출력됩니다. 원천 테이블의 위치는 01장 Copy 설정에 따라 `dbo.ref_fund`나 `am.ref_fund`처럼 다를 수 있습니다.
+예상 결과: 마지막 셀까지 오류 없이 끝나고 아래와 같은 내용이 차례로 출력됩니다. 01장 Copy job이 원천 스키마 이름을 그대로 써서 원천 테이블은 `am.ref_fund`처럼 보입니다. Map to destination을 바꿨다면 `dbo.ref_fund`처럼 다를 수 있으며, Notebook은 어느 쪽이든 찾습니다.
 
 ``` text
-ref_issuer             dbo.ref_issuer                        10행
-ref_security           dbo.ref_security                      12행
-ref_fund               dbo.ref_fund                           3행
-fa_fund_cash           dbo.fa_fund_cash                       3행
-oms_holding            dbo.oms_holding                       21행
-mkt_price              dbo.mkt_price                        120행
-cmp_limit_rule         dbo.cmp_limit_rule                     4행
-crd_issuer_rating      dbo.crd_issuer_rating                  8행
-crd_credit_support     dbo.crd_credit_support                 3행
-oms_rebalance_option   dbo.oms_rebalance_option               5행
+ref_issuer             am.ref_issuer                         10행
+ref_security           am.ref_security                       12행
+ref_fund               am.ref_fund                            3행
+fa_fund_cash           am.fa_fund_cash                        3행
+oms_holding            am.oms_holding                        21행
+mkt_price              am.mkt_price                         120행
+cmp_limit_rule         am.cmp_limit_rule                      4행
+crd_issuer_rating      am.crd_issuer_rating                   8행
+crd_credit_support     am.crd_credit_support                  3행
+oms_rebalance_option   am.oms_rebalance_option                5행
 V01 원천 적재: 통과
 V02 키 중복: 통과
 V03 코드 연결: 통과

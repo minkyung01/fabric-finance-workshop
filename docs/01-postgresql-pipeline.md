@@ -100,7 +100,7 @@
 
     <img src="../assets/screenshots/d01-copy-settings.png" width="1000" alt="Copy job의 Settings 단계. 빨간 상자로 표시한 Read method Full copy가 선택되어 있고, Destination root folder는 Tables, 빨간 상자로 표시한 Write method는 Overwrite입니다." />
 
-7.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
+7.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 기본값이면 원천과 같은 `am` 스키마에 같은 이름(예: `am.ref_fund`)으로 만들어집니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
 8.  Review + save에서 원천 Azure Database for PostgreSQL → 대상 `lh_am`(Lakehouse), Full copy / Overwrite destination, 테이블 10개인지 확인합니다. Start data transfer immediately는 선택된 그대로, Run options는 Run once 그대로 두고 Save + Run을 누릅니다. Advanced settings는 바꾸지 않습니다. 일정은 Copy job이 아니라 02장에서 파이프라인에 겁니다.
 
     <img src="../assets/screenshots/d01-copy-review.png" width="1000" alt="Review + save 단계. 원천 PostgreSQL Connection에서 대상 lh_am Lakehouse로 Full copy, Overwrite destination, 테이블 10개가 요약되어 있습니다. 빨간 상자로 표시한 Start data transfer immediately가 선택되어 있고, Run options는 Run once이며, 오른쪽 아래 Save + Run 버튼을 누릅니다. 계정명은 가렸습니다." />
@@ -111,10 +111,13 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 
 ## 4. Copy 실행 결과 확인
 
-1.  `cj_am_ingest` 화면 아래 실행 기록에서 상태가 In progress → Succeeded로 바뀔 때까지 기다립니다. 보통 1–3분 걸립니다. 테이블별로 읽은 행 수·쓴 행 수와 걸린 시간을 볼 수 있습니다. 다시 실행하려면 도구 모음의 Run을 누릅니다.
+1.  Save + Run을 누르면 `cj_am_ingest` 화면 아래 Results에 테이블 10개가 Not started → In progress → Succeeded로 바뀝니다. 보통 1분 안에 끝납니다. 위쪽 요약에서 Status Succeeded, Jobs completed 10/10, Rows read·Rows written이 모두 189인지 확인합니다. 화면이 바뀌지 않으면 Results의 Refresh를 누르고, 다시 실행하려면 도구 모음의 Run을 누릅니다.
+
+    <img src="../assets/screenshots/d01-copy-run-result.png" width="1000" alt="cj_am_ingest 화면. 위에 Source PostgreSQL Connection에서 Destination lh_am으로 Full copy가 그려져 있고, 아래 Results에서 빨간 상자로 표시한 요약이 Status Succeeded, Jobs completed 10/10, Rows read 189, Rows written 189입니다. am.ref_issuer → am.ref_issuer처럼 테이블 10개가 모두 Succeeded이며 계정명은 가렸습니다." />
+
 2.  `lh_am`을 열고 Explorer의 Tables에서 …→ Refresh를 누릅니다.
 
-예상 결과: Tables 아래에 원천 테이블 10개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
+예상 결과: Tables 아래 `am` 스키마에 원천과 같은 이름의 테이블 10개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
 
 | 원천 테이블 | 행 | 원천 테이블 | 행 |
 |---|---|---|---|
