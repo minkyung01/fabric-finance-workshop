@@ -113,11 +113,19 @@
     ```
 
 11. `up status`의 Portal 주소를 열거나 작업 영역에서 App 항목을 열어 [확인할 결과](#확인할-결과)와 비교합니다.
-12. 다른 사람에게 보여 주려면 Fabric에서 App 항목을 열고 Share를 눌러 사용자나 그룹을 지정합니다. 화면만 보면 되는 사람에게는 앱 실행 권한(Run and interact)만 줍니다. 작업 영역 구성원은 기본으로 이 권한이 있습니다. 앱 소유자 권한으로 읽는 `lh_am`은 공유 화면의 관련 항목 목록에 나오지 않습니다.
+12. 다른 사람에게 보여 주려면 Fabric에서 App 항목을 열고 Share를 눌러 공유할 사용자를 지정합니다. 여러 사람에게 한꺼번에 배포하려면 org app에 넣는 방법도 있습니다. 화면만 보면 되는 사람에게는 앱 실행 권한(Run and interact)만 줍니다. 작업 영역 구성원은 기본으로 이 권한이 있습니다. 앱 소유자 권한으로 읽는 `lh_am`은 공유 화면의 관련 항목 목록에 나오지 않습니다.
 
 ## 누구의 권한으로 읽나요
 
 `fabric-sqlanalytics` 커넥터의 기본 인증은 앱 소유자 권한(`application`)입니다. 앱을 여는 사람이 `lh_am`에 권한이 없어도, 앱 소유자가 읽을 수 있는 데이터는 화면에 나옵니다. 보는 사람마다 자기 권한으로 읽게 하려면 5단계에 `--auth delegated`를 붙입니다. 이때는 보는 사람에게도 `lh_am` SQL 분석 엔드포인트의 읽기 권한이 있어야 합니다. 실제 환경에서는 공유 범위와 함께 어느 방식을 쓸지 먼저 정합니다.
+
+## 실제 환경에서 배포하려면
+
+위 순서는 한 사람이 작업 영역 하나에 바로 배포하는 방법입니다. 조직에서 개발·테스트·운영 작업 영역을 나눠 배포하는 구조는 [06장의 엔터프라이즈 배포 구조](../../docs/06-code-management.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)에 있습니다. 이 대시보드에 적용할 때는 아래를 먼저 정합니다.
+
+- 이 폴더를 덮어쓴 프로젝트 전체를 앱 소스로 Git 저장소에 두고, `rayfin up`으로는 개발 작업 영역에만 배포합니다.
+- 테스트·운영 작업 영역으로는 배포 파이프라인이나 `npx rayfin up --workspace-id <작업 영역 ID>`로 옮깁니다. CLI로 옮길 때는 `rayfin.yml`의 커넥터 `limits`(`workspaceId`·`itemId`)를 그 단계의 작업 영역과 `lh_am`으로 바꾼 뒤 배포하고, 배포 파이프라인으로 옮길 때도 커넥터가 그 단계를 가리키는지 확인합니다.
+- 운영 App 항목을 어떤 계정이 소유할지 정합니다. 기본 인증(앱 소유자 권한)에서는 그 계정이 읽을 수 있는 데이터가 화면에 나옵니다.
 
 ## Troubleshooting
 
@@ -138,6 +146,7 @@
 - `date`·`timestamp` 열이 날짜로 오는지 문자열로 오는지(앱은 두 경우 모두 `YYYY-MM-DD`로 맞춥니다)
 - `npx rayfin up`으로 App 항목이 만들어지고 위 결과가 그대로 보이는지
 - 앱 실행 권한(Run and interact)만 받은 사용자가 앱 소유자 권한으로 데이터를 보는지
+- 배포 파이프라인으로 테스트·운영 작업 영역에 옮긴 App 항목의 커넥터 `limits`가 그 단계의 `lh_am`을 가리키는지
 
 ## 공식 문서
 
@@ -145,3 +154,5 @@
 - [첫 Fabric app 만들기](https://learn.microsoft.com/en-us/fabric/apps/create-app)
 - [Fabric app 커넥터](https://learn.microsoft.com/en-us/fabric/apps/connectors)
 - [Fabric app 공유](https://learn.microsoft.com/en-us/fabric/apps/share-app)
+- [개발·운영 배포 흐름](https://learn.microsoft.com/en-us/fabric/apps/dev-prod-workflow)
+- [Fabric app Git 연동](https://learn.microsoft.com/en-us/fabric/apps/source-control)

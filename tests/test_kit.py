@@ -917,31 +917,38 @@ class AssetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.arch = load("build_architecture", "tools/build_architecture.py")
+        # stem → (builder, PNG size) for every diagram tools/build_architecture.py writes
+        cls.diagrams = {"architecture": (cls.arch.build, (cls.arch.WIDTH, cls.arch.HEIGHT)),
+                        "fabric-app-deploy": (cls.arch.build_app_deploy, (cls.arch.APP_WIDTH, cls.arch.APP_HEIGHT))}
 
-    def test_architecture_outputs_are_up_to_date(self):
+    def test_diagram_outputs_are_up_to_date(self):
         original = self.arch.ROOT
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(ROOT / "assets" / "icons", Path(tmp) / "assets" / "icons")
             self.arch.ROOT = Path(tmp)
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
-                    self.arch.build()
+                    for build, _ in self.diagrams.values():
+                        build()
             finally:
                 self.arch.ROOT = original
-            for name in ("architecture.scene.json", "architecture.excalidraw", "architecture.svg"):
-                self.assertEqual((Path(tmp) / "assets" / name).read_text(encoding="utf-8"),
-                                 (ROOT / "assets" / name).read_text(encoding="utf-8"),
-                                 f"{name} is stale: run python tools/build_architecture.py")
+            for stem in self.diagrams:
+                for name in (f"{stem}.scene.json", f"{stem}.excalidraw", f"{stem}.svg"):
+                    self.assertEqual((Path(tmp) / "assets" / name).read_text(encoding="utf-8"),
+                                     (ROOT / "assets" / name).read_text(encoding="utf-8"),
+                                     f"{name} is stale: run python tools/build_architecture.py")
 
-    def test_architecture_png(self):
-        data = (ROOT / "assets" / "architecture.png").read_bytes()
-        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
-        self.assertEqual(struct.unpack(">II", data[16:24]), (self.arch.WIDTH, self.arch.HEIGHT))
+    def test_diagram_pngs(self):
+        for stem, (_, size) in self.diagrams.items():
+            data = (ROOT / "assets" / f"{stem}.png").read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", stem)
+            self.assertEqual(struct.unpack(">II", data[16:24]), size, stem)
 
-    def test_architecture_has_no_removed_services(self):
-        for name in ("architecture.scene.json", "architecture.svg", "architecture.excalidraw"):
-            text = re.sub(r"data:image/[^\"')\s]+", "", read(f"assets/{name}"))
-            self.assertIsNone(re.search(r"(?i)power ?bi|foundry|snowflake|mcp|이론", text), name)
+    def test_diagrams_have_no_removed_services(self):
+        for stem in self.diagrams:
+            for name in (f"{stem}.scene.json", f"{stem}.svg", f"{stem}.excalidraw"):
+                text = re.sub(r"data:image/[^\"')\s]+", "", read(f"assets/{name}"))
+                self.assertIsNone(re.search(r"(?i)power ?bi|foundry|snowflake|mcp|이론", text), name)
 
     def test_icon_attribution_covers_every_icon(self):
         named = set(re.findall(r"^\|\s*`([\w-]+\.svg)`\s*\|", read("assets/icon-attribution.md"), re.M))

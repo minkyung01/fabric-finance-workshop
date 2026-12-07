@@ -1,7 +1,10 @@
-param([string]$EdgePath)
+param(
+    [string]$EdgePath,
+    [ValidateSet('architecture', 'fabric-app-deploy')][string]$Name = 'architecture'
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$scene = Get-Content -LiteralPath (Join-Path $root 'assets\architecture.scene.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$scene = Get-Content -LiteralPath (Join-Path $root "assets\$Name.scene.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $EdgePath) {
     $candidates = @(
         "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
@@ -11,12 +14,12 @@ if (-not $EdgePath) {
     $EdgePath = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
 if (-not $EdgePath -or -not (Test-Path -LiteralPath $EdgePath)) {
-    throw 'Microsoft Edge is required to rasterize the actual SVG, including Korean fonts and official product icons. Supply -EdgePath or open assets\architecture.svg in a browser.'
+    throw "Microsoft Edge is required to rasterize the actual SVG, including Korean fonts and official product icons. Supply -EdgePath or open assets\$Name.svg in a browser."
 }
 $profile = Join-Path $root ('.architecture-render-' + [guid]::NewGuid().ToString('N'))
-$output = Join-Path $root 'assets\architecture.png'
+$output = Join-Path $root "assets\$Name.png"
 $rendered = $profile + '.png'
-$svg = [uri]::new((Join-Path $root 'assets\architecture.svg')).AbsoluteUri
+$svg = [uri]::new((Join-Path $root "assets\$Name.svg")).AbsoluteUri
 try {
     # An isolated local-file session never reuses the user's Fabric browser.
     $args = @('--headless=new', '--disable-gpu', '--hide-scrollbars',
@@ -28,10 +31,10 @@ try {
     $process = Start-Process -FilePath $EdgePath -ArgumentList $args -PassThru -WindowStyle Hidden
     if (-not $process.WaitForExit(60000)) {
         Stop-Process -Id $process.Id -Force
-        throw 'Architecture SVG rendering timed out.'
+        throw "$Name SVG rendering timed out."
     }
     if ($process.ExitCode -ne 0) { throw "Edge exited with code $($process.ExitCode)." }
-    if (-not (Test-Path -LiteralPath $rendered)) { throw 'Edge did not produce architecture.png.' }
+    if (-not (Test-Path -LiteralPath $rendered)) { throw "Edge did not produce $Name.png." }
     Add-Type -AssemblyName System.Drawing
     $image = [System.Drawing.Image]::FromFile($rendered)
     try {
@@ -40,7 +43,7 @@ try {
         }
     } finally { $image.Dispose() }
     Move-Item -LiteralPath $rendered -Destination $output -Force
-    Write-Output "Rendered actual SVG → PNG ($($scene.width) × $($scene.height)); all embedded product icons retained."
+    Write-Output "Rendered assets\$Name.svg → PNG ($($scene.width) × $($scene.height)); all embedded product icons retained."
 } finally {
     if (Test-Path -LiteralPath $rendered) { Remove-Item -LiteralPath $rendered -Force }
     if (Test-Path -LiteralPath $profile) {

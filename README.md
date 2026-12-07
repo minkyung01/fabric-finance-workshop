@@ -50,7 +50,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 - `gold`에는 원천에서 정리한 데이터만 두고, 한도 초과 여부는 저장하지 않습니다. 한도 판정 기준은 03장에서 Ontology의 업무 규칙으로 정의하고, 감시와 비교에 쓰는 계산 결과(검증 기록, 한도 점검, 리밸런싱안 평가, 위험 이벤트, 체결 기록)는 따로 `ops` 스키마에 저장합니다.
 - Ontology는 `gold` 테이블에 바인딩하고, Graph는 그 Ontology에서 만듭니다. Data agent는 Ontology를 원본으로 답하고, M365 Copilot과 Teams에서 같은 에이전트를 씁니다.
 - Operations agent는 Lakehouse를 직접 감시하지 않고, 05장에서 Notebook이 Eventhouse `eh_am`의 `LimitRiskEvent` 테이블로 보낸 위험 이벤트를 감시합니다.
-- 06장에서 강사가 시연하는 Fabric app 대시보드는 Lakehouse의 SQL 분석 엔드포인트로 `ops` 테이블 3개(한도 점검, 리밸런싱안 평가, 위험 이벤트)를 읽기만 합니다. 데이터를 저장하거나 판정을 다시 계산하지 않습니다.
+- 06장에서 강사가 시연하는 Fabric app 대시보드는 Lakehouse의 SQL 분석 엔드포인트로 `ops` 테이블 3개(한도 점검, 리밸런싱안 평가, 위험 이벤트)를 읽기만 합니다. 데이터를 저장하거나 판정을 다시 계산하지 않습니다. 조직에서 Fabric app을 개발·테스트·운영으로 나눠 배포하는 구조는 [06장의 배포 구조 그림](docs/06-code-management.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)에 있습니다.
 - 구성도의 파란 선은 실습 흐름, 초록 선은 승인 후 반영, 파란 점선은 06장 강사 시연입니다.
 
 ## 실습 환경

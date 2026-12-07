@@ -1,4 +1,4 @@
-"""One offline scene for the Korean architecture SVG and editable Excalidraw."""
+"""Offline scenes for the Korean architecture SVGs and editable Excalidraw files."""
 import base64
 import hashlib
 import html
@@ -15,14 +15,23 @@ DESC = ("관리자가 준비한 Azure Database for PostgreSQL의 원천 테이�
         "Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 "
         "거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 gold와 한도 점검을 다시 계산합니다. "
         "강사는 ops 운영 기록을 읽기 전용으로 보여 주는 Fabric app 대시보드를 시연합니다.")
+APP_WIDTH, APP_HEIGHT = 1600, 1080
+APP_TITLE = "엔터프라이즈 Fabric app 배포 구조 | Microsoft Fabric"
+APP_DESC = ("플랫폼 팀이 조직 템플릿, 테넌트 설정, 단계별 작업 영역과 역할을 준비합니다. 개발자는 템플릿으로 앱을 "
+            "만들어 rayfin CLI로 개발 작업 영역에 배포하고, 앱 소스와 앱 정의는 Git 저장소에서 검토합니다. 배포 "
+            "파이프라인은 앱 정의만 테스트·운영 작업 영역으로 옮기므로 비밀 값은 단계마다 다시 입력하고 커넥터가 가리키는 "
+            "작업 영역·항목 ID는 단계마다 확인합니다. "
+            "운영 앱은 커넥터로 Fabric 데이터를 읽고 사용자에게 직접 공유하거나 org app으로 배포하며, OneLake 카탈로그와 "
+            "App Metrics로 관리합니다. 서비스 주체로 CI에서 자동 배포하는 방법은 공식 문서끼리 설명이 달라 확인이 필요합니다.")
 
 # Microsoft blue leads, neutrals carry the structure, green marks the approved path,
-# dashed blue marks what the instructor demonstrates.
-BLUE, GREEN = "#0078D4", "#107C10"
+# dashed blue marks what the instructor demonstrates, dashed grey what the docs leave open.
+BLUE, GREEN, GREY = "#0078D4", "#107C10", "#8A8886"
 INK, SUBTLE, WHITE = "#1B1A19", "#605E5C", "#FFFFFF"
 CARD_LINE, PANEL_LINE, SOFT_BLUE = "#D5DEE9", "#A9CBEB", "#9CC4EC"
 FONT = "Segoe UI, Malgun Gothic, 맑은 고딕, Arial, sans-serif"
-ROLES = {"flow": (BLUE, False), "approval": (GREEN, False), "demo": (BLUE, True)}
+ROLES = {"flow": (BLUE, False), "approval": (GREEN, False), "demo": (BLUE, True),
+         "use": (GREEN, False), "unverified": (GREY, True)}
 PLAIN = ("#9FB1C8", WHITE, CARD_LINE, INK)
 # Lakehouse schemas: raw copies, business data, operational records.
 SCHEMAS = {
@@ -45,12 +54,14 @@ def rounded(points, radius=14):
 
 
 class Diagram:
-    def __init__(self):
+    def __init__(self, width=WIDTH, height=HEIGHT, title=TITLE, desc=DESC, *, stem="architecture", prefix="am"):
+        self.width, self.height, self.title, self.desc = width, height, title, desc
+        self.stem, self.prefix = stem, prefix
         self.elements, self.files, self.cards, self.routes = [], {}, [], []
 
     def element(self, kind, x, y, w, h, **extra):
         value = {
-            "id": f"am-{len(self.elements)}", "type": kind, "x": x, "y": y,
+            "id": f"{self.prefix}-{len(self.elements)}", "type": kind, "x": x, "y": y,
             "width": w, "height": h, "angle": 0, "strokeColor": BLUE,
             "backgroundColor": "transparent", "fillStyle": "solid", "strokeWidth": 1.5,
             "strokeStyle": "solid", "roughness": 0, "opacity": 100, "groupIds": [],
@@ -157,6 +168,27 @@ class Diagram:
         self.rect(cx-w/2, cy-15, w, 30, line=color, width=1.25, radius=15)
         self.text(cx-w/2, cy-14, value, 20, w, align="center")
 
+    def header(self, subtitle, legend):
+        self.rect(40, 28, 6, 74, fill=BLUE, line="transparent", width=0, radius=3,
+                  gradient={"stops": ["#2AA9F5", "#0067B8"], "dir": "v"})
+        self.text(62, 22, self.title, 34, 980, weight=700, split=True)
+        self.text(62, 72, subtitle, 22, 980, fill=SUBTLE)
+        lw = 20 + sum(82 + t for _, _, t in legend)
+        self.rect(self.width - 40 - lw, 64, lw, 48, line=CARD_LINE, radius=24)
+        x = self.width - 40 - lw + 24
+        for role, name, text_width in legend:
+            color, dashed = ROLES[role]
+            self.stroke("arrow", [(x, 88), (x + 42, 88)], color=color, dashed=dashed, end=True)
+            self.text(x + 54, 74, name, 20, text_width + 8)
+            x += 54 + text_width + 28
+
+    def boundary(self, y, h):
+        self.rect(40, y, 1520, h, fill="#F2F7FD", line=PANEL_LINE, width=1.5, radius=24,
+                  gradient={"stops": ["#F7FAFE", "#EBF3FC"], "dir": "v"})
+        self.rect(60, y + 10, 250, 44, line="#CFE0F1", width=1, radius=22)
+        self.icon("fabric", 70, y + 16, 32)
+        self.text(114, y + 15.2, "Microsoft Fabric", 24, 190, weight=600)
+
     def svg(self):
         defs = [
             '<filter id="shadow" x="-6%" y="-6%" width="112%" height="125%" color-interpolation-filters="sRGB">'
@@ -215,43 +247,31 @@ class Diagram:
                 body.append(f'<path d="{rounded(points)}" fill="none" stroke="{color}" stroke-width="{e["strokeWidth"]}" '
                             f'stroke-linecap="round" stroke-linejoin="round"{heads}{dash}/>')
         return "\n".join([
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="title desc">',
-            f'<title id="title">{html.escape(TITLE)}</title>',
-            f'<desc id="desc">{html.escape(DESC)}</desc>',
-            f'<rect width="{WIDTH}" height="{HEIGHT}" fill="white"/>',
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height}" '
+            f'viewBox="0 0 {self.width} {self.height}" role="img" aria-labelledby="title desc">',
+            f'<title id="title">{html.escape(self.title)}</title>',
+            f'<desc id="desc">{html.escape(self.desc)}</desc>',
+            f'<rect width="{self.width}" height="{self.height}" fill="white"/>',
             "<defs>", *defs, "</defs>", *body, "</svg>"]) + "\n"
 
     def save(self):
         folder = ROOT / "assets"
-        scene = {"width": WIDTH, "height": HEIGHT, "cards": self.cards,
+        scene = {"width": self.width, "height": self.height, "cards": self.cards,
                  "routes": self.routes, "elements": self.elements, "files": self.files}
-        (folder / "architecture.scene.json").write_text(
+        (folder / f"{self.stem}.scene.json").write_text(
             json.dumps(scene, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (folder / "architecture.excalidraw").write_text(json.dumps({
+        (folder / f"{self.stem}.excalidraw").write_text(json.dumps({
             "type": "excalidraw", "version": 2, "source": "fabric-finance-workshop",
             "elements": self.elements, "files": self.files,
             "appState": {"viewBackgroundColor": "#ffffff"},
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (folder / "architecture.svg").write_text(self.svg(), encoding="utf-8")
+        (folder / f"{self.stem}.svg").write_text(self.svg(), encoding="utf-8")
 
 
 def build():
     d = Diagram()
-
-    d.rect(40, 28, 6, 74, fill=BLUE, line="transparent", width=0, radius=3,
-           gradient={"stops": ["#2AA9F5", "#0067B8"], "dir": "v"})
-    d.text(62, 22, TITLE, 34, 980, weight=700, split=True)
-    d.text(62, 72, "시스템마다 다른 코드를 연결해 한도 위험을 찾고, 담당자가 승인한 리밸런싱안을 반영합니다.",
-           22, 980, fill=SUBTLE)
-    legend = (("flow", "실습 흐름", 85), ("approval", "승인 후 반영", 110), ("demo", "강사 시연", 85))
-    lw = 20 + sum(82 + t for _, _, t in legend)
-    d.rect(WIDTH - 40 - lw, 64, lw, 48, line=CARD_LINE, radius=24)
-    x = WIDTH - 40 - lw + 24
-    for role, name, text_width in legend:
-        color, dashed = ROLES[role]
-        d.stroke("arrow", [(x, 88), (x + 42, 88)], color=color, dashed=dashed, end=True)
-        d.text(x + 54, 74, name, 20, text_width + 8)
-        x += 54 + text_width + 28
+    d.header("시스템마다 다른 코드를 연결해 한도 위험을 찾고, 담당자가 승인한 리밸런싱안을 반영합니다.",
+             (("flow", "실습 흐름", 85), ("approval", "승인 후 반영", 110), ("demo", "강사 시연", 85)))
 
     # Card columns shared by the rows below OneLake; the ops chip sits over the last one.
     col = [80, 451, 822, 1194]
@@ -265,11 +285,7 @@ def build():
     d.card("postgres", 80, 132, 2 * (pipe_mid - 80), 104, "postgresql", "Azure Database for PostgreSQL",
            "원천 테이블 10개 · 참가자별 읽기 전용 로그인")
 
-    d.rect(40, 260, 1520, 830, fill="#F2F7FD", line=PANEL_LINE, width=1.5, radius=24,
-           gradient={"stops": ["#F7FAFE", "#EBF3FC"], "dir": "v"})
-    d.rect(60, 270, 250, 44, line="#CFE0F1", width=1, radius=22)
-    d.icon("fabric", 70, 276, 32)
-    d.text(114, 275.2, "Microsoft Fabric", 24, 190, weight=600)
+    d.boundary(260, 830)
 
     # The demo dashboard only reads ops, so it sits straight above that chip.
     d.card("app", col[3], 282, cw, 96, "fabric-app", "Fabric app | 대시보드", "ops 읽기 전용 · 시연",
@@ -329,5 +345,90 @@ def build():
     print(f"Built Korean architecture SVG + Excalidraw + shared scene ({WIDTH}×{HEIGHT}).")
 
 
+def build_app_deploy():
+    """How an enterprise lets teams ship Fabric apps: templates, staged workspaces, Git, sharing and controls."""
+    d = Diagram(APP_WIDTH, APP_HEIGHT, APP_TITLE, APP_DESC, stem="fabric-app-deploy", prefix="deploy")
+    d.header("조직 템플릿으로 시작해 개발 작업 영역에 배포하고, 배포 파이프라인으로 운영에 올립니다.",
+             (("flow", "배포 흐름", 85), ("use", "앱 사용", 65), ("unverified", "확인 필요", 85)))
+    col = [80, 451, 822, 1194]
+    cw = 326
+    mid = [c + cw / 2 for c in col]
+
+    # Outside Fabric: the platform team's template, the developer, the Git repository and the app's users.
+    ty, th = 136, 124
+    d.card("template", col[0], ty, cw, th, "fabric-app", "템플릿 | 플랫폼 팀", "rayfin-template.yml\nGit 태그로 버전 고정")
+    d.card("developer", col[1], ty, cw, th, "users", "개발자 | rayfin CLI", "rayfin init -t 템플릿\nrayfin login → up")
+    d.card("git", col[2], ty, cw, th, "branch", "Git 저장소", "앱 소스 · 앱 정의\nPull request 검토 · CI")
+    d.card("users", col[3], ty, cw, th, "groups", "앱 사용자", "직접 공유 · org app\nRun and interact 권한")
+
+    fy, fh = 300, 580
+    d.boundary(fy, fh)
+
+    # One workspace per stage; the deployment pipeline promotes the app definition between them.
+    by, bh = 392, 200
+    d.rect(431, by, 1109, bh, fill="#E6F0FB", line="#B5D1EE", width=1.25, radius=22,
+           gradient={"stops": ["#EDF5FD", "#D8E8F8"], "dir": "v"})
+    sy, sh = by + 20, 124
+    d.card("dev", col[1], sy, cw, sh, "fabric-app", "개발 작업 영역", "개발자 Contributor\n직접 배포 · Git 연동")
+    d.card("test", col[2], sy, cw, sh, "fabric-app", "테스트 작업 영역", "검증 · 사용자 테스트\n테스트 데이터 연결")
+    d.card("prod", col[3], sy, cw, sh, "fabric-app", "운영 작업 영역", "배포 담당만 변경\n사용자에게 공유")
+    d.text(col[1], sy + sh + 14, "배포 파이프라인 | 앱 정의만 옮기고 데이터 행·비밀 값은 옮기지 않습니다",
+           20, 720, weight=600, split=True)
+
+    # The platform team's controls live in Fabric itself.
+    gy, gh = by, 456
+    d.cards.append({"id": "controls", "x": col[0], "y": gy, "width": cw, "height": gh})
+    d.rect(col[0], gy, cw, gh, line="#C5D6EA", width=1.25, radius=16, shadow=True)
+    d.text(col[0] + 20, gy + 16, "통제·관찰 | 플랫폼 팀", 22, cw - 40, weight=600, split=True)
+    controls = (("fabric", "테넌트 설정", "앱 항목: 개발자 그룹만\n익명 데이터 접근: 끔"),
+                ("workspace", "작업 영역 역할", "개발: 개발자 Contributor\n운영: 배포 담당만"),
+                ("onelake", "OneLake 카탈로그", "Govern → Apps\n앱 목록 · 차단(Block)"),
+                ("fabric-app", "App Metrics", "Manage app → Metrics\n로그인 · 쿼리 · 오류"))
+    for i, (icon, title, detail) in enumerate(controls):
+        ry = gy + 64 + i * 96
+        if i:
+            d.stroke("line", [(col[0] + 20, ry - 10), (col[0] + cw - 20, ry - 10)], color="#E3EAF3", width=1.5)
+        d.icon(icon, col[0] + 18, ry + 4, 40)
+        d.text(col[0] + 74, ry, title, 20, cw - 90, weight=600)
+        d.text(col[0] + 74, ry + 28, detail, 20, cw - 90, fill=SUBTLE)
+
+    # What the pipeline does not carry, and the data the production app reads.
+    ly = by + bh + 40
+    d.chip("stage-settings", col[1], ly, cw, 144, "단계마다 설정 | 테스트·운영",
+           "비밀 값 (이름만 옮겨짐)\n커넥터 작업 영역·항목 ID\n리디렉션 URI · 공유 대상", PLAIN, plain=True)
+    d.card("data", col[2], ly, cw, 124, "lakehouse", "Fabric 데이터", "Lakehouse · Warehouse\n앱 권한 또는 사용자 권한")
+
+    # Outside Fabric: what to check before adopting, and optional telemetry.
+    ny, nh = fy + fh + 40, 120
+    d.chip("caveats", col[0], ny, col[2] + cw - col[0], nh, "도입 전 확인 | 공식 문서 기준",
+           "테넌트·작업 영역 Private Link와 작업 영역 아웃바운드 액세스 보호를 아직 지원하지 않습니다.\n"
+           "서비스 주체로 CI에서 자동 배포하는 방법은 공식 문서끼리 설명이 달라 직접 확인해야 합니다.",
+           ("#DDA51D", "#FFFAEC", "#EBD596", "#855D00"), plain=True)
+    d.card("insights", col[3], ny, cw, nh, "application-insights", "Application Insights",
+           "선택 · rayfin telemetry\n앱 이벤트·로그")
+
+    tm, lane, sm, dm = ty + th / 2, fy + 46, sy + sh / 2, ly + 62
+    d.arrow("template-to-developer", [(col[0] + cw, tm), (col[1], tm)])
+    d.arrow("developer-to-git", [(col[1] + cw, tm), (col[2], tm)])
+    d.arrow("developer-to-dev", [(mid[1] - 54, ty + th), (mid[1] - 54, sy)])
+    d.arrow("git-sync-dev", [(col[2] + 58, ty + th), (col[2] + 58, lane), (mid[1] + 86, lane),
+                             (mid[1] + 86, sy)], both=True)
+    d.arrow("ci-to-test", [(col[2] + 268, ty + th), (col[2] + 268, sy)], role="unverified")
+    d.arrow("prod-to-users", [(mid[3], sy), (mid[3], ty + th)], role="use")
+    d.arrow("dev-to-test", [(col[1] + cw, sm), (col[2], sm)])
+    d.arrow("test-to-prod", [(col[2] + cw, sm), (col[3], sm)])
+    d.arrow("data-to-prod", [(col[2] + cw, dm), (col[3] + 40, dm), (col[3] + 40, sy + sh)], role="use")
+    d.arrow("prod-to-insights", [(mid[3], sy + sh), (mid[3], ny)], role="use")
+    d.label(mid[1] - 54, lane, "rayfin up", 76, SOFT_BLUE)
+    d.label((col[2] + 58 + mid[1] + 86) / 2, lane, "Git 연동", 70, SOFT_BLUE)
+    d.label(col[2] + 268, lane, "CI 자동 배포 · 확인 필요", 205, "#C8C6C4")
+    d.label(mid[3], lane, "공유", 40, GREEN)
+    d.label(col[3] + 40, by + bh + 22, "커넥터", 60, GREEN)
+    d.label(mid[3], ly + 150, "앱 이벤트·로그 (선택)", 190, GREEN)
+    d.save()
+    print(f"Built Fabric app deployment SVG + Excalidraw + shared scene ({APP_WIDTH}×{APP_HEIGHT}).")
+
+
 if __name__ == "__main__":
     build()
+    build_app_deploy()
