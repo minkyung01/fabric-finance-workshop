@@ -4,7 +4,7 @@
 
 01장의 Copy job은 데이터를 옮기기만 했습니다. 이 장에서는 파이프라인을 만들어 그 Copy job 다음에 Notebook 작업을 이어 붙여 적재된 데이터를 검증하고, 통과하면 Ontology가 읽을 `gold` 테이블과 투자 한도 점검 결과를 만듭니다. 그다음 매 영업일 실행되게 일정을 걸고, 일부러 실패시켜 어디서 무엇이 잘못됐는지 진단합니다.
 
-Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이프라인 실행 → 일정 설정 → 실패 진단 → 운영 이론 순서로 진행합니다. 실습 약 21분, 이론 약 4분입니다.
+Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이프라인 실행 → 일정 설정 → 실패 진단 순서로 진행합니다. 실습 약 21분입니다.
 
 이 장의 미션: 매 영업일 “적재 → 검증 → Gold·한도 점검”이 한 번에 실행되게 만들고, 실패했을 때 실패한 작업·실패한 검증·원인을 화면과 검증 기록으로 찾습니다. 검증에 실패하면 이전 Gold가 그대로 남는다는 것도 확인합니다.
 
@@ -192,16 +192,6 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
 예상 결과: 파이프라인이 다시 Succeeded입니다. 03장 이후 실습은 기준일 2026-11-13 데이터로 진행합니다.
 
-## 6. 이론: 운영할 때 더 챙길 것
-
-| 주제 | 내용 |
-|---|---|
-| 실행 계정 | 실습에서는 본인 계정으로 실행했습니다. 운영에서는 담당자 퇴사·비밀번호 변경에 영향받지 않도록 Notebook 작업의 Connection에 작업 영역 ID(Workspace Identity)나 서비스 주체를 씁니다. 서비스 주체로 실행하면 Notebook 안의 Semantic Link 기능 일부가 제한되므로(이 Notebook의 Graph 새로 고침이 해당) 미리 시험합니다. |
-| 재시도 | 작업의 General 탭에서 Retry, Retry interval, Timeout을 정합니다. 연결 수 초과 같은 일시 오류에는 Copy job 작업 재시도가 효과적이지만, 이번처럼 데이터가 원인인 검증 실패는 재시도해도 다시 실패합니다. |
-| 실패 알림 | 일정 실행의 실패는 4단계의 Failure notifications로 메일을 받습니다. 그 밖에 작업 실패(On fail) 경로에 Teams·Outlook 작업을 붙여 메시지를 보내거나, 새 모니터링 허브(preview)의 Alerts에서 파이프라인 단위 알림을 만듭니다. |
-| AI 진단 | 새 모니터링 허브(preview)에서 실패한 실행을 열고 Investigate를 누르면 운영 에이전트가 실행 로그를 분석해 실패한 작업과 예상 원인, 다음 조치를 알려 줍니다(preview). |
-| 실행 기록 보관 | 작업 영역 모니터링을 켜면 파이프라인·작업 실행 로그가 Eventhouse에 쌓여 KQL로 실행 이력과 실패 추세를 분석할 수 있습니다. |
-
 ## 이 장의 완료 기준
 
 `pl_am_ingest`가 Copy job 작업(`cj_am_ingest`) → `validate_build_gold` 순서로 이어져 있고 `base_date` 매개 변수를 넘깁니다. 기준일 2026-11-13 실행이 Succeeded이고, `ops.limit_check`에 초과 1행(BDST01의 실질 차주 Tailspin건설 4.29%, 2026-11-10부터, 해소 기한 2026-11-20)과 주의 2행(BDST01의 Wingtip건설 4.65%, MXBL01의 Tailspin건설 2.86%)이 있습니다. 2026-11-14 실행이 V04에서 실패한 기록이 `ops.validation_log`에 남았고, Gold 기준일은 2026-11-13 그대로입니다. 일정은 만들어 두었고 꺼져 있습니다.
@@ -224,7 +214,6 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 - [파이프라인 매개 변수](https://learn.microsoft.com/en-us/fabric/data-factory/parameters)
 - [파이프라인 실행과 일정](https://learn.microsoft.com/en-us/fabric/data-factory/pipeline-runs)
 - [파이프라인 실행 모니터링](https://learn.microsoft.com/en-us/fabric/data-factory/monitor-pipeline-runs)·[기존 모니터링 허브에서 실행 기록 확인과 재실행](https://learn.microsoft.com/en-us/fabric/data-factory/monitoring-hub-pipeline-runs)
-- [파이프라인 실행 알림](https://learn.microsoft.com/en-us/fabric/data-factory/create-alerts-for-pipeline-runs)·[파이프라인용 운영 에이전트(preview)](https://learn.microsoft.com/en-us/fabric/data-factory/operations-agent-for-pipelines)
 
 ## 다음 단계
 

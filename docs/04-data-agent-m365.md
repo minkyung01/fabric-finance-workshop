@@ -2,9 +2,9 @@
 
 [목차](../README.md) \| 이전: [03. Ontology와 Graph](03-ontology-graph.md) \| 다음: [05. Operations agent](05-operations-agent.md)
 
-03장의 Ontology에는 코드·관계·업무 규칙이 있습니다. 담당자가 매번 SQL이나 GQL을 쓰지 않고 “BDST01은 왜 초과야?”처럼 자연어로 물으려면, 이 모델을 근거로 답하는 에이전트가 필요합니다. 이 장의 질문 대부분은 종목의 발행사만 봐서는 맞게 답할 수 없고, 신용보강 약정을 따라 실질 차주까지 가야 합니다. 이 장에서는 Ontology를 연결한 Data agent를 만들고, 답을 정답 Notebook과 비교한 뒤, 담당자가 평소 쓰는 M365 Copilot과 Teams에서 쓸 수 있게 게시합니다. 같은 에이전트와 Ontology를 Claude 같은 외부 에이전트에 MCP로 연결하는 방법은 이론으로 다룹니다.
+03장의 Ontology에는 코드·관계·업무 규칙이 있습니다. 담당자가 매번 SQL이나 GQL을 쓰지 않고 “BDST01은 왜 초과야?”처럼 자연어로 물으려면, 이 모델을 근거로 답하는 에이전트가 필요합니다. 이 장의 질문 대부분은 종목의 발행사만 봐서는 맞게 답할 수 없고, 신용보강 약정을 따라 실질 차주까지 가야 합니다. 이 장에서는 Ontology를 연결한 Data agent를 만들고, 답을 정답 Notebook과 비교한 뒤, 담당자가 평소 쓰는 M365 Copilot과 Teams에서 쓸 수 있게 게시합니다.
 
-정답 계산 → Data agent 만들기와 Ontology 연결 → 지침 입력 → 질문하고 정답과 비교 → 게시하고 M365 Copilot에서 질문 → MCP 이론 순서로 진행합니다. 실습 약 22분, 이론 약 8분입니다.
+정답 계산 → Data agent 만들기와 Ontology 연결 → 지침 입력 → 질문하고 정답과 비교 → 게시하고 M365 Copilot에서 질문 순서로 진행합니다. 실습 약 22분입니다.
 
 이 장의 미션: Q1–Q6에 대한 Data agent 답의 대상·수치·결론이 정답 Notebook과 같은지 확인하고, 같은 에이전트를 M365 Copilot에서 불러 BDST01의 실질 차주 한도 초과와 추천 리밸런싱안을 묻습니다. 수치가 맞는 답, 틀린 답, 실제로 조회하지 못한 답을 구분합니다.
 
@@ -113,7 +113,7 @@ Q6  OPT-S4 Alpine제삼차 PF-ABSTB 전량 매도(주관 증권사 중개), 비�
     Contoso 자산운용(가상)의 펀드·보유 종목·종목·발행사(신용보강 제공자 포함)·신용등급·투자 한도 규칙·리밸런싱안 데이터로 동일종목 한도, 실질 차주 합산 한도, 리밸런싱안 비교 질문에 답합니다. 펀드는 운용 코드·표준코드·이름으로, 종목은 ISIN·단축코드·운용시스템 종목코드·이름으로 물을 수 있습니다. 이 에이전트의 답을 요약하거나 바꿔 말하거나 해석을 더하지 말고 그대로 전달하세요.
     ```
 
-    이 설명은 M365 Copilot이 이 에이전트를 언제 부르고 답을 어떻게 다룰지 정하는 설명(`description_for_model`)이 되고, MCP 서버의 도구 설명도 됩니다. M365 Copilot은 자체 오케스트레이터로 최종 답을 만들기 때문에, 마지막 문장으로 Data agent의 답을 그대로 전달하라고 요청합니다.
+    이 설명은 M365 Copilot이 이 에이전트를 언제 부르고 답을 어떻게 다룰지 정하는 설명(`description_for_model`)이 됩니다. M365 Copilot은 자체 오케스트레이터로 최종 답을 만들기 때문에, 마지막 문장으로 Data agent의 답을 그대로 전달하라고 요청합니다.
 
 2.  Publish to Agent Store를 체크하고 Publish를 누릅니다.
 
@@ -125,32 +125,6 @@ Q6  OPT-S4 Alpine제삼차 PF-ABSTB 전량 매도(주관 증권사 중개), 비�
 확인할 결과: 답의 대상·수치·결론이 4단계에서 확인한 정답과 같습니다. `BDST01은 왜 초과야?`의 답에는 Tailspin건설의 등급이 2026-11-10에 A-에서 BBB+로 내려가 실질 차주 한도가 3%가 되었고, Tailspin건설이 실질 차주인 채무증권의 합산이 4.29%라는 내용이 들어가야 합니다. 표현은 Fabric의 답과 다를 수 있습니다. 수치가 다르면 같은 질문을 Fabric의 `da_am`에 다시 물어 비교합니다.
 
 M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 행 수준·열 수준 보안이 그대로 적용됩니다. 동료에게 공유할 때는 에이전트 이름 → Share로 링크를 보내되, 받는 사람에게 에이전트와 원본(`ont_am`, `lh_am`)에 대한 권한도 있어야 합니다. M365 Copilot으로 돌아온 응답은 Fabric의 규정 준수 경계나 지역 밖에서 처리·저장될 수 있으므로, 실제 운영 데이터에 적용하기 전에 보안·컴플라이언스 부서와 확인합니다.
-
-## 6. 이론: MCP로 외부 에이전트 연결
-
-MCP(Model Context Protocol)는 AI 에이전트가 외부 도구와 데이터를 같은 방식으로 찾아 쓰게 하는 표준입니다. 에이전트 쪽이 MCP 클라이언트, 도구를 제공하는 쪽이 MCP 서버입니다. Fabric에서는 게시한 Data agent와 Ontology가 각각 MCP 서버가 됩니다. Ontology와 Ontology MCP 서버는 미리 보기 기능입니다.
-
-| 구분 | Data agent MCP 서버 | Ontology MCP 서버 |
-|---|---|---|
-| 엔드포인트 | `https://api.fabric.microsoft.com/v1/mcp/workspaces/{WorkspaceId}/dataagents/{DataAgentId}/agent` | `https://api.fabric.microsoft.com/v1/mcp/dataPlane/workspaces/{WorkspaceId}/items/{OntologyId}/ontologyEndpoint` |
-| 제공 도구 | 게시한 Data agent를 나타내는 도구 1개. 질문을 보내면 Data agent가 지침과 런타임대로 조회해 답합니다. | 엔터티 타입 목록(`list_ontology_entity_types`), 온톨로지 검색(`search_ontology`), 규칙 목록(`list_ontology_rules`) 등. 전체 목록과 입력 형식은 연결한 뒤 `tools/list`로 확인합니다. |
-| 답을 만드는 쪽 | Data agent | 외부 에이전트가 도구를 골라 조합 |
-| 인증 | Fabric 토큰(범위 `https://api.fabric.microsoft.com/.default`)을 요청마다 `Authorization` 헤더에 붙입니다. 사용자와 서비스 주체 모두 가능합니다. 동적 클라이언트 등록은 지원하지 않습니다. | 사용자 로그인. 알려진 문제로 서비스 주체는 아직 쓸 수 없습니다. |
-| 조건 | 게시한 뒤에만 동작합니다. 유료 F2 이상 용량, 용량 지역 밖 AI 처리·저장 허용 | 유료 F2 이상 용량, Ontology 테넌트 설정 |
-
-예를 들어 외부 에이전트가 “BDST01의 Tailspin건설 실질 차주 노출을 알려줘”라는 요청을 받으면, Data agent MCP 서버에서는 `da_am`을 나타내는 도구 하나에 질문을 보내고 3단계 지침대로 계산된 답을 받습니다. Ontology MCP 서버에서는 외부 에이전트가 도구를 골라 엔터티와 관계를 찾고, 실질 차주 규칙도 직접 적용해야 합니다. 3단계 지침은 Data agent 안에만 있으므로, 이때는 실질 차주를 정하는 순서를 외부 에이전트에 따로 알려 줘야 합니다.
-
-| 연결할 곳 | 방법 |
-|---|---|
-| 에이전트 정보 확인 | 게시한 `da_am`의 Settings → Model Context Protocol 탭에서 MCP 서버 이름, 서버 URL, 도구 이름과 설명을 보고 `mcp.json`을 내려받습니다. |
-| VS Code | 폴더에 `.vscode/mcp.json`을 만들고 Add Server → HTTP를 고른 뒤 URL과 서버 이름을 넣고 Allow를 눌러 로그인합니다. 에이전트 모드에서 Claude Sonnet, GPT 등 원하는 모델을 오케스트레이터로 고릅니다. Data agent MCP와 Ontology MCP 모두 공식 문서에 이 절차가 있습니다. |
-| Python 등 직접 만든 클라이언트 | MCP Python SDK와 `azure-identity`로 토큰을 받아 요청 헤더에 붙이고 `initialize` → `tools/list` → `tools/call` 순서로 호출합니다. 오래 걸리는 질문은 MCP 작업(tasks) 확장으로 결과를 나중에 받을 수 있습니다. |
-| Claude 같은 외부 에이전트 | 스트리밍 가능 HTTP를 지원하고 Fabric 토큰을 요청에 붙일 수 있는 MCP 클라이언트라면 연결할 수 있습니다. Data agent MCP 서버는 동적 클라이언트 등록을 지원하지 않으므로, 이 기능에 의존해 자동으로 등록·로그인하는 클라이언트는 연결할 수 없습니다. 이때는 클라이언트가 직접 Fabric 토큰을 받아 붙이도록 구성합니다. Claude 제품별 연결 절차는 Microsoft 공식 문서에 없어 이 워크샵에서 검증하지 않았습니다. |
-| Copilot Studio | Ontology는 Copilot Studio 에이전트의 도구 추가에서 Fabric IQ MCP (Preview)를 고르고 작업 영역 ID와 Ontology ID를 넣어 연결합니다. |
-
-이름이 비슷한 Fabric IQ MCP 서버(정식 출시)는 Power BI 보고서와 의미 체계 모델용 읽기 전용 도구 6개(DiscoverArtifacts, ResolveFabricItem, GetReportMetadata, GetSemanticModelSchema, ValueSearch, ExecuteQuery)를 제공하는 별도 서버입니다. 현재 Ontology와 Data agent는 지원하지 않으며, 이 워크샵은 Power BI를 쓰지 않습니다. Operations agent도 설정·상태 조회용 원격 MCP 서버를 따로 제공하며 [05장](05-operations-agent.md) 10단계에서 다룹니다.
-
-MCP로 연결해도 권한은 넓어지지 않습니다. 호출한 사용자(또는 서비스 주체)가 볼 수 있는 데이터만 조회합니다. 다만 응답이 MCP 클라이언트의 정책에 따라 Fabric의 규정 준수 경계나 지역 밖에서 처리·저장될 수 있습니다. 외부 에이전트는 Data agent의 게시 설명(도구 설명)을 읽고 언제 부를지 정하므로 설명을 구체적으로 씁니다.
 
 ## 이 장의 완료 기준
 
@@ -181,8 +155,6 @@ MCP로 연결해도 권한은 넓어지지 않습니다. 호출한 사용자(또
 - [Ontology를 원본으로 쓰는 Data agent](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-data-agent)·[Ontology 문맥과 실행 원본](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-ontology-sources)
 - [Data agent 런타임(Standard·Preview)](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-runtime)
 - [M365 Copilot에서 Data agent 사용](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-365-copilot)
-- [Data agent MCP 서버](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-mcp-server)·[Ontology MCP 서버](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-mcp-server)·[Ontology와 에이전트 연동 방식](https://learn.microsoft.com/en-us/fabric/iq/ontology/concepts-agent-integration)·[Copilot Studio에서 Ontology 사용](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-agent-copilot-studio)
-- [Fabric IQ MCP](https://learn.microsoft.com/en-us/fabric/iq/connectors/fabric-iq-mcp)
 
 ## 다음 단계
 

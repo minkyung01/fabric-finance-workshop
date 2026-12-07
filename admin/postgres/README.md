@@ -14,8 +14,6 @@
 | OneLake 바로가기 | 쓰지 않음. 바로가기는 스토리지 계열 원본을 가리키며 PostgreSQL을 직접 대상으로 하지 않습니다. | [OneLake 바로가기](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts) |
 | 파이프라인 Copy | 사용. 연결 수만 충분하면 같은 데이터베이스에 여러 명이 붙을 수 있고 Burstable 서버도 쓸 수 있습니다. 인증은 Basic(사용자 이름·비밀번호)입니다. | [PostgreSQL 커넥터 개요](https://learn.microsoft.com/en-us/fabric/data-factory/connector-azure-database-for-postgresql-overview), [Copy 작업 설정](https://learn.microsoft.com/en-us/fabric/data-factory/connector-azure-database-for-postgresql-copy-activity) |
 
-미러링·바로가기·Snowflake 연결과 인증 방식 비교는 01장의 이론 정리에서 다룹니다.
-
 ## 준비할 리소스
 
 | 항목 | 값 |
@@ -110,7 +108,7 @@ Fabric 파이프라인이 Azure 서비스 허용 규칙으로 접속되는지는
     az postgres flexible-server firewall-rule delete --resource-group MAFabricHandsOn --server-name fabric-handson-psql --name allowall-temp --yes
     ```
 
-- 공용 접속을 열 수 없는 환경이면 VNet 데이터 게이트웨이나 온프레미스 데이터 게이트웨이로 접속합니다. 이 구성은 이 교재 범위 밖이며 01장 이론 정리에서 선택지로만 소개합니다.
+- 공용 접속을 열 수 없는 환경이면 VNet 데이터 게이트웨이나 온프레미스 데이터 게이트웨이로 접속합니다. 이 구성은 이 교재 범위 밖입니다.
 
 ## 5. 정답 확인과 데이터 바꾸기
 

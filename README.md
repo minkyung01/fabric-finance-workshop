@@ -2,7 +2,7 @@
 
 Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 사채를 0.93%만 직접 가지고 있습니다. 2026-11-10 가상 신용평가사 Adatum신용평가가 Tailspin건설의 신용등급을 A-에서 BBB+로 낮추자, Contoso 내부 신용 한도에 따라 Tailspin건설의 실질 차주 합산 한도가 5%에서 3%로 줄었습니다. 이 펀드에는 Tailspin건설이 채무인수·자금보충 약정으로 신용을 보강한 부동산 PF 유동화증권 2종목도 있어서, 상환을 실제로 책임지는 회사(실질 차주) 기준으로 합치면 <b>4.29%</b>로 한도를 넘었습니다. 신용보강 약정은 신용심사 원장에만 있고 시스템마다 같은 펀드와 종목을 다른 코드로 부르다 보니, 매주 발행사 기준으로만 하던 수기 점검은 초과를 사흘 늦게 찾았습니다. 어느 펀드가 무엇을 왜 넘었는지, 기한 안에 한도를 해소하는 리밸런싱안 가운데 비용이 가장 낮은 안은 무엇인지 데이터로 확인해야 합니다.
 
-이 hands-on Workshop에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 신용보강 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 강사는 그 결과를 Fabric app 대시보드로 배포해 공유하는 과정을 시연합니다. 실습으로 다루기 어려운 주제(다른 연결 방식과 인증, MCP, 코드 관리)는 이론으로 다룹니다.
+이 hands-on Workshop에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 신용보강 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 강사는 그 결과를 Fabric app 대시보드로 배포해 공유하는 과정을 시연합니다.
 
 원천 적재·검증 → 코드와 관계 연결 → 한도 위험 질문 → Teams 제안·승인 → 체결 반영과 재계산 → 대시보드 공유(시연)
 
@@ -10,32 +10,31 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 ## 다루는 주제
 
-| 주제 | 실습으로 하는 것 | 이론으로 다루는 것 | 장 |
-|---|---|---|---|
-| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, Copy job으로 원천 테이블 10개를 Lakehouse에 적재합니다. | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake 연결, 인증 방식(사용자 이름·암호, Microsoft Entra, 키 쌍)과 게이트웨이 | 01 |
-| 노트북 파이프라인 운영 | 파이프라인에 Notebook 작업을 이어 검증·Gold 테이블·한도 점검을 만들고, 일정 실행을 건 뒤 일부러 실패시켜 원인을 진단합니다. | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 | 01–02 |
-| Ontology와 Graph | Ontology Agent로 엔터티·관계·규칙을 정의해 Gold 테이블에 바인딩하고, Graph에서 펀드 → 종목 → 발행사·신용보강 제공자 경로로 실질 차주 합산 노출을 탐색합니다. | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 | 03 |
-| Data agent와 MCP | Ontology를 연결한 Data agent를 만들어 답을 정답 Notebook과 비교하고, M365 Copilot에 게시해 질문합니다. | MCP 서버로 쓰는 Data agent와 Ontology의 도구 목록, Claude 등 외부 에이전트 연결 | 04 |
-| Operations agent | 한도 위험 이벤트를 감시해 Teams로 받은 제안을 검토·승인하고, 체결 기록과 재계산을 확인합니다. | 실행 신원과 권한, 받는 사람, 비용 | 05 |
-| 대시보드 공유 | — | 강사 시연: `ops` 결과를 읽기만 하는 Fabric app 대시보드의 배포와 공유, 데이터를 읽는 권한(앱 소유자·보는 사람) | 06 |
-| 코드 관리 | — | Fabric Git 연동, 배포 파이프라인, fabric-cicd, 클라우드 Git을 쓸 수 없는 환경의 대안 | 06 |
+| 주제 | 실습으로 하는 것 | 장 |
+|---|---|---|
+| 외부 원천 연결 | Azure Database for PostgreSQL에 Connection(기본 인증)을 만들고, Copy job으로 원천 테이블 10개를 Lakehouse에 적재합니다. | 01 |
+| 노트북 파이프라인 운영 | 파이프라인에 Notebook 작업을 이어 검증·Gold 테이블·한도 점검을 만들고, 일정 실행을 건 뒤 일부러 실패시켜 원인을 진단합니다. | 01–02 |
+| Ontology와 Graph | Ontology Agent로 엔터티·관계·규칙을 정의해 Gold 테이블에 바인딩하고, Graph에서 펀드 → 종목 → 발행사·신용보강 제공자 경로로 실질 차주 합산 노출을 탐색합니다. | 03 |
+| Data agent와 M365 Copilot | Ontology를 연결한 Data agent를 만들어 답을 정답 Notebook과 비교하고, M365 Copilot에 게시해 질문합니다. | 04 |
+| Operations agent | 한도 위험 이벤트를 감시해 Teams로 받은 제안을 검토·승인하고, 체결 기록과 재계산을 확인합니다. | 05 |
+| 대시보드 공유 | 강사 시연: `ops` 결과를 읽기만 하는 Fabric app 대시보드의 배포와 공유, 데이터를 읽는 권한(앱 소유자·보는 사람) | 06 |
 
 추천 리밸런싱안은 Notebook 계산으로 정하고, AI 답변은 그 계산 결과와 비교해 확인합니다. 최종 결정은 담당자가 합니다. 실습에서는 체결을 기록하고 다시 계산하는 데까지만 진행하며, 실제 주문은 내지 않습니다.
 
 ## 실습 순서와 일정
 
-실습과 이론을 합쳐 3시간(180분)입니다. 실습 약 123분, 이론과 소개 약 57분(06장의 강사 시연 약 7분 포함)이며, 휴식과 AI 응답 대기는 진행 상황에 따라 조정합니다. 각 장의 완료 기준을 확인하며 순서대로 진행합니다.
+이 교재는 실습 문서만 담습니다. 아래 실습 시간은 합계 약 140분(00장 소개 10분, 06장 강사 시연 약 7분 포함)이며, 이론 세션과 휴식은 이 저장소에 포함하지 않고 전체 일정(최대 3시간)에 맞춰 따로 배치합니다. AI 응답 대기는 진행 상황에 따라 조정합니다. 각 장의 완료 기준을 확인하며 순서대로 진행합니다.
 
-| 시간 | 장 | 실습 | 이론 |
-|---|---|---|---|
-| 0:00–0:10 | [00. 시나리오와 실습 순서](docs/00-scenario.md) | — | 업무 상황, 판단 기준, 실습 흐름 소개 (10분) |
-| 0:10–0:35 | [01. PostgreSQL 원천 연결과 Copy job 적재](docs/01-postgresql-pipeline.md) | Lakehouse `lh_am` 생성, 원천 DB Connection 생성, Copy job `cj_am_ingest`로 적재 (18분) | 미러링·바로가기·파이프라인 Copy·Copy job 비교, Snowflake, 인증 방식(암호·Microsoft Entra·키 쌍)과 게이트웨이 (7분) |
-| 0:35–1:00 | [02. Notebook 검증과 파이프라인 운영](docs/02-notebook-operations.md) | Notebook 직접 실행, 파이프라인에 Notebook 작업 연결, 일정 실행, 실패 주입과 진단 (21분) | 실행 계정, 재시도, 실패 알림, 실행 기록 보관 (4분) |
-| 1:00–1:30 | [03. Ontology와 Graph](docs/03-ontology-graph.md) | Ontology `ont_am`(엔터티 6개, 관계 6개, 업무 규칙) 생성과 바인딩, Graph로 실질 차주 합산 노출 탐색 (26분) | 도메인별 지식 관리, 규칙과 변경 이력, 정의 관리 (4분) |
-| 1:30–2:00 | [04. Data agent와 M365 Copilot](docs/04-data-agent-m365.md) | Data agent `da_am` 구성, 질문 6개를 정답 Notebook과 비교, Agent Store 게시와 M365 Copilot·Teams에서 질문 (22분) | MCP 도구 목록, Claude 등 외부 에이전트 연결 (8분) |
-| 2:00–2:35 | [05. Operations agent](docs/05-operations-agent.md) | 위험 이벤트 → Operations agent `oa_am` → Teams 제안 → 승인 → 체결 기록과 재계산 → Stop (30분) | 실행 신원과 권한, 받는 사람, 비용, Operations agent MCP (5분) |
-| 2:35–2:50 | [06. Fabric app 대시보드와 코드 관리 (시연·이론)](docs/06-code-management.md) | — | 강사 시연: Fabric app으로 한도 대시보드 배포와 공유(약 7분). Fabric Git 연동, 배포 파이프라인, fabric-cicd, 설치형 Git 환경의 대안 (15분) |
-| 2:50–3:00 | [07. 마무리](docs/07-finish.md) | 결과 확인, 감시와 일정 실행 중지 (6분) | 정리와 Q&A (4분) |
+| 장 | 하는 일 | 시간 |
+|---|---|---|
+| [00. 시나리오와 실습 순서](docs/00-scenario.md) | 업무 상황, 판단 기준, 실습 흐름 소개 | 10분 |
+| [01. PostgreSQL 원천 연결과 Copy job 적재](docs/01-postgresql-pipeline.md) | Lakehouse `lh_am` 생성, 원천 DB Connection 생성, Copy job `cj_am_ingest`로 적재 | 18분 |
+| [02. Notebook 검증과 파이프라인 운영](docs/02-notebook-operations.md) | Notebook 직접 실행, 파이프라인에 Notebook 작업 연결, 일정 실행, 실패 주입과 진단 | 21분 |
+| [03. Ontology와 Graph](docs/03-ontology-graph.md) | Ontology `ont_am`(엔터티 6개, 관계 6개, 업무 규칙) 생성과 바인딩, Graph로 실질 차주 합산 노출 탐색 | 26분 |
+| [04. Data agent와 M365 Copilot](docs/04-data-agent-m365.md) | Data agent `da_am` 구성, 질문 6개를 정답 Notebook과 비교, Agent Store 게시와 M365 Copilot·Teams에서 질문 | 22분 |
+| [05. Operations agent](docs/05-operations-agent.md) | 위험 이벤트 → Operations agent `oa_am` → Teams 제안 → 승인 → 체결 기록과 재계산 → Stop | 30분 |
+| [06. Fabric app 대시보드 (시연)](docs/06-fabric-app-dashboard.md) | 강사 시연: Fabric app으로 한도 대시보드 배포와 공유, 조직의 앱 배포 구조 | 7분 |
+| [07. 마무리](docs/07-finish.md) | 결과 확인, 감시와 일정 실행 중지 | 6분 |
 
 05장에서는 Teams 제안 → 근거 검토 → 승인 → 반영 확인 → Stop 순서를 지킵니다. AI가 만든 구조와 답변은 실행할 때마다 달라질 수 있습니다. 완료 메시지만 보고 넘어가지 말고, 각 장에 적힌 데이터·필드·값과 비교합니다. 실제 반영은 05장에서 사람이 승인한 뒤에만 수행합니다.
 
@@ -50,7 +49,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 - `gold`에는 원천에서 정리한 데이터만 두고, 한도 초과 여부는 저장하지 않습니다. 한도 판정 기준은 03장에서 Ontology의 업무 규칙으로 정의하고, 감시와 비교에 쓰는 계산 결과(검증 기록, 한도 점검, 리밸런싱안 평가, 위험 이벤트, 체결 기록)는 따로 `ops` 스키마에 저장합니다.
 - Ontology는 `gold` 테이블에 바인딩하고, Graph는 그 Ontology에서 만듭니다. Data agent는 Ontology를 원본으로 답하고, M365 Copilot과 Teams에서 같은 에이전트를 씁니다.
 - Operations agent는 Lakehouse를 직접 감시하지 않고, 05장에서 Notebook이 Eventhouse `eh_am`의 `LimitRiskEvent` 테이블로 보낸 위험 이벤트를 감시합니다.
-- 06장에서 강사가 시연하는 Fabric app 대시보드는 Lakehouse의 SQL 분석 엔드포인트로 `ops` 테이블 3개(한도 점검, 리밸런싱안 평가, 위험 이벤트)를 읽기만 합니다. 데이터를 저장하거나 판정을 다시 계산하지 않습니다. 조직에서 Fabric app을 개발·테스트·운영으로 나눠 배포하는 구조는 [06장의 배포 구조 그림](docs/06-code-management.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)에 있습니다.
+- 06장에서 강사가 시연하는 Fabric app 대시보드는 Lakehouse의 SQL 분석 엔드포인트로 `ops` 테이블 3개(한도 점검, 리밸런싱안 평가, 위험 이벤트)를 읽기만 합니다. 데이터를 저장하거나 판정을 다시 계산하지 않습니다. 조직에서 Fabric app을 개발·테스트·운영으로 나눠 배포하는 구조는 [06장의 배포 구조 그림](docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)에 있습니다.
 - 구성도의 파란 선은 실습 흐름, 초록 선은 승인 후 반영, 파란 점선은 06장 강사 시연입니다.
 
 ## 실습 환경

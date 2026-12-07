@@ -4,7 +4,7 @@
 
 02장의 Gold 테이블에는 데이터만 있습니다. “BDST01은 Tailspin건설에 실제로 얼마나 노출됐나?”에 답하려면 데이터 사이의 관계와 업무 규칙을 알아야 합니다. 펀드 → 보유 종목 → 종목 → 발행사·신용보강 제공자로 이어지는 관계, SPC Alpine제일차가 발행한 PF-ABCP의 상환을 Tailspin건설이 책임진다는 신용보강 약정(신용심사 원장), 운용시스템 코드 `A900310`과 ISIN `QZ7900310008`이 같은 종목이라는 사실, 실질 차주 한도를 판정하는 기준이 그것입니다. 이 장에서는 이것을 Ontology로 정의하고 Graph에 적재해 관계를 경로로 탐색합니다.
 
-Ontology 만들기 → Ontology agent로 초안 만들기(Plan) → 미리 보기와 적용(Act) → 업무 규칙 추가 → 바인딩과 데이터 확인 → Graph 적재 → GQL로 실질 차주 노출 탐색 → 도메인별 지식 관리 이론 순서로 진행합니다. 실습 약 26분, 이론 약 4분입니다.
+Ontology 만들기 → Ontology agent로 초안 만들기(Plan) → 미리 보기와 적용(Act) → 업무 규칙 추가 → 바인딩과 데이터 확인 → Graph 적재 → GQL로 실질 차주 노출 탐색 순서로 진행합니다. 실습 약 26분입니다.
 
 이 장의 미션: BDST01의 Tailspin건설 실질 차주 합산 4.29%를 Graph 경로(펀드 → 보유 종목 → 종목 → 발행사·신용보강 제공자)로 다시 구하고, 이름이 비슷한 Alpine제이차 PF-ABCP가 왜 빠지는지와 그 경로의 엔터티·키·관계가 어느 Gold 테이블·열에 바인딩됐는지 설명합니다.
 
@@ -208,27 +208,6 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
 Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프라인이 Gold를 다시 만들면 Notebook의 마지막 단계가 이 Graph의 새로 고침을 요청하므로, 실습에서는 별도 일정을 걸지 않습니다. 직접 새로 고치려면 `ont_am`의 Manage → Graph 화면에서 Last refresh 카드의 새로 고침 아이콘을 누르거나, 작업 영역에서 Graph model의 … → Schedule → Refresh now를 누릅니다.
 
-## 8. 이론: 도메인별 지식 관리
-
-이번 초과는 Tailspin건설의 등급이 내려간 11월 10일에 시작됐지만, 11월 13일 주간 점검에서야 발견됐습니다. 보유 종목은 운용시스템에, 신용보강 약정과 신용등급은 신용심사 원장에, 한도 규칙은 컴플라이언스 시스템에 흩어져 있었고, 운용시스템만 보면 Tailspin건설 노출은 사채 0.93%뿐이었습니다. Ontology는 이 지식을 한곳에서 연결하지만, 정의가 낡지 않으려면 각 지식을 가장 잘 아는 팀이 맡아 관리해야 합니다. 아래는 이 실습의 요소를 누가 관리할지에 대한 예입니다.
-
-| 지식 | Ontology 요소 | 관리하는 곳(예) |
-|---|---|---|
-| 펀드와 보유 종목, 리밸런싱 후보안 | `Fund`, `Holding`, `RebalanceOption`과 그 관계 | 운용팀·트레이딩 데스크(운용시스템), 사무관리(표준코드·현금) |
-| 종목·발행사 기준정보와 코드 연결 | `Security`, `Issuer`, `Security_issuedBy_Issuer` | 기준정보 담당 |
-| 신용보강 약정과 신용등급 | `Security_guaranteedBy_Issuer`, `Issuer`의 `long_rating` | 신용심사팀 |
-| 한도 수치와 적용 기준 | `LimitRule`, 규칙 `동일종목 투자 한도`·`실질 차주 합산 한도` | 컴플라이언스 |
-
-신용심사팀이 새 신용보강 약정을 원장에 등록하지 않으면 Graph에 신용보강 에지가 생기지 않고, 실질 차주 합산도 틀립니다. 관계 하나에도 관리하는 팀이 정해져 있어야 하는 이유입니다.
-
-| 주제 | 내용 |
-|---|---|
-| 도메인 | 작업 영역을 운용·신용심사·컴플라이언스 같은 업무 영역(도메인)에 연결하면 그 안의 Ontology·Lakehouse 등이 도메인 속성을 갖고, OneLake 카탈로그에서 도메인으로 걸러 찾을 수 있습니다. 일부 테넌트 설정은 도메인 관리자에게 위임할 수 있습니다. 도메인 지정은 접근 권한을 바꾸지 않습니다. |
-| 네임스페이스 | 한 Ontology 안에서 엔터티·관계 타입을 업무 영역별로 묶고, 같은 이름의 개념(예: 기준정보의 `Issuer`인 발행사와 신용심사의 `Issuer`인 신용평가 대상 회사)을 구분합니다. Home → Manage → Namespaces에서 만들고, 엔터티 타입의 Configure → Details에서 지정합니다. 네임스페이스를 쓰면 Graph의 노드·에지 레이블 앞에 네임스페이스가 붙습니다. |
-| 규칙 | 4단계처럼 업무 규칙을 자연어로 기록하고 관련 엔터티·속성에 연결합니다. 규칙은 실행되지 않습니다. 실질 차주처럼 팀마다 다르게 이해하기 쉬운 용어를 규칙으로 한 번 정해 두면 사람과 에이전트가 같은 정의를 씁니다. 04장에서 다룰 Ontology MCP의 `list_ontology_rules` 도구로 외부 에이전트도 같은 규칙을 읽을 수 있습니다. |
-| 변경 이력 | 오른쪽 위 History에서 버전 기록을 보고 이전 정의로 복원합니다. 복원은 개별 변경을 되돌리는 것이 아니라 정의 전체를 바꿉니다. |
-| 정의 관리 | 새 환경의 Ontology 정의는 텍스트(TMDL) 형식이라 Git 연동과 배포 파이프라인으로 이력과 배포를 관리할 수 있습니다(06장). |
-
 ## 이 장의 완료 기준
 
 - `ont_am`에 엔터티 타입 6개와 관계 타입 6개가 적용되어 있고, 키와 연결 열이 위 표와 같으며 `gold` 테이블에 바인딩되어 있습니다. `Security`에서 `Issuer`로 가는 `Security_issuedBy_Issuer`와 `Security_guaranteedBy_Issuer`가 따로 있습니다.
@@ -257,10 +236,9 @@ Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프�
 - [Ontology 개요와 새 환경](https://learn.microsoft.com/en-us/fabric/iq/ontology/overview)·[테넌트 설정](https://learn.microsoft.com/en-us/fabric/iq/ontology/overview-tenant-settings)
 - [Ontology agent 사용·Plan/Act 모드](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-agent)
 - [Ontology 관계 타입과 매핑 테이블](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-relationship-types)
-- [Ontology 규칙](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-rules)·[네임스페이스](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-namespaces)·[버전 기록](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-version-history)
+- [Ontology 규칙](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-rules)
 - [Ontology Graph 적재와 새로 고침](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-ontology-graph)
 - [GQL 코드 편집기](https://learn.microsoft.com/en-us/fabric/graph/tutorial-query-code-editor)·[GQL 언어 가이드](https://learn.microsoft.com/en-us/fabric/graph/gql-language-guide)·[GQL 그래프 패턴과 레이블 식](https://learn.microsoft.com/en-us/fabric/graph/gql-graph-patterns)
-- [도메인](https://learn.microsoft.com/en-us/fabric/governance/domains)
 
 ## 다음 단계
 

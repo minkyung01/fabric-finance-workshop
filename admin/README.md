@@ -41,7 +41,6 @@ Fabric 관리 포털(Admin portal) → Tenant settings에서 아래 설정을 �
 | Capacities can be designated as Fabric Copilot capacities | 04 | 용량 관리자가 용량을 Copilot 용량으로 지정할 수 있게 합니다. Data agent가 씁니다. |
 | Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance | 03–05 | 용량이 미국·EU 데이터 경계 밖(예: Korea Central)이면 필요합니다. |
 | Data sent to Azure OpenAI can be stored outside your capacity's geographic region, compliance boundary, or national cloud instance | 04–05 | 용량이 미국·EU 데이터 경계 밖이면 필요합니다. Data agent의 대화 기록 저장에 씁니다. |
-| Users can synchronize workspace items with their Git repositories, Users can sync workspace items with GitHub repositories, Users can export items to Git repositories in other geographical locations | 06 | 06장의 Git 연동은 이론으로 다룹니다. 강사가 Git 연동을 시연할 때만 켭니다. |
 | Enable Fabric App Items (preview) | 06 | 강사가 시연용 Fabric app 대시보드를 관리자 작업 영역에 배포할 때 켭니다. 참가자는 앱을 만들지 않으므로 강사 계정이 속한 보안 그룹에만 허용해도 됩니다. |
 
 Operations agent는 테넌트 설정 목록에 만들기 전용 설정이 따로 없습니다. 목록에 있는 Enable sending Operations Agents observability data to Agent 365 (preview)와 Insights for operations agents (preview)는 관찰·분석 기능이며 이 실습에서는 쓰지 않습니다. 위 Copilot·Azure OpenAI 설정을 켠 뒤 리허설 때 + New item에 Operations agent가 보이는지 확인합니다(실제 환경에서 미검증).
@@ -195,9 +194,9 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 01 | `date`·`timestamp` 열의 변환 형식(02장 Notebook 실행으로 확인) |
 | 02 | Notebook 작업의 Base parameters 자동 채움, 일정(Schedule) 화면 |
 | 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
-| 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
+| 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시 |
 | 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, Eventhouse를 만들 때 `eh_am_queryset`이 함께 생기는지, Eventhouse 생성에 걸리는 시간, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
-| 06 | `fab export`로 내보낸 항목 정의를 fabric-cicd가 그대로 배포하는지. Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-code-management.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
+| 06 | Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 
 교재의 화면 캡처는 리허설하면서 채우는 중입니다. 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)의 화면은 모두 새로 찍어야 합니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않습니다.

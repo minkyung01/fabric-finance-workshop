@@ -697,42 +697,30 @@ class ChapterTests(unittest.TestCase):
     readme = read("README.md")
 
     def agenda(self):
-        def minutes(cell):
-            return 0 if cell == "—" else int(re.search(r"\((\d+)분\)$", cell)[1])
+        return [(r[0], int(re.fullmatch(r"(\d+)분", r[2])[1])) for r in table_rows(self.readme, "| 장 | 하는 일 | 시간 |")]
 
-        return [(r[0], r[1], minutes(r[2]), minutes(r[3])) for r in table_rows(self.readme, "| 시간 | 장 | 실습 | 이론 |")]
-
-    def test_agenda_adds_up_to_three_hours(self):
-        def clock(value):
-            h, m = value.split(":")
-            return int(h) * 60 + int(m)
-
+    def test_agenda_lists_practice_minutes(self):
         rows = self.agenda()
         self.assertEqual(len(rows), len(DOCS))
-        now = 0
-        for (time, chapter, practice, theory), path in zip(rows, DOCS):
-            start, end = time.split("–")
-            self.assertEqual(clock(start), now, time)
-            now = clock(end)
-            self.assertEqual(practice + theory, clock(end) - clock(start), time)
+        for (chapter, _), path in zip(rows, DOCS):
             title = path.read_text(encoding="utf-8").splitlines()[0][2:]
             self.assertEqual(chapter, f"[{title}](docs/{path.name})")
-        self.assertEqual(now, 180)
-        practice, theory = sum(r[2] for r in rows), sum(r[3] for r in rows)
-        self.assertIn(f"실습 약 {practice}분, 이론과 소개 약 {theory}분", self.readme)
+        total = sum(m for _, m in rows)
+        self.assertLessEqual(total, 180)
+        self.assertIn(f"실습 시간은 합계 약 {total}분", self.readme)
 
     def test_chapter_minutes_match_agenda(self):
         rows = self.agenda()
-        for (_, _, practice, theory), path in zip(rows, DOCS):
+        for (_, minutes), path in zip(rows, DOCS):
             if path.name.startswith("00"):
                 continue
             head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:12])
-            m = re.search(r"실습 약 (\d+)분, (?:이론|정리와 Q&A) 약 (\d+)분입니다", head)
-            found = (int(m[1]), int(m[2])) if m else (0, int(re.search(r"실습은 없고 이론 약 (\d+)분입니다", head)[1]))
-            self.assertEqual(found, (practice, theory), path.name)
+            m = re.search(r"(?:실습|강사 시연) 약 (\d+)분입니다", head)
+            self.assertIsNotNone(m, path.name)
+            self.assertEqual(int(m[1]), minutes, path.name)
             self.assertTrue(any(line.startswith("이 장의 미션:") for line in head.splitlines()), path.name)
         totals = [int(m) for m in re.findall(r"^\s*(?:[-*]|\d+\.)\s.*—\s*(\d+)분", read("docs/00-scenario.md"), re.M)]
-        self.assertEqual(totals, [p + t for _, _, p, t in rows])
+        self.assertEqual(totals, [m for _, m in rows])
 
     def test_navigation(self):
         titles = [p.read_text(encoding="utf-8").splitlines()[0] for p in DOCS]
@@ -745,6 +733,7 @@ class ChapterTests(unittest.TestCase):
             if i < len(DOCS) - 1:
                 parts.append(f"다음: [{titles[i + 1][2:]}]({DOCS[i + 1].name})")
             self.assertEqual(lines[2], " \\| ".join(parts), path.name)
+            self.assertFalse(any(re.match(r"## \d+\. 이론", line) for line in lines), path.name)
 
     def test_readme_lists_notebooks_and_checks(self):
         rows = table_rows(self.readme, "| Notebook | 사용하는 장 | 용도 |")
@@ -824,10 +813,6 @@ class ChapterTests(unittest.TestCase):
         text = read("docs/07-finish.md")
         chapters = table_rows(text, "| 장 | 만든 것 | 확인할 결과 |")
         self.assertEqual([re.search(r"\d\d", r[0])[0] for r in chapters], [f"{i:02d}" for i in range(1, 7)])
-        topics = table_rows(text, "| 주제 | 실습에서 한 것 | 실제 환경에서 정할 것 | 장 |")
-        self.assertEqual(len(topics), 7)
-        for r in topics:
-            self.assertRegex(r[3], r"0[1-6]", r[0])
 
 
 class LinkTests(unittest.TestCase):
@@ -1007,7 +992,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(rows["요약"], [summary(before), summary(after)])
         self.assertEqual(rows["주의·초과 대상"], [flagged(before), flagged(after)])
         self.assertIn(f"{best['option_id']} 추천(비용 1순위, {best['est_cost_krw']:,}원)", rows["리밸런싱안 비교"][0])
-        for rel in ("docs/06-code-management.md", "docs/07-finish.md", "admin/README.md"):
+        for rel in ("docs/06-fabric-app-dashboard.md", "docs/07-finish.md", "admin/README.md"):
             self.assertIn(summary(after), read(rel), rel)
 
 

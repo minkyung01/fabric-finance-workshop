@@ -2,11 +2,11 @@
 
 [목차](../README.md) \| 이전: [00. 시나리오와 실습 순서](00-scenario.md) \| 다음: [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md)
 
-관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, Copy job으로 원천 테이블 10개를 본인 Lakehouse에 적재합니다. 마지막에 같은 원천을 미러링이나 바로가기로 연결하는 방법, Snowflake 연결, 인증 방식(비밀번호·키 쌍·Entra)을 이론으로 비교합니다.
+관리자가 준비한 원천 DB(Azure Database for PostgreSQL)에 본인 계정으로 Connection을 만들고, Copy job으로 원천 테이블 10개를 본인 Lakehouse에 적재합니다.
 
-작업 영역 확인 → Lakehouse 만들기 → Copy job과 Connection 만들기 → Copy 실행·결과 확인 → 이론 정리 순서로 진행합니다. 실습 약 18분, 이론 약 7분입니다.
+작업 영역 확인 → Lakehouse 만들기 → Copy job과 Connection 만들기 → Copy 실행·결과 확인 순서로 진행합니다. 실습 약 18분입니다.
 
-이 장의 미션: 원천 DB의 무엇을 어떤 계정과 인증으로 읽어 어디에 썼는지 설명합니다. 이 실습에서 미러링이나 바로가기 대신 복사(Copy job)를 쓴 이유도 설명할 수 있어야 합니다.
+이 장의 미션: 원천 DB의 무엇을 어떤 계정과 인증으로 읽어 어디에 썼는지 설명합니다.
 
 ## 시작 전 확인
 
@@ -129,38 +129,6 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 
 이 단계까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 합니다. 파이프라인 `pl_am_ingest`를 만들어 이 Copy job 다음에 검증 Notebook이 실행되게 이어 붙이고, 일정과 실패 진단을 겁니다.
 
-## 5. 이론: 외부 원천 연결 방식과 인증
-
-### 연결 방식 비교
-
-| 방식 | 동작 | Azure Database for PostgreSQL | Snowflake |
-|---|---|---|---|
-| 미러링 | 원본의 변경을 거의 실시간으로 OneLake에 Delta 테이블로 복제합니다. Fabric에서는 읽기 전용입니다. | 유연한 서버를 지원합니다. 서버 하나는 Fabric에 한 번만 미러링할 수 있고, Burstable 등급은 지원하지 않으며, 원본 서버에 미러링용 설정이 필요합니다. | 지원합니다. |
-| 바로가기 | 데이터를 복사하지 않고 다른 저장소의 테이블·파일을 가리킵니다. | 직접 지원하지 않습니다. 바로가기는 ADLS·S3 같은 저장소 계열을 대상으로 합니다. | Snowflake가 Iceberg 형식으로 저장한 테이블은 바로가기로 연결해 Fabric에서 읽을 수 있습니다. |
-| 파이프라인 Copy | 정한 일정이나 조건에 복사하고, 이어서 검증 Notebook 같은 다음 작업을 실행합니다. 파이프라인 안에서 Copy job을 실행할 수도 있습니다(02장). | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
-| Copy job(이 실습) | 여러 테이블의 전체·증분 복사를 설정 화면만으로 구성합니다. 자체 일정도 걸 수 있습니다. | 지원합니다. 인증은 Basic입니다. | 지원합니다. |
-
-이 실습이 미러링 대신 복사를 쓴 이유: 참가자 여러 명이 서버 한 대를 함께 쓰기 때문입니다. 미러링은 서버당 하나만 가능합니다. 운영 환경에서는 아래 기준으로 고릅니다.
-
-- 운영 DB의 최신 상태를 변환 없이 분석에 바로 쓰려면 미러링을 고려합니다.
-- 데이터가 이미 저장소에 Delta·Iceberg 같은 열린 형식으로 있으면 복사 없이 바로가기로 연결합니다.
-- 여러 테이블을 정해진 대로 복사만 하면 되면 Copy job이 가장 간단합니다.
-- 적재 → 검증 → 변환을 한 흐름으로 묶고 일정·실패 처리를 관리해야 하면 파이프라인으로 Copy job과 Notebook을 엮습니다. 02장에서 이 부분을 실습합니다.
-
-### 인증 방식 비교
-
-| 원천과 연결 | 인증 방식 | 참고 |
-|---|---|---|
-| Azure Database for PostgreSQL — 파이프라인·Copy job 커넥터 | Basic(사용자 이름·비밀번호) | 이 실습의 방식입니다. 게이트웨이 없음·온프레미스 데이터 게이트웨이·VNet 데이터 게이트웨이를 쓸 수 있습니다. |
-| Azure Database for PostgreSQL — 미러링 | Basic(PostgreSQL 인증), Organizational account(Entra 인증) | |
-| Snowflake — 커넥터(파이프라인 등) | Snowflake(사용자 이름·비밀번호), Microsoft Account, Key-pair | |
-| Snowflake — 미러링 | 사용자 이름·비밀번호, Entra SSO, Key Pair | |
-
-- 비밀번호(Basic): 설정이 가장 간단합니다. 원천 DB에 읽기 전용 계정을 따로 만들고 필요한 스키마만 권한을 줍니다. 이 실습의 참가자 로그인이 이 방식입니다.
-- 키 쌍(Key-pair): Snowflake 사용자에 공개 키를 등록하고 Fabric 연결에는 개인 키(설정했다면 암호도)를 넣습니다. 비밀번호가 필요 없어 사람이 아닌 서비스 계정에 적합합니다. 개인 키의 보관 위치와 교체 절차를 정해 둡니다.
-- Entra(조직 계정·SSO): 회사 계정으로 인증하므로 DB에 비밀번호를 따로 두지 않고, 계정 잠금·조건부 액세스 같은 회사 정책이 그대로 적용됩니다.
-- 네트워크: 원천이 공용 접속을 막아 두었으면 VNet 데이터 게이트웨이(Azure 가상 네트워크 안의 원천)나 온프레미스 데이터 게이트웨이(사내망의 원천)를 씁니다. 인증 방식과 별개로 정합니다.
-
 ## 이 장의 완료 기준
 
 본인 작업 영역에 스키마 사용 Lakehouse `lh_am`과 Copy job `cj_am_ingest`가 있고, Copy job 실행이 Succeeded입니다. `lh_am`의 Tables에 원천 테이블 10개가 있고 행 수가 표와 같습니다. Copy job의 Write method가 Overwrite입니다.
@@ -180,10 +148,6 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 - [PostgreSQL Copy 작업 설정](https://learn.microsoft.com/en-us/fabric/data-factory/connector-azure-database-for-postgresql-copy-activity)
 - [Copy job 만들기](https://learn.microsoft.com/en-us/fabric/data-factory/create-copy-job)·[Copy job 개요](https://learn.microsoft.com/en-us/fabric/data-factory/what-is-copy-job)
 - [Lakehouse 대상의 Table action](https://learn.microsoft.com/en-us/fabric/data-factory/connector-lakehouse-copy-activity)
-- [PostgreSQL 미러링](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql)·[미러링 FAQ](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql-mirroring-faq)·[미러링 제한](https://learn.microsoft.com/en-us/fabric/mirroring/azure-database-postgresql-limitations)
-- [OneLake 바로가기](https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts)·[Snowflake Iceberg 테이블 연결](https://learn.microsoft.com/en-us/fabric/onelake/onelake-iceberg-snowflake)
-- [Snowflake 커넥터](https://learn.microsoft.com/en-us/fabric/data-factory/connector-snowflake-overview)·[Snowflake 미러링](https://learn.microsoft.com/en-us/fabric/mirroring/snowflake)
-- [VNet 데이터 게이트웨이](https://learn.microsoft.com/en-us/data-integration/vnet/overview)·[온프레미스 데이터 접근](https://learn.microsoft.com/en-us/fabric/data-factory/how-to-access-on-premises-data)
 
 ## 다음 단계
 

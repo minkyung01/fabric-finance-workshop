@@ -53,11 +53,11 @@
 
 | 장 | 하는 일 | 완성 결과 |
 |---|---|---|
-| 01–02 원천·운영 | PostgreSQL 원천에 Connection을 만들고 Copy job으로 Lakehouse에 적재합니다. 파이프라인에 Copy job과 Notebook 작업을 이어 붙여 검증·Gold·한도 점검을 만들고, 일정 실행과 실패 진단을 해 봅니다. 미러링·바로가기·Snowflake·인증 방식은 이론으로 비교합니다. | 매 영업일 실행할 수 있는 파이프라인 `pl_am_ingest`, 검증 기록, Gold 테이블, 한도 점검 결과 |
+| 01–02 원천·운영 | PostgreSQL 원천에 Connection을 만들고 Copy job으로 Lakehouse에 적재합니다. 파이프라인에 Copy job과 Notebook 작업을 이어 붙여 검증·Gold·한도 점검을 만들고, 일정 실행과 실패 진단을 해 봅니다. | 매 영업일 실행할 수 있는 파이프라인 `pl_am_ingest`, 검증 기록, Gold 테이블, 한도 점검 결과 |
 | 03 Ontology·Graph | Ontology Agent로 엔터티와 관계를 만들고 Gold 테이블에 바인딩합니다. Graph를 만들어 실질 차주 합산 노출을 경로로 탐색합니다. | Ontology `ont_am`과 Graph |
-| 04 Data agent | Ontology를 연결한 Data agent를 만들고 정답 Notebook과 비교한 뒤 M365 Copilot에 게시합니다. MCP는 이론으로 다룹니다. | M365 Copilot·Teams에서 질문할 수 있는 `da_am` |
+| 04 Data agent | Ontology를 연결한 Data agent를 만들고 정답 Notebook과 비교한 뒤 M365 Copilot에 게시합니다. | M365 Copilot·Teams에서 질문할 수 있는 `da_am` |
 | 05 제안·승인·반영 | 위험 이벤트를 Eventhouse로 보내 Operations agent의 Teams 제안을 받고, 담당자가 승인합니다. | 체결 기록, 다시 계산한 비중, 종료된 위험 이벤트 |
-| 06 대시보드·코드 관리(시연·이론) | 강사가 `ops` 결과를 Fabric app 대시보드로 배포·공유하는 과정을 시연합니다. Git 연동, fabric-cicd, 배포 파이프라인은 설명으로 다룹니다. | 05장 결과와 같은 숫자를 보여 주는 한도 대시보드(강사 시연), 운영 환경에 맞는 이력·배포 방식 선택 기준 |
+| 06 대시보드(시연) | 강사가 `ops` 결과를 Fabric app 대시보드로 배포·공유하는 과정을 시연합니다. | 05장 결과와 같은 숫자를 보여 주는 한도 대시보드(강사 시연) |
 | 07 마무리 | 결과를 확인하고 감시·실행을 멈춥니다. | 확인된 결과와 정리된 실행 상태 |
 
 <img src="../assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다. 강사는 ops 운영 기록을 읽기 전용으로 보여 주는 Fabric app 대시보드를 시연합니다." />
@@ -76,16 +76,16 @@
 
 ## 실습 일정
 
-실습과 이론을 합쳐 3시간(180분)입니다. 휴식과 AI 응답 대기는 진행 상황에 따라 조정합니다.
+아래는 실습 진행 시간입니다. 이론 세션과 휴식은 이 교재에 포함하지 않으며, 전체 일정(최대 3시간)에 맞춰 따로 배치합니다. AI 응답 대기는 진행 상황에 따라 조정합니다.
 
 - 00\. 시나리오와 실습 순서 — 10분 (이 문서)
-- [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md) — 25분 (실습 + 외부 원천 연결·인증 이론)
-- [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md) — 25분
-- [03. Ontology와 Graph](03-ontology-graph.md) — 30분
-- [04. Data agent와 M365 Copilot](04-data-agent-m365.md) — 30분 (실습 + MCP 이론)
-- [05. Operations agent](05-operations-agent.md) — 35분
-- [06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md) — 15분 (강사 시연 + 이론)
-- [07. 마무리](07-finish.md) — 10분
+- [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md) — 18분
+- [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md) — 21분
+- [03. Ontology와 Graph](03-ontology-graph.md) — 26분
+- [04. Data agent와 M365 Copilot](04-data-agent-m365.md) — 22분
+- [05. Operations agent](05-operations-agent.md) — 30분
+- [06. Fabric app 대시보드 (시연)](06-fabric-app-dashboard.md) — 7분 (강사 시연)
+- [07. 마무리](07-finish.md) — 6분
 
 ## 다음 단계
 

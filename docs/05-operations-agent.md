@@ -1,10 +1,10 @@
 # 05. Operations agent
 
-[목차](../README.md) \| 이전: [04. Data agent와 M365 Copilot](04-data-agent-m365.md) \| 다음: [06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md)
+[목차](../README.md) \| 이전: [04. Data agent와 M365 Copilot](04-data-agent-m365.md) \| 다음: [06. Fabric app 대시보드 (시연)](06-fabric-app-dashboard.md)
 
-04장까지는 담당자가 먼저 묻고 에이전트가 답했습니다. 운영에서는 사람이 조회하기 전에 한도 위험을 감지해 담당자에게 알리고, 할 일을 제안해야 합니다. 이번 초과처럼 매매 없이 신용등급 하향만으로 생긴 위험은 주간 점검을 기다리면 늦게 발견됩니다. 이 장에서는 Operations agent가 BDST01(Contoso 단기채권 펀드)의 실질 차주 한도 초과와 추천 리밸런싱안을 Teams로 제안하게 만들고(1–6단계), 담당자로서 승인한 뒤 그 결과가 데이터 전체에 어떻게 반영되는지 따라가 확인합니다(7–9단계). 에이전트의 권한·비용과 원격 MCP 서버는 이론으로 다룹니다.
+04장까지는 담당자가 먼저 묻고 에이전트가 답했습니다. 운영에서는 사람이 조회하기 전에 한도 위험을 감지해 담당자에게 알리고, 할 일을 제안해야 합니다. 이번 초과처럼 매매 없이 신용등급 하향만으로 생긴 위험은 주간 점검을 기다리면 늦게 발견됩니다. 이 장에서는 Operations agent가 BDST01(Contoso 단기채권 펀드)의 실질 차주 한도 초과와 추천 리밸런싱안을 Teams로 제안하게 만들고(1–6단계), 담당자로서 승인한 뒤 그 결과가 데이터 전체에 어떻게 반영되는지 따라가 확인합니다(7–9단계).
 
-Eventhouse와 테이블 만들기 → 승인 반영 Notebook 확인 → Operations agent 만들기 → Playbook 만들기 → 시작과 위험 이벤트 전송 → Teams 제안 검토 → 승인 → 반영 확인 → 감시 멈추기 → 이론 순서로 진행합니다. 실습 약 30분, 이론 약 5분입니다.
+Eventhouse와 테이블 만들기 → 승인 반영 Notebook 확인 → Operations agent 만들기 → Playbook 만들기 → 시작과 위험 이벤트 전송 → Teams 제안 검토 → 승인 → 반영 확인 → 감시 멈추기 순서로 진행합니다. 실습 약 30분입니다.
 
 이 장의 미션: “Teams에서 접수됐다”가 아니라 승인한 이벤트·리밸런싱안 → 실행 상태 → 체결 기록 → 비중 재계산(Alpine제삼차 PF-ABSTB 남은 수량 0, 실질 차주 Tailspin건설 4.29% → 2.84%) → 이벤트 종료를 같은 ID로 확인합니다. AI는 이미 계산된 추천안을 전달하고, 사람이 근거와 매개 변수를 검토한 뒤 승인합니다.
 
@@ -226,7 +226,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 ## 6. Teams 제안 확인
 
-에이전트는 약 5분마다 조회하며, 메시지 생성·전송 시간이 더해져 보통 5–10분 뒤에 제안이 옵니다. 기다리는 동안 강사는 10단계 이론을 먼저 설명합니다.
+에이전트는 약 5분마다 조회하며, 메시지 생성·전송 시간이 더해져 보통 5–10분 뒤에 제안이 옵니다.
 
 1.  Teams에서 Fabric Operations Agent 채팅을 엽니다. 채팅 목록에 없으면 Teams 왼쪽 Apps에서 `Fabric Operations Agent`를 검색해 추가합니다. 이전 실습이나 다른 에이전트의 메시지가 있으면 맨 아래의 `oa_am` 메시지를 봅니다.
 
@@ -341,26 +341,6 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 예상 결과: 오른쪽 위에 Agent stopped successfully가 보이고, 도구 모음의 Start가 활성, Stop이 비활성입니다.
 
-## 10. 이론: 에이전트 권한·비용·다른 구성
-
-| 주제 | 내용 |
-|---|---|
-| 신원과 권한 | 에이전트마다 Microsoft Entra Agent ID로 전용 신원(특수한 서비스 주체)이 만들어져 Entra 관리 센터에서 관리됩니다. 에이전트는 위임(On-Behalf-Of) 방식으로 동작해 만든 사람의 권한으로 조회하고 액션을 실행하며, 기록에는 에이전트 신원으로 남습니다. 받는 사람이 승인해도 액션은 만든 사람의 권한으로 실행됩니다. Agent ID는 에이전트 항목의 상태 표시줄에서 볼 수 있습니다. |
-| 받는 사람 | 기본은 만든 사람에게 Teams 메시지를 보냅니다. 설정의 Agent behavior → Edit에서 다른 사용자나 Teams 채널로 바꿀 수 있고, 받는 사람은 같은 조직이며 에이전트 항목에 쓰기 권한이 있어야 합니다. 받는 사람을 바꿔도 조회·액션에 쓰는 자격 증명은 바뀌지 않습니다. |
-| 데이터 원본 | 한 번에 하나만 연결합니다. Eventhouse는 테이블과 바로가기 테이블만 되고 함수·구체화된 뷰는 안 됩니다. Ontology를 원본으로 쓰려면 같은 작업 영역에 있고 식별자로 쓸 정적 속성이 있어야 하며, 평균 같은 집계나 AND 조건 규칙은 지원하지 않습니다. 그래서 이 실습은 실질 차주 합산 판정과 리밸런싱안 추천을 Notebook이 끝내고 Eventhouse에 이벤트로 보냈습니다. |
-| 액션 | Teams 메시지(기본), Fabric 항목 실행(Notebook·파이프라인·사용자 데이터 함수 등), Power Automate 흐름. 3일 안에 응답하지 않은 제안은 만료되어 승인할 수 없습니다. |
-| 설정과 점검 | 리본의 Copilot 채팅으로 목표·규칙·임계값을 대화하며 만들고 다듬을 수 있습니다. 지침과 업무 목표는 현재 영어만 지원합니다. 규칙마다 KQL 쿼리가 있어 Copy code로 꺼내 KQL Queryset에서 검증할 수 있고, Activity log에서 평가한 조건·추천·응답 기록을 봅니다. 열 이름만으로 뜻이 분명하지 않으면 KQL 테이블의 열 설명을 채워 두면 에이전트가 값을 더 정확히 해석합니다. |
-| 비용 | Playbook 생성은 Copilot in Fabric, 시작한 동안의 감시는 Operations agent compute(시간당 0.46 CU 시간), 조건 충족 시 요약·추천은 autonomous reasoning 미터로 용량을 씁니다. 감시하는 Eventhouse의 쿼리와 30일 보관되는 감시 데이터의 OneLake 저장도 별도입니다. 실습이 끝나면 반드시 Stop합니다. Stop은 이 에이전트만 멈추며 용량 일시 중지와는 다릅니다. |
-
-Operations agent도 원격 MCP 서버를 제공합니다. 04장의 Data agent MCP가 질문에 답하는 도구 1개라면, Operations agent MCP는 에이전트를 설정하고 상태를 조회하는 도구 모음입니다.
-
-| 엔드포인트 | 제공 도구 |
-|---|---|
-| `https://api.fabric.microsoft.com/v1/mcp/workspaces/{WorkspaceId}/operationsAgents/{ItemId}/configure` | 지침·지식 원본·액션 조회와 변경(`get_agent_instructions`, `set_agent_instructions`, `get_agent_knowledge_sources`, `add_or_update_eventhouse_knowledge_source`, `add_or_update_fabric_ontology_knowledge_source`, `remove_knowledge_source`, `get_agent_actions`, `add_or_update_agent_action`, `remove_agent_action`), Playbook 생성과 확인(`generate_playbook`, `get_generate_playbook_status`, `get_playbook_summary`, `get_playbook_rules`, `get_rule_details`), 시작·중지(`start_agent`, `stop_agent`) |
-| `https://api.fabric.microsoft.com/v1/mcp/workspaces/{WorkspaceId}/operationsAgents/{ItemId}/query` | 요약과 상태(`get_agent_summary`, `get_agent_state`: Active·Inactive·Unconfigured), 감시 규칙과 감시 기록(`get_monitored_rules`, `get_operation_details`, `query_operations`) |
-
-인증은 Microsoft Entra ID 토큰(OAuth)이고 작업 영역 Contributor 이상이 필요합니다. 쓰기 도구는 로그인한 사용자의 권한으로 실행되므로 도구 호출을 승인하기 전에 검토합니다. 공식 문서의 클라이언트는 VS Code의 GitHub Copilot(`.vscode/mcp.json`)과 GitHub Copilot CLI(`/mcp add`)이고, 자동 검색이 없어 URL을 클라이언트 설정에 직접 넣습니다. URL 한 쌍은 에이전트 하나에만 쓰입니다. Real-Time Intelligence의 MCP 기능은 미리 보기입니다.
-
 ## 이 장의 완료 기준
 
 - `oa_am`의 `ApplyRebalanceOption`이 Action connected이고, Teams에서 BDST01의 실질 차주 Tailspin건설 한도 초과와 추천 리밸런싱안 `OPT-S4`의 제안을 받았습니다.
@@ -405,9 +385,8 @@ Operations agent도 원격 MCP 서버를 제공합니다. 04장의 Data agent MC
 
 - [Operations agent 만들기와 설정](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent)·[모범 사례와 제한](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent-limitations)·[액션](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent-actions)
 - [Operations agent 과금](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent-billing)
-- [Operations agent 원격 MCP 서버](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/mcp-remote-operations-agent)
 - [KQL Queryset 만들기](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/create-query-set)
 
 ## 다음 단계
 
-[06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md)
+[06. Fabric app 대시보드 (시연)](06-fabric-app-dashboard.md)
