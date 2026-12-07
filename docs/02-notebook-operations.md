@@ -121,11 +121,13 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
     <img src="../assets/screenshots/d02-stop-session.png" width="658" alt="Notebook 도구 모음. Standard session 오른쪽에 빨간 상자로 표시한 네모 아이콘이 있고, 마우스를 올리면 빨간 상자로 표시한 Stop session 도움말이 나옵니다." />
 
 2.  `pl_am_ingest`에서 Run을 누릅니다. Pipeline run 창에 `base_date`가 `2026-11-13`으로 채워져 있는지 확인하고 OK를 누릅니다.
-3.  아래 Output 탭이 열리고 Pipeline status가 In progress로 바뀝니다. Copy job 작업은 처음에 Queued로 보이다가 실행되고, 끝나면 `validate_build_gold` 행이 추가됩니다. 두 작업이 모두 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸립니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
+3.  아래 Output 탭이 열리고 Pipeline status가 In progress로 바뀝니다. Copy job 작업은 처음에 Queued로 보이다가 실행되고, 끝나면 `validate_build_gold` 행이 추가됩니다. Pipeline status와 두 작업이 모두 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸리지만, 용량이 붐비면 Copy job이 Queued로 오래 머물 수 있습니다(리허설에서는 30분 넘게 걸린 적이 있습니다). Duration에는 대기 시간도 들어갑니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
 
     <img src="../assets/screenshots/d02-pipeline-output.png" width="1000" alt="파이프라인 실행 중 화면. 빨간 상자로 표시한 Output 탭에 빨간 상자로 표시한 Pipeline status In progress가 보이고, 아래 작업 목록에 빨간 상자로 표시한 Copy job1 행이 Queued 상태입니다." />
 
-4.  `lh_am`을 열고 오른쪽 위 Lakehouse ▾를 SQL analytics endpoint로 바꿉니다. 도구 모음 맨 왼쪽의 Sync metadata from the Lakehouse 아이콘을 누릅니다. SQL analytics endpoint는 Lakehouse의 변경을 늦게 반영할 수 있어서, 누르지 않으면 새로 만든 테이블이 보이지 않을 수 있습니다.
+4.  `lh_am`을 열고 오른쪽 위 Lakehouse ▾를 SQL analytics endpoint로 바꿉니다. 도구 모음 맨 왼쪽의 Sync metadata from the Lakehouse 아이콘을 누릅니다. SQL analytics endpoint는 Lakehouse의 변경을 늦게 반영할 수 있어서, 누르지 않으면 새로 만든 테이블이 보이지 않거나 The warehouse is empty가 보일 수 있습니다. 동기화가 끝나면 Explorer의 Schemas 아래에 `am`, `gold`, `ops` 스키마가 보입니다.
+
+    <img src="../assets/screenshots/d02-sync-metadata.png" width="1000" alt="SQL analytics endpoint 도구 모음. 맨 왼쪽에 빨간 상자로 표시한 아이콘에 마우스를 올리면 빨간 상자로 표시한 Sync metadata from the Lakehouse 도움말이 나옵니다." />
 5.  New SQL query를 누르고 아래 쿼리를 실행합니다.
 
     ``` sql
@@ -141,19 +143,22 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     결과 창 오른쪽 위의 Result 드롭다운에서 쿼리 1–2의 결과를 차례로 고릅니다.
 
-확인할 결과: Result: 1은 8행입니다(1단계를 여러 번 실행했다면 그만큼 더 많습니다). 파이프라인 실행(위 4행)과 1단계 직접 실행(아래 4행)의 V01–V04가 모두 `passed` = True입니다. 검증 기록은 덮어쓰지 않고 실행할 때마다 쌓입니다. Result: 2는 3행입니다.
+확인할 결과: Result: 1은 8행입니다(1단계를 여러 번 실행했다면 그만큼 더 많습니다). 파이프라인 실행(위 4행)과 1단계 직접 실행(아래 4행)의 V01–V04가 모두 `passed` = 1(True)입니다. SQL 결과에서는 참·거짓이 1·0으로 보입니다. `run_time`은 UTC 기준입니다. 검증 기록은 덮어쓰지 않고 실행할 때마다 쌓입니다. Result: 2는 3행입니다.
 
 | fund_code | target_type | target_name | weight_pct | limit_pct | status | breach_since | cure_deadline |
 |---|---|---|---|---|---|---|---|
-| BDST01 | 실질 차주 | Tailspin건설 | 4.29 | 3.00 | 초과 | 2026-11-10 | 2026-11-20 |
-| BDST01 | 실질 차주 | Wingtip건설 | 4.65 | 5.00 | 주의 | NULL | NULL |
-| MXBL01 | 실질 차주 | Tailspin건설 | 2.86 | 3.00 | 주의 | NULL | NULL |
+| BDST01 | 실질 차주 | Tailspin건설 | 4.29 | 3 | 초과 | 2026-11-10 | 2026-11-20 |
+| BDST01 | 실질 차주 | Wingtip건설 | 4.65 | 5 | 주의 | NULL | NULL |
+| MXBL01 | 실질 차주 | Tailspin건설 | 2.86 | 3 | 주의 | NULL | NULL |
 
 `breach_since`는 종가와 신용등급 이력으로 거슬러 계산한 초과 시작일입니다. 11월 10일(화)에 Tailspin건설의 등급이 BBB+로 내려가 한도가 5%에서 3%로 줄면서 BDST01이 초과가 되었습니다. 매주 금요일에만 수기로 점검했기 때문에 이 초과를 13일(금)에야 찾았습니다. 주의 2행도 확인합니다. BDST01의 Wingtip건설 4.65%에는 이름이 비슷한 Alpine제이차 PF-ABCP가 들어 있고, MXBL01의 Tailspin건설 2.86%에는 주식(Tailspin건설 보통주)이 빠져 있습니다. 다음 단계에서 매 영업일 점검하도록 일정을 겁니다.
 
 ## 4. 일정 실행 설정
 
-1.  `pl_am_ingest`의 Home 탭에서 Schedule을 누르고 Add schedule을 누릅니다.
+1.  `pl_am_ingest`의 Home 탭에서 Schedule을 누릅니다. 오른쪽에 Schedule 창이 열리면 Schedules 아래 Add schedule을 누릅니다.
+
+    <img src="../assets/screenshots/d02-schedule-pane.png" width="880" alt="pl_am_ingest의 Schedule 창. 위쪽 Failure notifications에 빨간 상자로 표시한 이름 또는 이메일 입력 칸이 있고, 아래 Schedules에 빨간 상자로 표시한 Add schedule 버튼이 있습니다." />
+
 2.  아래처럼 설정하고 Save를 누릅니다.
 
     | 항목 | 설정 |
@@ -166,7 +171,7 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
     | 매개 변수 | 항목이 보이면 `base_date`에 `2026-11-13`을 입력합니다. |
 
 3.  일정 목록에 새 일정과 다음 실행 시각이 보이는지 확인합니다.
-4.  같은 Schedule 화면의 Failure notifications에 본인 계정을 추가합니다. 일정으로 실행된 파이프라인이 실패하면 이메일이 옵니다. 직접 실행(Run)한 실패에는 메일이 가지 않습니다.
+4.  같은 Schedule 창 위쪽의 Failure notifications 칸에 본인 이름이나 이메일을 입력해 추가합니다. 일정으로 실행된 파이프라인이 실패하면 이메일이 옵니다. 직접 실행(Run)한 실패에는 메일이 가지 않습니다.
 5.  실습 중에 자동 실행되지 않도록 방금 만든 일정의 토글을 끕니다. 07장에서 꺼져 있는지 다시 확인합니다.
 
 예상 결과: 일정이 저장되고 꺼진 상태입니다. 파이프라인 하나에 일정을 최대 20개까지 둘 수 있고, 연필 아이콘으로 고치거나 지울 수 있습니다. 실습 데이터는 2026-11-13까지만 있어서 고정값을 넘겼습니다. 운영에서는 Notebook 작업의 `base_date` 값에 실행 날짜로 기준일을 계산하는 식(예: `@formatDateTime(convertFromUtc(pipeline().TriggerTime, 'Korea Standard Time'), 'yyyy-MM-dd')`)을 넣습니다.
@@ -199,7 +204,7 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
     SELECT DISTINCT base_date FROM gold.holding;
     ```
 
-    확인할 결과: Result: 1의 최근 4행은 `base_date` `2026-11-14`이고, V01–V03은 True, V04만 False입니다. V04 행의 `detail`을 보면 세 펀드가 보유한 12종목 모두 토요일 종가가 없습니다.
+    확인할 결과: Result: 1의 최근 4행은 `base_date` `2026-11-14`이고, V01–V03은 1(True), V04만 0(False)입니다. V04 행의 `detail`을 보면 세 펀드가 보유한 12종목 모두 토요일 종가가 없습니다.
 
     | check_id | passed | detail |
     |---|---|---|
