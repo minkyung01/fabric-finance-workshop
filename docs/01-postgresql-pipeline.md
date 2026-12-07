@@ -56,7 +56,7 @@
 
 복사는 Copy job으로 만듭니다. Copy job은 파이프라인 없이 원천의 여러 테이블을 대상으로 복사하는 항목으로, 원천 연결 → 테이블 선택 → 대상 Lakehouse 지정 → 설정 → 검토 순서의 마법사로 구성합니다. 02장에서 파이프라인을 만들어 이 Copy job과 검증 Notebook을 이어 붙입니다.
 
-1.  본인 작업 영역에서 + New item을 누르고 `Copy job`으로 검색해 Copy job을 선택합니다. Name에 `cj_am_ingest`를 입력하고 Create를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다.
+1.  본인 작업 영역에서 + New item을 누르고 `Copy job`으로 검색해 Copy job을 선택합니다. Name에 `cj_am_ingest`를 입력하고 Location이 본인 작업 영역인지 확인한 뒤 Create를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다.
 
 2.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)가 아닙니다.
 
