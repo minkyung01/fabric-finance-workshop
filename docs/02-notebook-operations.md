@@ -72,7 +72,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 1.  본인 작업 영역에서 `pl_am_ingest`를 엽니다.
 2.  캔버스의 빈 곳을 누르고 아래 Parameters 탭에서 + New를 누릅니다. Name `base_date`, Type String, Default value `2026-11-13`을 입력합니다.
 3.  위쪽 Activities 탭에서 Notebook을 눌러 캔버스에 추가합니다.
-4.  01장에서 만든 복사 작업(ForEach로 만들어졌으면 ForEach 작업)에 마우스를 올리고, 오른쪽에 나오는 On success(초록 체크) 연결점을 Notebook 작업으로 끌어 놓습니다. 복사가 성공했을 때만 Notebook이 실행됩니다.
+4.  01장에서 만든 Copy job 작업에 마우스를 올리고, 오른쪽에 나오는 On success(초록 체크) 연결점을 Notebook 작업으로 끌어 놓습니다. 복사가 성공했을 때만 Notebook이 실행됩니다.
 5.  Notebook 작업을 선택하고 아래 General 탭의 Name을 `validate_build_gold`로 바꿉니다. 실패했을 때 어느 작업인지 바로 알아볼 수 있게 이름을 붙입니다.
 6.  Settings 탭에서 아래처럼 설정합니다.
 
@@ -195,7 +195,7 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 ## Troubleshooting
 
 - `[검증 실패] V01 원천 적재: … 테이블 없음`이면 01장 복사가 끝나지 않았거나 다른 Lakehouse에 적재된 것입니다. Notebook에 연결한 기본 Lakehouse가 `lh_am`인지도 확인합니다.
-- `[검증 실패] V02 키 중복`이면 복사의 Table action이 Append인 상태로 두 번 이상 실행된 것입니다. 01장 3단계처럼 Overwrite로 바꾸고 파이프라인을 다시 실행합니다.
+- `[검증 실패] V02 키 중복`이면 Copy job의 Write method가 Append인 상태로 두 번 이상 실행된 것입니다. 01장 3단계처럼 Copy job 항목을 열어 Overwrite로 바꾸고 파이프라인을 다시 실행합니다.
 - 기준일 2026-11-13으로 실행했는데 V04에서 실패하면 Pipeline run 창이나 Base parameters에 다른 날짜가 들어갔는지 확인합니다. 날짜는 `2026-11-13`처럼 하이픈을 넣어 씁니다.
 - Notebook 작업이 Notebook을 찾지 못하면 Notebook 이름이 `01_ingest_validate`인지, Settings의 Workspace가 본인 작업 영역인지 확인합니다.
 - Base parameters가 자동으로 채워지지 않으면 + New로 `base_date`(String)만 추가해도 됩니다. 나머지는 Notebook의 기본값이 쓰입니다.

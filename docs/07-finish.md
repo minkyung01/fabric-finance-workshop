@@ -17,7 +17,7 @@ PostgreSQL 원천을 파이프라인으로 적재·검증하고, Ontology와 Gra
 
 | 장 | 만든 것 | 확인할 결과 |
 |---|---|---|
-| 01 | Connection `pg_contoso_am_pNNN`, Lakehouse `lh_am`, Pipeline `pl_am_ingest`의 복사 작업 | 공용 PostgreSQL `contoso_am`의 원천 테이블 10개(신용심사의 신용등급 이력·신용보강 약정 포함)를 본인 읽기 전용 계정으로 읽어 `lh_am`에 복사했습니다. 원천 DB는 바뀌지 않았습니다. |
+| 01 | Connection `pg_contoso_am_pNNN`, Lakehouse `lh_am`, Pipeline `pl_am_ingest`의 Copy job 작업과 Copy job 항목 | 공용 PostgreSQL `contoso_am`의 원천 테이블 10개(신용심사의 신용등급 이력·신용보강 약정 포함)를 본인 읽기 전용 계정으로 읽어 `lh_am`에 복사했습니다. 원천 DB는 바뀌지 않았습니다. |
 | 02 | `pl_am_ingest`의 Notebook 작업(`01_ingest_validate`)과 일정, `gold`·`ops` 테이블 | 적재 → 검증 → Gold·한도 점검이 한 번에 실행되어 BDST01의 실질 차주 Tailspin건설 4.29%(한도 3%) 초과가 나왔고, 일부러 낸 실패(기준일 2026-11-14, V04)를 실패한 작업과 `ops.validation_log`로 진단했습니다. 일정은 만들어 두고 껐습니다. |
 | 03 | Ontology `ont_am`, Graph model | 운용 코드·표준코드, 운용시스템 종목코드·ISIN을 같은 엔터티로 묶고 신용보강 관계(`Security_guaranteedBy_Issuer`)를 이었습니다. GQL로 BDST01의 실질 차주 Tailspin건설 합산 4.29%가 채무증권 3개(Alpine제일차 PF-ABCP 1.90%, Alpine제삼차 PF-ABSTB 1.45%, Tailspin건설 제7회 무보증사채 0.93%)에서 온 것을 찾았습니다. |
 | 04 | Data agent `da_am`(Agent Store 게시), `02_answers` | 질문 6개의 답을 정답 Notebook과 대조했고, M365 Copilot에서 같은 에이전트에 BDST01의 초과 이유와 추천 리밸런싱안을 물었습니다. |
