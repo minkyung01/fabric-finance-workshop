@@ -30,7 +30,7 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 ## 시작 전 확인
 
 - 02장을 마쳐 `lh_am`에 `gold` 테이블과 `ops.limit_check`가 있고, BDST01의 실질 차주 Tailspin건설 초과 1행이 보입니다. 04장의 Q6 정답(OPT-S4)도 확인했습니다.
-- 작업 영역 Contributor 이상 권한, Teams 계정과 Fabric Operations Agent 앱 사용 권한이 필요합니다. Operations agent는 평가판(Trial) 용량과 East US 지역에서는 쓸 수 없고, 관리자가 Operations agent·Copilot·Azure OpenAI 테넌트 설정을 켜야 합니다([공식 요구 사항](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent#prerequisites)).
+- 작업 영역 Contributor 이상 권한이 필요합니다. 용량과 테넌트 설정은 관리자가 준비합니다. Operations agent는 평가판(Trial) 용량에서는 만들 수 없습니다.
 - Teams(데스크톱 또는 웹)에 Fabric과 같은 실습 계정으로 로그인해 둡니다.
 
 ## 1. Eventhouse와 LimitRiskEvent 테이블 만들기

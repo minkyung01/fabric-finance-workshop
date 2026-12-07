@@ -17,8 +17,8 @@
 ## 시작 전 확인
 
 - 03장을 마쳐 `ont_am`에 엔터티 타입 6개와 관계 타입 6개(`Security_guaranteedBy_Issuer` 포함), 업무 규칙이 있고 `gold` 테이블에 바인딩되어 있습니다.
-- 유료 F2 이상 Fabric 용량이 필요합니다. 관리자가 Data agent 테넌트 설정과 Copilot·Azure OpenAI 설정, 용량 지역 밖 AI 처리·저장 허용 설정을 켰는지 확인합니다([Data agent 테넌트 설정](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-tenant-settings)).
-- M365 Copilot에서 쓰려면 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 있어야 하고, Fabric과 M365 Copilot에 같은 테넌트의 같은 계정으로 로그인해야 합니다. M365 관리자가 그 계정에 Copilot 확장(에이전트)을 허용했는지 강사가 실습 계정으로 미리 확인합니다.
+- 용량과 테넌트 설정, M365 Copilot 라이선스는 관리자가 준비합니다.
+- Fabric과 M365 Copilot에 같은 실습 계정으로 로그인합니다.
 
 Data agent는 Ontology를 문맥으로 읽습니다. 질문을 받으면 Ontology의 엔터티·관계 정의를 참고해 바인딩된 원본(`lh_am`의 `gold` 테이블)에 대한 쿼리를 만들고, 질문한 사람의 권한으로 실행합니다. Graph나 Lakehouse를 따로 연결하지 않습니다. Data agent는 데이터를 바꾸지 않습니다.
 

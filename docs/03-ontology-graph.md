@@ -11,10 +11,9 @@ Ontology 만들기 → Ontology agent로 초안 만들기(Plan) → 미리 보�
 ## 시작 전 확인
 
 - 02장을 마쳐 `lh_am`의 Tables → gold에 테이블 7개가 있습니다.
-- 작업 영역 Contributor 이상 권한이 필요합니다. 관리자가 테넌트 설정 Users can create Fabric items, Users can create ontology (preview) items와 Copilot·Azure OpenAI 설정을 켰는지 확인합니다. Fabric 용량이 미국·EU 데이터 경계 밖에 있으면 Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance 설정도 켜야 Ontology agent를 쓸 수 있습니다([Ontology 테넌트 설정](https://learn.microsoft.com/en-us/fabric/iq/ontology/overview-tenant-settings)).
-- 이 장은 Ontology의 새 환경(new experience)을 기준으로 합니다. 지금 새로 만드는 Ontology는 새 환경으로 만들어지며, 이전 환경은 2027-01-31에 종료됩니다.
+- 작업 영역 Contributor 이상 권한이 필요합니다. 테넌트 설정은 관리자가 미리 켜 둡니다. + New item에 Ontology (preview)가 없거나 Ontology agent가 응답하지 않으면 관리자에게 알립니다.
 
-Ontology는 업무 대상을 나타내는 엔터티 타입, 엔터티 타입을 원본 테이블의 열과 이어 주는 데이터 바인딩, 엔터티 사이의 관계 타입, 업무 규칙으로 구성됩니다. 예를 들어 `Fund`는 엔터티 타입이고, `gold.fund`의 각 행(펀드 하나하나)이 인스턴스입니다. Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩합니다. Graph는 인스턴스를 노드로, 관계를 에지로 적재(Materialize)한 별도의 Graph model이라서, 데이터가 바뀌면 새로 고쳐야 최신 값이 보입니다.
+Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만 합니다. Graph는 따로 적재하는 Graph model이라서 데이터가 바뀌면 새로 고쳐야 최신 값이 보입니다.
 
 이 장에서 만들 엔터티 타입과 관계는 아래와 같습니다. `gold.price`(일별 종가)와 판정 결과가 들어 있는 `ops` 스키마는 쓰지 않습니다. Ontology에는 업무 데이터와 규칙만 두고, 판정은 Notebook의 계산 결과와 비교합니다.
 
@@ -37,6 +36,8 @@ Ontology는 업무 대상을 나타내는 엔터티 타입, 엔터티 타입을 
 | `RebalanceOption_sells_Security` | RebalanceOption → Security | `sec_id` = `sec_id` |
 
 연결 열은 왼쪽이 출발 엔터티의 열, 오른쪽이 도착 엔터티의 열입니다. `Security`에서 `Issuer`로 가는 관계는 두 개입니다. `Security_issuedBy_Issuer`는 증권을 발행한 회사로 가고, `Security_guaranteedBy_Issuer`는 신용보강 약정(채무인수·자금보충)으로 상환을 책임지는 회사로 갑니다. `guarantor_id`는 PF 유동화증권 3종목에만 값이 있으므로 이 관계의 에지는 3개입니다. `LimitRule`은 키로 연결되는 열이 없어 관계를 만들지 않습니다.
+
+초안은 Ontology agent가 만들므로 엔터티·관계·속성 이름, 설명, 동의어가 위 표와 다르게 나올 수 있습니다(예: 대소문자, 밑줄 위치, 관계 이름의 동사). 키·연결 열·방향이 같으면 그대로 진행해도 됩니다. 이후 GQL 쿼리와 04장 지침에 나오는 이름은 본인 화면에 보이는 이름으로 바꿔 씁니다. 표의 이름으로 맞추고 싶으면 3단계에서 적용하기 전에 Plan 대화로 바꿔 달라고 요청합니다.
 
 ## 1. Ontology 만들기
 
@@ -66,7 +67,7 @@ Ontology는 업무 대상을 나타내는 엔터티 타입, 엔터티 타입을 
 
 3.  에이전트가 작업 영역을 조사하고(Discover) 초안을 만들어(Draft) 검증할(Validate) 때까지 기다립니다. 보통 3–6분 걸립니다. 기다리는 동안 4단계의 규칙 문구를 미리 읽어 둡니다.
 
-확인할 결과: 답에 엔터티 6개와 관계 6개, 각 엔터티의 키와 원본 테이블, 확인한 원본 열·샘플 행, 검증 결과(경고·오류)가 나옵니다. 위 두 표와 이름·키·연결 열이 같은지 대조합니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공으로 바꿔 읽지 않습니다.
+확인할 결과: 답에 엔터티 6개와 관계 6개, 각 엔터티의 키와 원본 테이블, 확인한 원본 열·샘플 행, 검증 결과(경고·오류)가 나옵니다. 위 두 표와 키·연결 열·방향이 같은지 대조합니다. 이름은 조금 다를 수 있습니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공으로 바꿔 읽지 않습니다.
 
 ## 3. 미리 보기와 적용
 
