@@ -42,7 +42,7 @@ az postgres flexible-server db create --resource-group MAFabricHandsOn --server-
 az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name allowadmin --start-ip-address <관리자 공인 IP>
 ```
 
-참가자가 4명 이상이면 `--sku-name Standard_B2s`로 만듭니다. Azure Portal에서 만들 때 Compute + storage의 Burstable이 비활성화되어 있으면 Storage type을 Premium SSD v2에서 Premium SSD로 바꾸고 High availability를 끈 뒤 다시 고릅니다. Premium SSD v2로는 Burstable 서버를 새로 만들 수 없고, 고가용성은 General Purpose와 Memory Optimized에서만 지원됩니다([Premium SSD v2 제한](https://learn.microsoft.com/en-us/azure/postgresql/compute-storage/concepts-storage-premium-ssd-v2)). `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
+참가자가 4명 이상이면 `--sku-name Standard_B2s`로 만듭니다. Azure Portal에서 만들 때 Compute + storage의 Burstable이 비활성화되어 있으면 Storage type을 Premium SSD v2에서 Premium SSD로 바꾸고 High availability를 끈 뒤 다시 고릅니다. Premium SSD v2로는 Burstable 서버를 새로 만들 수 없고, 고가용성은 General Purpose와 Memory Optimized에서만 지원됩니다([Premium SSD v2 제한](https://learn.microsoft.com/en-us/azure/postgresql/compute-storage/concepts-storage-premium-ssd-v2)). 배포가 `SkuNotAvailable`(Specified SKU is not supported in this region)로 실패하면 그 구독은 해당 지역에서 그 SKU를 쓸 수 없는 상태입니다. 실패한 서버를 지우고 `az postgres flexible-server list-skus --location koreacentral -o table`로 쓸 수 있는 SKU를 확인한 뒤 다른 Burstable SKU(예: `Standard_B2ms`)나 다른 지역(예: `japaneast`)으로 다시 만듭니다. 서버를 다른 지역에 만들어도 Fabric 파이프라인은 그대로 붙습니다. `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
 
 확인할 결과: Azure Portal에서 서버의 상태가 Ready(사용 가능)이고, Databases에 `contoso_am`, Networking에 방화벽 규칙 두 개가 보입니다.
 
