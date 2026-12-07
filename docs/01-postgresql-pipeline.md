@@ -100,8 +100,14 @@ Copy 작업은 Copy assistant(복사 도우미)로 만듭니다. 원천 연결 �
 
     <img src="../assets/screenshots/d01-copy-destination-lakehouse.png" width="1000" alt="Choose data destination의 Connection settings. Lakehouse name lh_am, 본인 작업 영역 이름, Connection (optional) (none)이 보이고, (none)은 본인 권한으로 항목에 접근한다는 안내가 있습니다." />
 
-7.  대상 설정에서 Tables에 새 테이블로 적재하도록 둡니다. 대상 테이블 이름과 스키마는 기본값을 그대로 둡니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
-8.  Table action(테이블 작업)이 보이면 Overwrite로 바꿉니다. Append로 두면 다시 실행할 때마다 행이 한 번 더 쌓여, 02장 검증의 V02 키 중복에서 실패합니다.
+7.  Settings에서 아래처럼 설정하고 Next를 누릅니다.
+
+    | 항목 | 설정 |
+    |---|---|
+    | Read method | Full copy. 기본값 Incremental copy는 처음 한 번만 전체를 복사하고 이후에는 바뀐 행만 가져오므로, 실행할 때마다 원천 전체를 다시 읽는 이 실습과 맞지 않습니다. |
+    | Destination root folder | Tables |
+    | Write method | Overwrite. 다른 값이면 Edit write method에서 바꿉니다. Append로 두면 다시 실행할 때마다 행이 한 번 더 쌓여 02장 검증의 V02 키 중복에서 실패합니다. |
+8.  Map to destination에서 대상 테이블 이름과 스키마는 기본값을 그대로 두고 Next를 누릅니다. 02장의 Notebook이 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
 9.  Review 화면에서 원천 10개 → `lh_am` 구성을 확인하고 OK(또는 Save)를 누릅니다. 바로 실행하는 확인란이 있으면 선택하지 않습니다. 4단계에서 직접 실행합니다.
 
 예상 결과: `pl_am_ingest` 캔버스에 복사 작업이 생깁니다. 테이블을 여러 개 골랐으므로 테이블 목록을 반복하는 ForEach 작업 안에 Copy 작업이 들어간 형태로 만들어질 수 있습니다. Copy 작업을 선택하고 아래 Destination 탭에서 Table action이 Overwrite인지 한 번 더 확인합니다. 도구 모음의 저장 아이콘으로 저장합니다.
