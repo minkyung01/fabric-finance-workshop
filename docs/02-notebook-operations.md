@@ -78,15 +78,20 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리고, 둘을 한 일정으로 실행하고, 실패한 단계를 찾으려면 두 작업을 파이프라인으로 엮습니다.
 
 1.  본인 작업 영역에서 + New item을 누르고 `Pipeline`으로 검색해 Pipeline(한국어 UI: 파이프라인)을 선택합니다. Name에 `pl_am_ingest`를 입력하고 Create를 누릅니다.
-2.  위쪽 Activities 탭에서 Copy job을 눌러 캔버스에 추가합니다. 보이지 않으면 오른쪽 …(더 보기)에서 찾습니다.
+2.  위쪽 Activities 탭에서 Copy data ▾ → Add copy job activity를 눌러 캔버스에 Copy job 작업을 추가합니다.
+
+    <img src="../assets/screenshots/d02-add-copyjob-activity.png" width="498" alt="파이프라인의 Activities 탭. 빨간 상자로 표시한 Copy data 메뉴를 펼치면 Use copy assistant, Add copy job activity, Add copy data activity가 있고, Add copy job activity를 빨간 상자로 표시했습니다." />
+
 3.  Copy job 작업을 선택하고 아래 Settings 탭에서 아래처럼 설정합니다. Connection이 비어 있으면 파이프라인이 저장되지 않습니다.
 
     | 항목 | 설정 |
     |---|---|
-    | Connection | 목록에서 Browse all(또는 More)을 누르고 Copy job을 고릅니다. Authentication kind는 Organizational account로 두고 본인 계정으로 로그인한 뒤 Connect를 누릅니다. |
+    | Connection | 처음에는 목록에 No results found만 보입니다. Browse all을 누르고 Get data 창의 New sources에서 Copy job을 고릅니다. Connection은 Create new connection, Authentication kind는 Organizational account 그대로 두고 Sign in으로 본인 계정에 로그인한 뒤 Connect를 누릅니다. 이미 만든 연결이 있으면 목록에서 고릅니다. |
     | Workspace / Copy job | 본인 작업 영역 / `cj_am_ingest` |
 
     이 Connection은 파이프라인이 작업 영역의 다른 항목(Copy job)을 실행할 권한을 주는 것으로, 01장의 PostgreSQL Connection과 다릅니다. PostgreSQL 접속 정보는 Copy job 안에 그대로 있습니다.
+
+    <img src="../assets/screenshots/d02-copyjob-connection.png" width="1000" alt="Get data의 Connect data source 창. 왼쪽에 빨간 상자로 표시한 Copy job이 선택되어 있고, Connection은 Create new connection, Connection name은 CopyJob, Data gateway는 (none)입니다. 빨간 상자로 표시한 Authentication kind는 Organizational account이고, 그 아래 빨간 상자로 표시한 Sign in 버튼과 오른쪽 아래 Connect 버튼이 있습니다." />
 
     <img src="../assets/screenshots/d02-copyjob-activity.png" width="704" alt="pl_am_ingest 캔버스에 빨간 상자로 표시한 Copy job 작업이 있고, 아래 Settings 탭에서 빨간 상자로 표시한 Connection에 Copy job 연결이 선택되어 있습니다. 그 아래 Workspace와 Copy job 항목이 선택되어 있고, 계정명과 작업 영역 이름은 가렸습니다." />
 
@@ -98,14 +103,16 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     | 항목 | 설정 |
     |---|---|
-    | Connection | 항목이 보이면 비워 둡니다. 실습에서는 파이프라인을 저장하고 실행한 본인 계정으로 실행합니다. |
+    | Connection | 필수 항목이 아니므로 Select… 그대로 둡니다. 실습에서는 파이프라인을 저장하고 실행한 본인 계정으로 실행합니다. |
     | Workspace / Notebook | 본인 작업 영역 / `01_ingest_validate` |
-    | Base parameters | Notebook의 파라미터 셀에서 `base_date`, `refresh_graph`, `wait_for_graph`가 자동으로 채워집니다. 채워지지 않으면 + New로 `base_date`(String)를 추가합니다. |
+    | Base parameters | 펼치면 Notebook의 파라미터 셀에서 `base_date`(String, `2026-11-13`), `refresh_graph`·`wait_for_graph`(Bool, `true`)가 자동으로 채워져 있습니다. 채워지지 않으면 + New로 `base_date`(String)를 추가합니다. |
 
-9.  `base_date`의 Value 칸을 누르고 Add dynamic content(동적 콘텐츠 추가)를 엽니다. Parameters 아래 `base_date`를 누르면 식 칸에 `@pipeline().parameters.base_date`가 들어갑니다. OK를 누릅니다. `refresh_graph`와 `wait_for_graph`는 기본값 그대로 둡니다.
+9.  `base_date`의 Value 칸을 누르고 칸 아래에 나오는 Add dynamic content [Alt+Shift+D]를 누릅니다. 오른쪽 Pipeline expression builder의 Parameters 탭에서 `base_date`를 누르면 식 칸에 `@pipeline().parameters.base_date`가 들어갑니다. OK를 누릅니다. `refresh_graph`와 `wait_for_graph`는 기본값 그대로 둡니다.
 10.  도구 모음의 저장 아이콘으로 저장합니다.
 
-예상 결과: 캔버스에 Copy job 작업 → `validate_build_gold` 순서로 초록 화살표가 이어져 있습니다. Notebook 이름은 바꾸지 않습니다. 파이프라인이 이 이름으로 Notebook을 찾습니다.
+예상 결과: 캔버스에 Copy job 작업 → `validate_build_gold` 순서로 초록 화살표가 이어져 있고, `base_date`의 Value가 `@pipeline().parameters.base_date`입니다. Notebook 이름은 바꾸지 않습니다. 파이프라인이 이 이름으로 Notebook을 찾습니다.
+
+<img src="../assets/screenshots/d02-pipeline-notebook.png" width="660" alt="빨간 상자로 표시한 캔버스에서 Copy job 작업과 validate_build_gold Notebook 작업이 초록 화살표로 이어져 있습니다. 아래 Settings 탭에서 Notebook은 01_ingest_validate이고, Base parameters의 base_date Value가 빨간 상자로 표시한 @pipeline().parameters.base_date입니다. refresh_graph와 wait_for_graph는 Bool, true입니다. 작업 영역 이름은 가렸습니다." />
 
 ## 3. 파이프라인 실행과 결과 확인
 
