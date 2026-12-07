@@ -4,13 +4,13 @@
 
 04장까지는 담당자가 먼저 묻고 에이전트가 답했습니다. 운영에서는 사람이 조회하기 전에 한도 위험을 감지해 담당자에게 알리고, 할 일을 제안해야 합니다. 이번 초과처럼 매매 없이 신용등급 하향만으로 생긴 위험은 주간 점검을 기다리면 늦게 발견됩니다. 이 장에서는 Operations agent가 BDST01(Contoso 단기채권 펀드)의 실질 차주 한도 초과와 추천 리밸런싱안을 Teams로 제안하게 만들고(1–6단계), 담당자로서 승인한 뒤 그 결과가 데이터 전체에 어떻게 반영되는지 따라가 확인합니다(7–9단계). 에이전트의 권한·비용과 원격 MCP 서버는 이론으로 다룹니다.
 
-테이블 만들기 → 승인 반영 Notebook 확인 → Operations agent 만들기 → Playbook 만들기 → 시작과 위험 이벤트 전송 → Teams 제안 검토 → 승인 → 반영 확인 → 감시 멈추기 → 이론 순서로 진행합니다. 실습 약 30분, 이론 약 5분입니다.
+Eventhouse와 테이블 만들기 → 승인 반영 Notebook 확인 → Operations agent 만들기 → Playbook 만들기 → 시작과 위험 이벤트 전송 → Teams 제안 검토 → 승인 → 반영 확인 → 감시 멈추기 → 이론 순서로 진행합니다. 실습 약 30분, 이론 약 5분입니다.
 
 이 장의 미션: “Teams에서 접수됐다”가 아니라 승인한 이벤트·리밸런싱안 → 실행 상태 → 체결 기록 → 비중 재계산(Alpine제삼차 PF-ABSTB 남은 수량 0, 실질 차주 Tailspin건설 4.29% → 2.84%) → 이벤트 종료를 같은 ID로 확인합니다. AI는 이미 계산된 추천안을 전달하고, 사람이 근거와 매개 변수를 검토한 뒤 승인합니다.
 
 | 항목 | 역할 |
 |---|---|
-| Eventhouse `eh_am` | 위험 이벤트의 상태가 바뀔 때마다 `LimitRiskEvent` 테이블에 한 행씩 쌓습니다(`open` → `approved` → `resolved`). Eventhouse는 관리자가, 테이블은 참가자가 만듭니다. |
+| Eventhouse `eh_am` | 위험 이벤트의 상태가 바뀔 때마다 `LimitRiskEvent` 테이블에 한 행씩 쌓습니다(`open` → `approved` → `resolved`). Eventhouse와 테이블 모두 참가자가 1단계에서 만듭니다. |
 | Notebook `03_risk_event` | 한도를 넘은 펀드의 리밸런싱안을 평가해 해소 기한 안에 모든 한도를 해소하는 안 중 가장 싼 추천안을 정하고, 위험 이벤트를 `open`으로 Eventhouse에 보냅니다. |
 | Operations agent `oa_am` | `LimitRiskEvent`를 약 5분마다 조회해 `event_status`가 `open`이 된 이벤트를 찾고, Teams로 알리며 리밸런싱안 승인을 제안합니다. |
 | Notebook `nb_apply_decision` | 담당자가 Teams에서 승인하면 실행됩니다. 체결 기록을 남기고 `01_ingest_validate`로 보유 수량과 투자 한도 점검을 다시 계산합니다. |
@@ -30,16 +30,16 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 ## 시작 전 확인
 
 - 02장을 마쳐 `lh_am`에 `gold` 테이블과 `ops.limit_check`가 있고, BDST01의 실질 차주 Tailspin건설 초과 1행이 보입니다. 04장의 Q6 정답(OPT-S4)도 확인했습니다.
-- 작업 영역에 관리자가 만든 Eventhouse `eh_am`(같은 이름의 KQL Database 포함)이 있습니다.
 - 작업 영역 Contributor 이상 권한, Teams 계정과 Fabric Operations Agent 앱 사용 권한이 필요합니다. Operations agent는 평가판(Trial) 용량과 East US 지역에서는 쓸 수 없고, 관리자가 Operations agent·Copilot·Azure OpenAI 테넌트 설정을 켜야 합니다([공식 요구 사항](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent#prerequisites)).
 - Teams(데스크톱 또는 웹)에 Fabric과 같은 실습 계정으로 로그인해 둡니다.
 
-## 1. LimitRiskEvent 테이블 만들기
+## 1. Eventhouse와 LimitRiskEvent 테이블 만들기
 
 이 테이블은 상태 이력입니다. 같은 `event_id`의 상태가 바뀔 때 새 행을 추가하고, 시간 열 `status_time`으로 순서를 구분합니다. Operations agent는 데이터의 시간 값으로 새로 들어온 행을 찾으므로 시간 열이 꼭 있어야 합니다.
 
-1.  작업 영역에서 `eh_am_queryset`을 엽니다. 목록에 없으면 + New item → KQL Queryset을 고르고 Name에 `eh_am_queryset`을 입력해 Create를 누른 뒤, 데이터 원본을 고르는 창의 OneLake catalog에서 Location이 본인 작업 영역인 KQL Database `eh_am`을 골라 Connect를 누릅니다.
-2.  편집 창의 내용을 지우고 아래 명령 전체를 붙여 넣은 뒤 Run을 누릅니다.
+1.  작업 영역에서 + New item → Eventhouse를 고르고 Name에 `eh_am`을 입력해 Create를 누릅니다. 1–2분 뒤 Eventhouse가 열리고 같은 이름의 KQL Database `eh_am`과 KQL Queryset `eh_am_queryset`이 함께 만들어집니다. 이름은 바꾸지 않습니다. `03_risk_event`와 `nb_apply_decision`이 `eh_am`을 이름으로 찾기 때문입니다.
+2.  작업 영역에서 `eh_am_queryset`을 엽니다. 목록에 없으면 + New item → KQL Queryset을 고르고 Name에 `eh_am_queryset`을 입력해 Create를 누른 뒤, 데이터 원본을 고르는 창의 OneLake catalog에서 Location이 본인 작업 영역인 KQL Database `eh_am`을 골라 Connect를 누릅니다.
+3.  편집 창의 내용을 지우고 아래 명령 전체를 붙여 넣은 뒤 Run을 누릅니다.
 
     ``` text
     .create-merge table LimitRiskEvent (
@@ -380,7 +380,7 @@ Operations agent도 원격 MCP 서버를 제공합니다. 04장의 Data agent MC
 - 데이터 원본이 요청을 제한한다는 안내(rate-limiting)가 보이면 1–2분 뒤 다시 Generate playbook을 누릅니다.
 - 규칙이 의도대로인지 직접 보려면 규칙의 Copy code로 쿼리를 복사해 `eh_am_queryset`에서 실행합니다. 쿼리의 `startTime`, `endTime`을 최근 시각이나 `now()`로 바꿉니다.
 - Start를 누를 수 없으면 Playbook을 만든 뒤 저장했는지 확인합니다.
-- `03_risk_event`에서 `LimitRiskEvent 테이블이 없습니다` 오류가 나면 1단계를 먼저 실행합니다. `eh_am Eventhouse가 정확히 1개 있어야 합니다` 오류는 작업 영역의 Eventhouse 이름을 확인하고, 없으면 관리자에게 알립니다.
+- `03_risk_event`에서 `LimitRiskEvent 테이블이 없습니다` 오류가 나면 1단계를 먼저 실행합니다. `eh_am Eventhouse가 정확히 1개 있어야 합니다` 오류는 작업 영역의 Eventhouse 이름이 `eh_am`인지 확인하고, 없으면 1단계의 첫 번째 항목대로 만듭니다.
 - `ops.limit_check 기준일 …이 base_date=…와 다릅니다` 오류가 나면 `01_ingest_validate`가 다른 기준일로 성공한 상태입니다. 기준일 `2026-11-13`으로 파이프라인이나 `01_ingest_validate`를 다시 실행한 뒤 `03_risk_event`를 실행합니다.
 - `open 상태인 위험 이벤트가 없어 보내지 않았습니다`가 나오면 이미 승인·해소된 이벤트입니다. 7–9단계를 마친 상태라면 정상이며, 이때 `ops.option_eval`도 0행입니다.
 - `LimitRiskEvent`에 같은 `event_id`의 `open` 행이 여러 개이거나 Teams 제안이 여러 번 오면 `03_risk_event`를 여러 번 실행한 것입니다. 이 Notebook은 실행할 때마다 `open` 상태인 이벤트를 다시 보냅니다. 제안은 하나만 승인하고, 승인 전에는 다시 실행하지 않습니다. 다른 제안을 또 승인해도 체결 기록은 늘지 않고(`체결 기록이 이미 있어 추가하지 않았습니다`), 이벤트가 이미 `resolved`이면 `상태 'resolved'에서는 승인을 반영할 수 없습니다` 오류로 멈춥니다.

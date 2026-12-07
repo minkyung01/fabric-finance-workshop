@@ -23,7 +23,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 | 참가자 계정 | `p011`부터 참가자 수만큼 실습 테넌트에 미리 만듭니다(예: `p011@contoso.com`). 아래 스크립트는 계정을 만들지 않습니다. |
 | 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. |
 | 작업 영역 | 참가자마다 `ws-pNNN` 1개. 참가자에게 Contributor 역할을 줍니다. |
-| 미리 넣는 항목 | Notebook 4개(`01_ingest_validate`, `02_answers`, `03_risk_event`, `nb_apply_decision`, Lakehouse 연결 없음)와 Eventhouse `eh_am`(같은 이름의 KQL Database 포함). Lakehouse `lh_am`, 파이프라인, Ontology, Data agent, Operations agent는 참가자가 만듭니다. |
+| 미리 넣는 항목 | Notebook 4개(`01_ingest_validate`, `02_answers`, `03_risk_event`, `nb_apply_decision`, Lakehouse 연결 없음). Lakehouse `lh_am`, 파이프라인, Eventhouse `eh_am`, Ontology, Data agent, Operations agent는 참가자가 만듭니다. |
 | 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. General Purpose `Standard_D2ds_v5`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
 | Teams | 05장의 승인 카드는 Teams 앱 Fabric Operations Agent로 옵니다. Teams 관리 센터의 앱 정책이 이 앱을 막지 않는지 확인합니다. |
 | 네트워크 | 참가자 PC는 브라우저로 Fabric, M365 Copilot, Teams에만 접속합니다. 원천 DB에는 Fabric이 클라우드에서 연결하므로 참가자 PC에서 PostgreSQL 포트(5432)를 열 필요가 없습니다. 외부 실습 테넌트를 쓰면 참가자 회사 네트워크가 외부 테넌트 로그인을 막지 않는지 미리 확인합니다. |
@@ -78,7 +78,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 
 ## 3. 참가자 작업 영역 일괄 준비
 
-`admin/provision.py`는 참가자마다 작업 영역 `ws-pNNN`을 만들어 용량에 할당하고, 참가자 계정에 역할을 준 뒤 Notebook 4개와 Eventhouse `eh_am`을 넣습니다. 이미 있는 작업 영역과 항목은 그대로 두므로 여러 번 실행해도 됩니다. 계정을 만들거나 작업 영역 이름을 바꾸지 않고, 이미 있는 작업 영역의 용량도 바꾸지 않습니다. Python 3과 Azure CLI(`az`)만 있으면 되고 추가 패키지는 필요 없습니다. 실행하는 계정은 그 용량에 작업 영역을 할당할 수 있어야 합니다(용량 관리자 또는 용량 기여자).
+`admin/provision.py`는 참가자마다 작업 영역 `ws-pNNN`을 만들어 용량에 할당하고, 참가자 계정에 역할을 준 뒤 Notebook 4개를 넣습니다. Eventhouse `eh_am`은 참가자가 05장 1단계에서 직접 만듭니다(`--with-eventhouse`를 주면 미리 만듭니다). 이미 있는 작업 영역과 항목은 그대로 두므로 여러 번 실행해도 됩니다. 계정을 만들거나 작업 영역 이름을 바꾸지 않고, 이미 있는 작업 영역의 용량도 바꾸지 않습니다. Python 3과 Azure CLI(`az`)만 있으면 되고 추가 패키지는 필요 없습니다. 실행하는 계정은 그 용량에 작업 영역을 할당할 수 있어야 합니다(용량 관리자 또는 용량 기여자).
 
 1.  관리자 계정으로 Azure CLI에 로그인합니다.
 
@@ -115,7 +115,6 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
       [dry-run] import notebook 02_answers (unbound)
       [dry-run] import notebook 03_risk_event (unbound)
       [dry-run] import notebook nb_apply_decision (unbound)
-      [dry-run] create eventhouse eh_am (with KQL database eh_am)
     ```
 
 5.  `--dry-run`을 빼고 실행합니다.
@@ -124,7 +123,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
     python admin/provision.py --capacity <용량 ID> --participants p011-p022 --users users.csv
     ```
 
-    확인할 결과: 참가자마다 아래처럼 출력됩니다. Eventhouse와 함께 KQL Database가 만들어지지 않았으면 `create KQL database eh_am`이 이어서 나옵니다. 다시 실행하면 `workspace exists`와 `eventhouse eh_am exists`가 보이고, 이미 있는 Notebook과 역할은 건너뜁니다.
+    확인할 결과: 참가자마다 아래처럼 출력됩니다. 다시 실행하면 `workspace exists`가 보이고, 이미 있는 Notebook과 역할은 건너뜁니다.
 
     ``` text
     p011: ws-p011
@@ -134,14 +133,13 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
       import notebook 02_answers
       import notebook 03_risk_event
       import notebook nb_apply_decision
-      create eventhouse eh_am
     ```
 
 | 옵션 | 쓰는 때 |
 |---|---|
 | `--update-notebooks` | `notebooks/`의 Notebook을 고친 뒤 이미 넣은 Notebook을 덮어쓸 때. 참가자가 고친 셀, 출력, Lakehouse 연결이 모두 초기화되므로 실습 중에는 쓰지 않습니다. |
 | `--copy-ontology-from ws-p011` | 03장을 시간 안에 끝내지 못한 참가자에게 검토된 `ont_am`을 복사할 때. 원본 작업 영역에는 `ont_am`과 `lh_am`이, 대상 작업 영역에는 02장까지 끝낸 `lh_am`이 있어야 합니다. 대상에 `ont_am`이 이미 있으면 덮어쓰지 않습니다. Graph는 복사되지 않으므로 참가자는 03장 6단계(Graph에 적재)부터 진행합니다. 실제 Fabric에서 검증하지 못한 기능이니 리허설 때 한 번 확인합니다. |
-| `--skip-eventhouse` | Eventhouse를 만들지 않을 때(05장을 하지 않는 경우) |
+| `--with-eventhouse` | Eventhouse `eh_am`(같은 이름의 KQL Database 포함)을 미리 만들 때. 05장 시간이 부족할 때만 씁니다. 기본값은 참가자가 05장 1단계에서 직접 만드는 것입니다. |
 | `--role` | 참가자에게 줄 역할. 기본값 Contributor로 충분합니다. 05장의 `.create-merge`에 Contributor 이상이 필요합니다. |
 | `--prefix` | 작업 영역 이름 접두사. 기본값은 `ws-`입니다(`--prefix custom-` → `custom-p011`). |
 | `--tenant` | 액세스 토큰을 받을 테넌트가 로그인한 기본 테넌트와 다를 때 |
@@ -155,8 +153,7 @@ python admin/provision.py --capacity <용량 ID> --participants p012-p013 --copy
 스크립트를 쓸 수 없으면 작업 영역마다 직접 준비합니다.
 
 1.  작업 영역 `ws-pNNN`을 만들고 Workspace settings에서 Fabric 용량을 지정한 뒤, Manage access에서 참가자 계정에 Contributor 역할을 줍니다.
-2.  Import → Notebook → From this computer로 `notebooks/` 폴더의 ipynb 4개를 가져옵니다. 이름을 바꾸지 않고 Lakehouse도 연결하지 않습니다.
-3.  + New item → Eventhouse에서 이름 `eh_am`으로 만듭니다. 같은 이름의 KQL Database가 함께 만들어집니다.
+2.  Import → Notebook → From this computer로 `notebooks/` 폴더의 ipynb 4개를 가져옵니다. 이름을 바꾸지 않고 Lakehouse도 연결하지 않습니다. Eventhouse `eh_am`은 참가자가 05장에서 만드므로 준비하지 않습니다.
 
 Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python tools/build_notebooks.py`로 ipynb를 다시 만들고, 실습 전이면 `--update-notebooks`로 다시 넣습니다.
 
@@ -199,7 +196,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 02 | Notebook 작업의 Base parameters 자동 채움, 일정(Schedule) 화면 |
 | 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
 | 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
-| 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, 관리자가 만든 `eh_am`에서 Contributor가 `.create-merge`를 실행할 수 있는지, API로 만든 Eventhouse에 `eh_am_queryset`이 생기는지, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
+| 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, Eventhouse를 만들 때 `eh_am_queryset`이 함께 생기는지, Eventhouse 생성에 걸리는 시간, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
 | 06 | `fab export`로 내보낸 항목 정의를 fabric-cicd가 그대로 배포하는지. Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-code-management.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 

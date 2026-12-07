@@ -1,9 +1,9 @@
 """Prepare participant workspaces for the Contoso asset management workshop (admin only).
 
 For each participant pNNN this creates (or reuses) workspace ws-pNNN on the given capacity,
-imports the 4 notebooks without a Lakehouse binding and creates Eventhouse eh_am
-(with its KQL database eh_am) for chapter 05. Participants create lh_am in chapter 01
-and connect the notebooks in chapter 02. Existing items are reused;
+imports the 4 notebooks without a Lakehouse binding. Participants create lh_am in chapter 01,
+connect the notebooks in chapter 02 and create Eventhouse eh_am in chapter 05
+(--with-eventhouse creates it in advance instead). Existing items are reused;
 notebooks are only overwritten with --update-notebooks.
 
 --copy-ontology-from <workspace> is a fallback for chapter 03: it copies ont_am from a
@@ -214,7 +214,7 @@ def provision(fab, pid, args, users):
     if fab.dry_run and ws.startswith("0000"):
         for nb_name in NOTEBOOKS:
             print(f"  [dry-run] import notebook {nb_name} (unbound)")
-        if not args.skip_eventhouse:
+        if args.with_eventhouse:
             print(f"  [dry-run] create eventhouse {EVENTHOUSE} (with KQL database {EVENTHOUSE})")
         if args.copy_ontology_from:
             print(f"  [dry-run] copy ontology {ONTOLOGY} from {args.copy_ontology_from}"
@@ -247,7 +247,7 @@ def provision(fab, pid, args, users):
             fab.change(f"import notebook {nb_name}", "POST", f"/workspaces/{ws}/notebooks",
                        {"displayName": nb_name, "definition": definition})
 
-    if not args.skip_eventhouse:
+    if args.with_eventhouse:
         ensure_eventhouse(fab, ws, items)
     if args.copy_ontology_from:
         copy_ontology(fab, ws, name, items, args.copy_ontology_from, workspaces)
@@ -262,8 +262,8 @@ def main():
     parser.add_argument("--prefix", default="ws-", help="workspace name prefix (default ws-)")
     parser.add_argument("--tenant", help="tenant for az get-access-token")
     parser.add_argument("--update-notebooks", action="store_true", help="overwrite existing notebooks")
-    parser.add_argument("--skip-eventhouse", action="store_true",
-                        help=f"do not create Eventhouse {EVENTHOUSE} (then create it manually before chapter 05)")
+    parser.add_argument("--with-eventhouse", action="store_true",
+                        help=f"also create Eventhouse {EVENTHOUSE} (participants normally create it in chapter 05)")
     parser.add_argument("--copy-ontology-from", metavar="WORKSPACE",
                         help=f"copy {ONTOLOGY} from this workspace (e.g. ws-p011) after chapter 02")
     parser.add_argument("--dry-run", action="store_true")

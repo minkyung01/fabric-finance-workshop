@@ -16,7 +16,7 @@
 | 구성 | 준비하는 사람 | 이 장에서 |
 |---|---|---|
 | 원천 DB `contoso_am`(Azure Database for PostgreSQL), 참가자별 읽기 전용 로그인 | 관리자 | 본인 로그인으로 읽기만 합니다. |
-| 본인 작업 영역 `ws-pNNN`, Notebook 4개, Eventhouse `eh_am` | 관리자 | 있는지 확인만 합니다. |
+| 본인 작업 영역 `ws-pNNN`, Notebook 4개 | 관리자 | 있는지 확인만 합니다. |
 | Lakehouse `lh_am`, 파이프라인 `pl_am_ingest`, 원천 Connection | 참가자 | 직접 만듭니다. |
 
 다른 참가자의 작업 영역에서는 아무것도 실행하지 않습니다. 원천 DB는 모든 참가자가 함께 쓰지만 읽기 전용이라 서로 영향을 주지 않습니다.
@@ -37,9 +37,8 @@
 | `02_answers` | Notebook | 04 |
 | `03_risk_event` | Notebook | 05 |
 | `nb_apply_decision` | Notebook | 05 (Operations agent가 실행하므로 직접 실행하지 않음) |
-| `eh_am` | Eventhouse(같은 이름의 KQL Database 포함) | 05 |
 
-예상 결과: Notebook 4개와 Eventhouse `eh_am`이 있습니다. 없다면 관리자에게 준비를 요청합니다. Notebook 이름은 바꾸지 않습니다. `nb_apply_decision`이 `01_ingest_validate`를 이름으로 찾아 실행하기 때문입니다.
+예상 결과: Notebook 4개가 있습니다. 없다면 관리자에게 준비를 요청합니다. Eventhouse `eh_am`은 05장에서 직접 만듭니다. Notebook 이름은 바꾸지 않습니다. `nb_apply_decision`이 `01_ingest_validate`를 이름으로 찾아 실행하기 때문입니다.
 
 ## 2. Lakehouse 만들기
 

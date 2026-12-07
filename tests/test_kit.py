@@ -1050,7 +1050,7 @@ class OntologyFabric(RecordingFabric):
 class ProvisionTests(unittest.TestCase):
     def args(self, **extra):
         return types.SimpleNamespace(**{"prefix": "ws-", "capacity": "cap", "update_notebooks": False,
-                                        "skip_eventhouse": False, "copy_ontology_from": None, "role": "Contributor",
+                                        "with_eventhouse": False, "copy_ontology_from": None, "role": "Contributor",
                                         **extra})
 
     def test_participants(self):
@@ -1066,14 +1066,18 @@ class ProvisionTests(unittest.TestCase):
             provision.main()
         self.assertEqual(out.getvalue().strip("\n"), block.strip("\n"))
 
-    def test_provision_imports_notebooks_and_eventhouse(self):
+    def test_provision_imports_notebooks_and_optional_eventhouse(self):
         fab = RecordingFabric({"/workspaces": [], "/workspaces/ws-id/items": [],
                                "/workspaces/ws-id/kqlDatabases": [{"displayName": provision.EVENTHOUSE}]})
         with contextlib.redirect_stdout(io.StringIO()):
             provision.provision(fab, "p011", self.args(), {})
         self.assertEqual([c[0] for c in fab.changes],
-                         ["create workspace"] + [f"import notebook {n}" for n in NOTEBOOKS]
-                         + [f"create eventhouse {provision.EVENTHOUSE}"])
+                         ["create workspace"] + [f"import notebook {n}" for n in NOTEBOOKS])
+        with_eh = RecordingFabric({"/workspaces": [], "/workspaces/ws-id/items": [],
+                                   "/workspaces/ws-id/kqlDatabases": [{"displayName": provision.EVENTHOUSE}]})
+        with contextlib.redirect_stdout(io.StringIO()):
+            provision.provision(with_eh, "p011", self.args(with_eventhouse=True), {})
+        self.assertEqual(with_eh.changes[-1][0], f"create eventhouse {provision.EVENTHOUSE}")
         self.assertEqual(fab.changes[0][3]["displayName"], "ws-p011")
         for (_, _, url, body), name in zip(fab.changes[1:], NOTEBOOKS):
             self.assertEqual(url, "/workspaces/ws-id/notebooks")

@@ -71,7 +71,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | 계정과 라이선스 | 참가자별 실습 계정. M365 Copilot에서 Data agent를 쓰려면 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. |
 | Microsoft 365와 Teams | Copilot 에이전트(확장) 허용, Agent Store 게시 정책 확인, Teams 앱 Fabric Operations Agent 허용 |
 | 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대(General Purpose `Standard_D2ds_v5`), 가상 데이터, 참가자별 읽기 전용 로그인, Azure 서비스의 공용 접속 허용([PostgreSQL 원천 준비](admin/postgres/README.md)) |
-| 작업 영역 | 참가자별 작업 영역에 Notebook 4개와 Eventhouse `eh_am`을 `admin/provision.py`로 준비 |
+| 작업 영역 | 참가자별 작업 영역에 Notebook 4개를 `admin/provision.py`로 준비 |
 | Fabric app 대시보드(06장 시연) | 강사 PC에 Node.js 22.13 이상과 npm. 리허설 때 관리자 작업 영역에 [한도 대시보드](apps/limit-dashboard/README.md)를 배포해 둡니다. 앱도 작업 영역 용량의 CU를 씁니다. 참가자 PC에는 필요 없습니다. |
 | 리허설 | 실습 전에 실습 계정 하나로 00–07장을 끝까지 진행해 정답 수치와 Teams 제안을 확인 |
 
@@ -92,7 +92,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | 참가자가 확인할 것 | 관리자에게 받을 안내 |
 |---|---|
 | 실습 계정과 참가자 번호 | Fabric, M365 Copilot, Teams에 쓸 계정과 본인 번호 |
-| 작업 영역 | 용량이 할당된 본인 작업 영역, 미리 넣어 둔 Notebook 4개와 Eventhouse `eh_am`. Lakehouse `lh_am`은 01장에서 직접 만듭니다. |
+| 작업 영역 | 용량이 할당된 본인 작업 영역, 미리 넣어 둔 Notebook 4개. Lakehouse `lh_am`은 01장에서, Eventhouse `eh_am`은 05장에서 직접 만듭니다. |
 | 원천 DB 접속 정보 | 서버 주소, 데이터베이스 `contoso_am`, 본인 사용자 이름과 비밀번호(01장) |
 | 에이전트 사용 환경 | Ontology·Data agent·Operations agent 테넌트 설정, M365 Copilot 사용 가능 여부, Teams의 Fabric Operations Agent 앱 |
 | Teams와 M365 Copilot 로그인 | Fabric과 같은 계정으로 Teams(웹 또는 데스크톱)와 M365 Copilot에 로그인되는지 미리 확인(04·05장) |
@@ -101,7 +101,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 ## 실습 파일
 
-관리자는 Notebook 4개와 Eventhouse `eh_am`만 본인 작업 영역에 넣어 둡니다. Lakehouse, 파이프라인, Ontology, Graph, Data agent, Operations agent는 참가자가 실습 중에 직접 만듭니다. PC로 내려받을 파일은 없습니다.
+관리자는 Notebook 4개만 본인 작업 영역에 넣어 둡니다. Lakehouse, 파이프라인, Eventhouse, Ontology, Graph, Data agent, Operations agent는 참가자가 실습 중에 직접 만듭니다. PC로 내려받을 파일은 없습니다.
 
 | Notebook | 사용하는 장 | 용도 |
 |---|---|---|
