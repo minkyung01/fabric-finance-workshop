@@ -57,14 +57,14 @@
 | 03 Ontology·Graph | Ontology Agent로 엔터티와 관계를 만들고 Gold 테이블에 바인딩합니다. Graph를 만들어 실질 차주 합산 노출을 경로로 탐색합니다. | Ontology `ont_am`과 Graph |
 | 04 Data agent | Ontology를 연결한 Data agent를 만들고 정답 Notebook과 비교한 뒤 M365 Copilot에 게시합니다. MCP는 이론으로 다룹니다. | M365 Copilot·Teams에서 질문할 수 있는 `da_am` |
 | 05 제안·승인·반영 | 위험 이벤트를 Eventhouse로 보내 Operations agent의 Teams 제안을 받고, 담당자가 승인합니다. | 체결 기록, 다시 계산한 비중, 종료된 위험 이벤트 |
-| 06 코드 관리(이론) | Git 연동, fabric-cicd, 배포 파이프라인을 설명으로 다룹니다. | 운영 환경에 맞는 이력·배포 방식 선택 기준 |
+| 06 대시보드·코드 관리(시연·이론) | 강사가 `ops` 결과를 Fabric app 대시보드로 배포·공유하는 과정을 시연합니다. Git 연동, fabric-cicd, 배포 파이프라인은 설명으로 다룹니다. | 05장 결과와 같은 숫자를 보여 주는 한도 대시보드(강사 시연), 운영 환경에 맞는 이력·배포 방식 선택 기준 |
 | 07 마무리 | 결과를 확인하고 감시·실행을 멈춥니다. | 확인된 결과와 정리된 실행 상태 |
 
-<img src="../assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다." />
+<img src="../assets/architecture.svg" width="1000" alt="전체 구성. 관리자가 준비한 Azure Database for PostgreSQL의 원천 테이블 10개를 파이프라인 Copy가 Lakehouse로 적재하고, 이어서 Notebook이 검증·Gold·한도 점검을 만듭니다. Gold는 Ontology와 Graph, Data agent를 거쳐 M365 Copilot으로 이어지고, 위험 이벤트는 Eventhouse와 Operations agent를 거쳐 Teams로 전달됩니다. 담당자가 승인하면 Notebook이 체결을 기록하고 Gold와 한도 점검을 다시 계산합니다. 강사는 ops 운영 기록을 읽기 전용으로 보여 주는 Fabric app 대시보드를 시연합니다." />
 
 05장에서 Teams 제안을 받아도 바로 승인하지 않습니다. 04장 Q6과 리밸런싱안 평가 결과(`ops.option_eval`)의 답과 근거를 비교한 다음 승인합니다.
 
-읽기와 변경을 구분합니다. 01–02장의 파이프라인은 원천 DB를 읽기만 하고 본인 Lakehouse에 씁니다. 03장의 Act는 Ontology 모델만 바꾸고, 04장의 질문·What-if는 데이터를 읽기만 합니다. 05장의 승인 액션만 체결을 기록하고 Gold·한도 점검을 다시 계산합니다. 실제 주문은 어디에도 나가지 않습니다.
+읽기와 변경을 구분합니다. 01–02장의 파이프라인은 원천 DB를 읽기만 하고 본인 Lakehouse에 씁니다. 03장의 Act는 Ontology 모델만 바꾸고, 04장의 질문·What-if는 데이터를 읽기만 합니다. 05장의 승인 액션만 체결을 기록하고 Gold·한도 점검을 다시 계산합니다. 06장에서 강사가 시연하는 대시보드는 `ops` 결과를 읽기만 합니다. 실제 주문은 어디에도 나가지 않습니다.
 
 ## 실습 데이터
 
@@ -84,7 +84,7 @@
 - [03. Ontology와 Graph](03-ontology-graph.md) — 30분
 - [04. Data agent와 M365 Copilot](04-data-agent-m365.md) — 30분 (실습 + MCP 이론)
 - [05. Operations agent](05-operations-agent.md) — 35분
-- [06. 코드 관리 (이론)](06-code-management.md) — 15분
+- [06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md) — 15분 (강사 시연 + 이론)
 - [07. 마무리](07-finish.md) — 10분
 
 ## 다음 단계

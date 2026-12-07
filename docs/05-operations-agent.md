@@ -1,6 +1,6 @@
 # 05. Operations agent
 
-[목차](../README.md) \| 이전: [04. Data agent와 M365 Copilot](04-data-agent-m365.md) \| 다음: [06. 코드 관리 (이론)](06-code-management.md)
+[목차](../README.md) \| 이전: [04. Data agent와 M365 Copilot](04-data-agent-m365.md) \| 다음: [06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md)
 
 04장까지는 담당자가 먼저 묻고 에이전트가 답했습니다. 운영에서는 사람이 조회하기 전에 한도 위험을 감지해 담당자에게 알리고, 할 일을 제안해야 합니다. 이번 초과처럼 매매 없이 신용등급 하향만으로 생긴 위험은 주간 점검을 기다리면 늦게 발견됩니다. 이 장에서는 Operations agent가 BDST01(Contoso 단기채권 펀드)의 실질 차주 한도 초과와 추천 리밸런싱안을 Teams로 제안하게 만들고(1–6단계), 담당자로서 승인한 뒤 그 결과가 데이터 전체에 어떻게 반영되는지 따라가 확인합니다(7–9단계). 에이전트의 권한·비용과 원격 MCP 서버는 이론으로 다룹니다.
 
@@ -410,4 +410,4 @@ Operations agent도 원격 MCP 서버를 제공합니다. 04장의 Data agent MC
 
 ## 다음 단계
 
-[06. 코드 관리 (이론)](06-code-management.md)
+[06. Fabric app 대시보드와 코드 관리 (시연·이론)](06-code-management.md)

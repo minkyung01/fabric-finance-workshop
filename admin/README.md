@@ -12,7 +12,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 |---|---|
 | 1주 전 | Fabric 용량 준비, [테넌트 설정](#1-테넌트-설정), 참가자 계정과 라이선스, M365 Copilot·Teams 정책 확인, [원천 DB](#2-원천-db-준비) 서버 생성과 가상 데이터 적재 |
 | 3일 전 | [참가자 작업 영역 일괄 준비](#3-참가자-작업-영역-일괄-준비), 원천 DB 참가자 로그인 생성 |
-| 1–2일 전 | 관리자 작업 영역에서 00–07장 리허설, [사전 점검 체크리스트](#4-사전-점검-체크리스트) 확인, 리허설 뒤 [초기화](#6-반복-실습과-초기화) |
+| 1–2일 전 | 관리자 작업 영역에서 00–07장 리허설, 06장 시연용 [Fabric app 대시보드](../apps/limit-dashboard/README.md) 배포, [사전 점검 체크리스트](#4-사전-점검-체크리스트) 확인, 리허설 뒤 [초기화](#6-반복-실습과-초기화) |
 | 당일 | Fabric 용량이 Active인지, PostgreSQL 서버가 실행 중인지 확인. 원천 DB 접속 정보는 참가자마다 따로 전달 |
 
 ## 준비할 리소스
@@ -27,6 +27,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 | 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. 참가자 3명 이하는 `Standard_B1ms`, 4명 이상은 `Standard_B2s`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
 | Teams | 05장의 승인 카드는 Teams 앱 Fabric Operations Agent로 옵니다. Teams 관리 센터의 앱 정책이 이 앱을 막지 않는지 확인합니다. |
 | 네트워크 | 참가자 PC는 브라우저로 Fabric, M365 Copilot, Teams에만 접속합니다. 원천 DB에는 Fabric이 클라우드에서 연결하므로 참가자 PC에서 PostgreSQL 포트(5432)를 열 필요가 없습니다. 외부 실습 테넌트를 쓰면 참가자 회사 네트워크가 외부 테넌트 로그인을 막지 않는지 미리 확인합니다. |
+| 강사 PC(06장 시연) | Node.js 22.13 이상과 npm, 공용 npm 레지스트리 접속. 관리자 작업 영역에 Contributor 이상인 강사 계정으로 Fabric app 대시보드를 배포합니다([Fabric app 한도 대시보드](../apps/limit-dashboard/README.md)). 참가자 PC에는 필요 없습니다. |
 
 ## 1. 테넌트 설정
 
@@ -40,7 +41,8 @@ Fabric 관리 포털(Admin portal) → Tenant settings에서 아래 설정을 �
 | Capacities can be designated as Fabric Copilot capacities | 04 | 용량 관리자가 용량을 Copilot 용량으로 지정할 수 있게 합니다. Data agent가 씁니다. |
 | Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance | 03–05 | 용량이 미국·EU 데이터 경계 밖(예: Korea Central)이면 필요합니다. |
 | Data sent to Azure OpenAI can be stored outside your capacity's geographic region, compliance boundary, or national cloud instance | 04–05 | 용량이 미국·EU 데이터 경계 밖이면 필요합니다. Data agent의 대화 기록 저장에 씁니다. |
-| Users can synchronize workspace items with their Git repositories, Users can sync workspace items with GitHub repositories, Users can export items to Git repositories in other geographical locations | 06 | 06장은 이론입니다. 강사가 Git 연동을 시연할 때만 켭니다. |
+| Users can synchronize workspace items with their Git repositories, Users can sync workspace items with GitHub repositories, Users can export items to Git repositories in other geographical locations | 06 | 06장의 Git 연동은 이론으로 다룹니다. 강사가 Git 연동을 시연할 때만 켭니다. |
+| Enable Fabric App Items (preview) | 06 | 강사가 시연용 Fabric app 대시보드를 관리자 작업 영역에 배포할 때 켭니다. 참가자는 앱을 만들지 않으므로 강사 계정이 속한 보안 그룹에만 허용해도 됩니다. |
 
 Operations agent는 테넌트 설정 목록에 만들기 전용 설정이 따로 없습니다. 목록에 있는 Enable sending Operations Agents observability data to Agent 365 (preview)와 Insights for operations agents (preview)는 관찰·분석 기능이며 이 실습에서는 쓰지 않습니다. 위 Copilot·Azure OpenAI 설정을 켠 뒤 리허설 때 + New item에 Operations agent가 보이는지 확인합니다(실제 환경에서 미검증).
 
@@ -52,6 +54,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 - [Data agent 테넌트 설정](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-tenant-settings)
 - [Data agent를 M365 Copilot에서 쓰기](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-microsoft-365-copilot)
 - [Operations agent 요구 사항](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent#prerequisites)과 [제한 사항](https://learn.microsoft.com/en-us/fabric/real-time-intelligence/operations-agent-limitations)
+- [Fabric apps 개요](https://learn.microsoft.com/en-us/fabric/apps/overview)
 - [테넌트 설정 목록](https://learn.microsoft.com/en-us/fabric/admin/tenant-settings-index)
 - [Graph 지원 지역](https://learn.microsoft.com/en-us/fabric/graph/overview#region-availability)
 - [Fabric 라이선스](https://learn.microsoft.com/en-us/fabric/enterprise/licenses)
@@ -170,6 +173,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 04 | `da_am`의 답이 `02_answers`의 정답과 같음. Q1: QZ5301000558 = BDST01, QZ6700811017 = Alpine제일차 PF-ABCP(SEC-8011), 76,300(액면 1만 원 단위), 760,434,794원(1.90%), 발행사 Alpine제일차(SPC), 실질 차주 Tailspin건설(채무인수 약정). Q2: BDST01 Tailspin건설 4.29% 초과, BDST01 Wingtip건설 4.65% 주의, MXBL01 Tailspin건설 2.86% 주의. Q3: Alpine제이차 PF-ABCP 2.40%는 실질 차주가 Wingtip건설이라 Tailspin건설 한도에 들어가지 않음. Q4: Tailspin건설 보통주 1.38%는 실질 차주 합산에서 빠지므로 MXBL01은 2.86% 주의이고 초과가 아님(주식을 더한 4.24%는 한도와 비교하는 값이 아님). Q5: BDST01 4.29% 초과, MXBL01 2.86% 주의, BDCP01 2.17%, BDST01 기여 종목 Alpine제일차 PF-ABCP 1.90%, Alpine제삼차 PF-ABSTB 1.45%, Tailspin건설 제7회 무보증사채 0.93%. Q6: OPT-S4, 3,480,000원, 2026-11-18 완료(기한 11-20), 결과 4.29% → 2.84%. S1(0원)은 기한을 못 맞추고 S2(961,000원)와 S3(1,869,000원)는 해소하지 못함. M365 Copilot에서도 같은 답 |
 | 05(제안) | `ops.option_eval` 5행, 실행 가능한 안의 순위 S4 1, S5 2. `ops.risk_event` 1행: `LIM-BDST01-20261113` open, OPT-S4. KQL `LimitRiskEvent`에 open 1행(`exposure_pct` 4.29, `limit_pct` 3.0, OPT-S4, 3480000, `expected_exposure_pct` 2.84). `03_risk_event` 실행 5–10분 뒤 Teams 카드 도착 |
 | 05(승인 후) | `nb_apply_decision` 3–5분. `Contoso 단기채권 펀드 실질 차주 Tailspin건설: 2.84% / 한도 3.00% → 주의`, `Alpine제삼차 PF-ABSTB: 남은 수량 0(액면 1만 원 단위)`, 이벤트 resolved. KQL에 open·approved·resolved 3행(`exposure_pct` 4.29, 4.29, 2.84). `ops.trade_log` 1행: `TRD-LIM-BDST01-20261113`, OPT-S4, SEC-8031, 58,400(액면 1만 원 단위), 3,480,000원, approved_by `<에이전트를 만든 사람> (Teams 승인)`, source `Operations agent`. `gold.holding` 20행, `ops.limit_check` 34행, 주의 3행(BDST01 Wingtip건설 4.65, MXBL01 Tailspin건설 2.86, BDST01 Tailspin건설 2.84). BDST01 자산총액 39,997,380,505원 → 39,993,900,505원, 현금·기타 27,980,199,594원 → 28,556,700,506원 |
+| 06(시연) | 관리자 작업 영역의 Fabric app 대시보드가 열림. 05장 승인 뒤: 기준일 2026-11-13, 점검 대상 34건, 초과 0건, 주의 3건, 이벤트 `LIM-BDST01-20261113` 해소됨. 승인 전(초기화 뒤): 35건, 초과 1건(BDST01 Tailspin건설 4.29% / 3.00%, 해소 기한 2026-11-20), 주의 2건, 이벤트 열림. 리밸런싱안은 두 경우 모두 OPT-S4 추천(3,480,000원), OPT-S5 가능(7,604,000원). 작업 영역 구성원이 아니고 앱 실행 권한(Run and interact)만 받은 계정으로 열어도 데이터가 보임 |
 | 07 | 다시 물은 답 중 Q2·Q5·Q6이 바뀜. Q2 주의 3건(BDST01 Wingtip건설 4.65%, MXBL01 Tailspin건설 2.86%, BDST01 Tailspin건설 2.84%). Q5 `MXBL01 2.86% 주의, BDST01 2.84% 주의, BDCP01 2.17%`. Q6 `BDST01: 한도 초과가 없어 리밸런싱이 필요 없음`. Graph 새로 고침 뒤 GQL 쿼리 2의 BDST01 약 2.84 |
 
 리허설에서 함께 정해 둘 운영 기준입니다.
@@ -196,7 +200,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 03 | Ontology agent 프롬프트 결과와 속성 이름, Rules 화면, `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 바인딩, 같은 엔터티 쌍(Security → Issuer)에 관계 형식 2개를 만들 수 있는지, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
 | 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Claude 등 외부 에이전트의 MCP 직접 연결 |
 | 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, 관리자가 만든 `eh_am`에서 Contributor가 `.create-merge`를 실행할 수 있는지, API로 만든 Eventhouse에 `eh_am_queryset`이 생기는지, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
-| 06 | `fab export`로 내보낸 항목 정의를 fabric-cicd가 그대로 배포하는지 |
+| 06 | `fab export`로 내보낸 항목 정의를 fabric-cicd가 그대로 배포하는지. Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지, App 항목을 Git 연동이나 배포 파이프라인으로 옮길 수 있는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)) |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 
 교재에는 아직 화면 캡처가 없습니다. 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)의 화면은 모두 새로 찍어야 합니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않습니다.
@@ -208,6 +212,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 03 | Ontology Get started, 에이전트가 만든 초안, Security → Issuer 관계 2개가 보이는 다이어그램, Rules, 데이터 바인딩, Graph model, GQL 쿼리 1·2 결과 |
 | 04 | Data agent 원본과 runtime, 지침, Q1–Q6 답변, Publish 대화 상자, M365 Copilot(Teams) 답변 |
 | 05 | KQL 테이블과 `open` 행, `oa_am`의 Knowledge·Actions·Playbook, Teams 승인 카드, Confirm, Monitor, KQL 3행(open·approved·resolved), SQL 결과, Stop |
+| 06 | Fabric app 대시보드(요약, 주의·초과 대상, 리밸런싱안 비교, 위험 이벤트), `rayfin up` 결과, App 항목의 Share 화면 |
 | 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
 ## 6. 반복 실습과 초기화
@@ -227,6 +232,8 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 
     확인할 결과: `ops.limit_check`(35행)에 BDST01 실질 차주 Tailspin건설 4.29% 초과(해소 기한 2026-11-20)가 다시 보이고, `LimitRiskEvent`에 `open` 행이 추가됩니다. 5–10분 뒤 Teams에 새 카드가 옵니다.
 
+06장 시연용 Fabric app은 데이터를 따로 저장하지 않고 `ops` 테이블을 그대로 읽으므로 다시 배포하지 않아도 됩니다. 초기화한 뒤 앱을 새로 고치면 승인 전 값(35건, 초과 1건)이 보입니다. 06장에서 참가자 결과와 같은 승인 뒤 값을 보여 주려면 당일 관리자 작업 영역에서도 05장 승인까지 진행해 둡니다.
+
 작업 영역을 아예 처음 상태로 돌리려면 작업 영역을 삭제하고 `provision.py`를 다시 실행합니다. Connection은 작업 영역이 아니라 만든 사용자에게 속하므로 작업 영역을 지워도 남습니다. 참가자 계정의 Manage connections and gateways에서 `pg_contoso_am_`으로 시작하는 Connection을 지우거나, 01장에서 새로 만들지 말고 기존 Connection을 고르게 안내합니다.
 
 `nb_apply_decision`이 실패했을 때는 아래 기준으로 다시 실행 여부를 정합니다.
@@ -241,6 +248,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 1.  참가자 작업 영역마다 `oa_am`이 Stop 상태이고 `pl_am_ingest`의 일정이 꺼져 있는지 확인합니다(07장 3단계).
 2.  Microsoft 365 관리 센터의 에이전트 관리(Agents)에서 실습 중 Agent Store에 게시한 `da_am`을 제거하거나 차단합니다. 작업 영역을 지우면 함께 지워지는지는 확인하지 못했으므로 직접 확인합니다.
 3.  참가자 작업 영역 `ws-pNNN`을 삭제합니다. 작업 영역 안의 Lakehouse, 파이프라인, Ontology, Graph, Data agent, Eventhouse, Operations agent가 함께 지워집니다. 참가자마다 만든 Connection(`pg_contoso_am_`으로 시작)은 작업 영역과 따로 남으므로 Manage connections and gateways에서 지웁니다.
-4.  원천 DB 서버와 리소스 그룹을 지웁니다([PostgreSQL 원천 DB 정리](postgres/README.md#6-종료-후-정리)).
-5.  Fabric 용량을 일시 중지하거나 삭제합니다. 일시 중지해도 OneLake 저장소 비용은 따로 청구됩니다.
-6.  실습 계정을 삭제하거나 로그인을 막고 M365 Copilot 등 라이선스를 회수합니다. `admin/postgres/out/` 폴더와 참가자에게 나눠 준 접속 정보 파일도 지웁니다.
+4.  관리자 작업 영역에 06장 시연용 Fabric app(App 항목)을 남겨 둘 필요가 없으면 삭제합니다. 앱도 용량의 CU를 씁니다. 같은 앱을 다시 배포하려면 강사 PC의 앱 프로젝트 폴더를 남겨 둡니다.
+5.  원천 DB 서버와 리소스 그룹을 지웁니다([PostgreSQL 원천 DB 정리](postgres/README.md#6-종료-후-정리)).
+6.  Fabric 용량을 일시 중지하거나 삭제합니다. 일시 중지해도 OneLake 저장소 비용은 따로 청구됩니다.
+7.  실습 계정을 삭제하거나 로그인을 막고 M365 Copilot 등 라이선스를 회수합니다. `admin/postgres/out/` 폴더와 참가자에게 나눠 준 접속 정보 파일도 지웁니다.

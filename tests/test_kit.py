@@ -184,6 +184,18 @@ def gold_saves():
     return saves
 
 
+def ops_schemas():
+    """{ops table: [(column, Spark type)]} from the save(...) calls in 01_ingest_validate and 03_risk_event."""
+    schemas = {}
+    for name in ("01_ingest_validate", "03_risk_event"):
+        for node in ast.walk(ast.parse(code_of(name))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "save":
+                table = ast.literal_eval(node.args[0])
+                if table.startswith("ops."):
+                    schemas[table] = [tuple(c.split()) for c in ast.literal_eval(node.args[2]).split(",")]
+    return schemas
+
+
 GOLD_COUNTS = {
     "issuer": len(build_sql.ISSUERS), "security": len(SEC), "fund": len(FUNDS),
     "holding": sum(1 for h in HOLDINGS if h["quantity"]), "limit_rule": len(build_sql.LIMIT_RULES),
@@ -934,6 +946,62 @@ class AssetTests(unittest.TestCase):
     def test_icon_attribution_covers_every_icon(self):
         named = set(re.findall(r"^\|\s*`([\w-]+\.svg)`\s*\|", read("assets/icon-attribution.md"), re.M))
         self.assertEqual(named, {p.name for p in (ROOT / "assets" / "icons").glob("*.svg")})
+
+
+class DashboardTests(unittest.TestCase):
+    """apps/limit-dashboard, the Fabric app shown in chapter 06, reads the ops tables the notebooks write."""
+    connector = ROOT / "apps" / "limit-dashboard" / "rayfin" / "connectors" / "limits"
+    # Spark types each Rayfin field decorator can read
+    readable = {"text": {"string"}, "decimal": {"double"}, "int": {"int", "long"}, "boolean": {"boolean"},
+                "date": {"date", "timestamp"}}
+
+    def test_entities_match_the_ops_tables(self):
+        saved, entities = ops_schemas(), {}
+        for path in sorted(self.connector.glob("*.ts")):
+            text = path.read_text(encoding="utf-8")
+            source = re.search(r"Source\(\{ schema: '(\w+)', table: '(\w+)'", text)
+            if not source:
+                continue
+            table = entities[path.stem] = f"{source[1]}.{source[2]}"
+            self.assertIn(table, saved, path.name)
+            columns = dict(saved[table])
+            fields = re.findall(r"@(\w+)\(\{([^}]*)\}\) (\w+)\?:", text)
+            self.assertTrue(fields, path.name)
+            for kind, options, prop in fields:
+                m = re.search(r"column: '(\w+)'", options)
+                self.assertIn(columns.get(m[1] if m else prop), self.readable[kind], f"{path.name}: {prop}")
+        self.assertEqual(sorted(entities.values()), ["ops.limit_check", "ops.option_eval", "ops.risk_event"])
+        listed = re.search(r"entities: \{ ([^}]*) \}", (self.connector / "schema.ts").read_text(encoding="utf-8"))[1]
+        self.assertEqual(sorted(listed.split(", ")), sorted(entities))
+
+    def test_expected_results_match_the_scenario(self):
+        def summary(snapshot):
+            rows = checks(snapshot)
+            n = {s: sum(1 for r in rows if r["status"] == s) for s in ("초과", "주의")}
+            return f"점검 대상 {len(rows)}건, 초과 {n['초과']}건, 주의 {n['주의']}건"
+
+        def flagged(snapshot):
+            # The order App.tsx shows: breaches first, then by weight relative to the limit
+            rows = sorted((r for r in checks(snapshot) if r["status"] != "정상"),
+                          key=lambda r: (r["status"] != "초과", -r["weight"] / r["limit"]))
+            out = []
+            for r in rows:
+                text = f"{r['fund']} {r['target_name']} {r['weight']:.2f}% / {r['limit']:.2f}% {r['status']}"
+                if r["status"] == "초과":
+                    first = build_sql.first_breach(DATA, r["fund"], r["target_id"])
+                    text += f"(해소 기한 {first + dt.timedelta(days=r['cure_days'])})"
+                out.append(text)
+            return ", ".join(out)
+
+        best = best_option()
+        before, after = snap(), snap([option_trade(best["option_id"])])
+        rows = {r[0]: r[1:] for r in table_rows(read("apps/limit-dashboard/README.md"),
+                                                 "| 영역 | 승인 전(04장까지) | 승인 뒤(05장 이후) |")}
+        self.assertEqual(rows["요약"], [summary(before), summary(after)])
+        self.assertEqual(rows["주의·초과 대상"], [flagged(before), flagged(after)])
+        self.assertIn(f"{best['option_id']} 추천(비용 1순위, {best['est_cost_krw']:,}원)", rows["리밸런싱안 비교"][0])
+        for rel in ("docs/06-code-management.md", "docs/07-finish.md", "admin/README.md"):
+            self.assertIn(summary(after), read(rel), rel)
 
 
 class RecordingFabric:
