@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """참가자별 PostgreSQL 읽기 전용 로그인(pNNN)을 만드는 SQL과 배포용 CSV를 생성합니다(관리자 전용).
 
-    python admin/postgres/create_logins.py --participants p011-p022 --server pg-contoso-am-0001
-    python admin/postgres/create_logins.py --participants p011,p015-p016 --server pg-contoso-am-0001 --force
+    python admin/postgres/create_logins.py --participants p011-p022 --server fabric-psql-server
+    python admin/postgres/create_logins.py --participants p011,p015-p016 --server fabric-psql-server --force
 
 생성 파일(admin/postgres/out/, Git에서 제외):
     logins.sql                참가자 로그인 생성 또는 비밀번호 재설정. 서버 관리자로 contoso_am에 접속해 실행
@@ -66,7 +66,7 @@ def main() -> None:
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--participants", required=True, help="예: p011-p022 또는 p011,p015-p016")
-    parser.add_argument("--server", default="<server-name>", help="서버 이름 또는 FQDN (예: pg-contoso-am-0001)")
+    parser.add_argument("--server", default="<server-name>", help="서버 이름 또는 FQDN (예: fabric-psql-server)")
     parser.add_argument("--database", default="contoso_am")
     parser.add_argument("--out", default=str(HERE / "out"), help="출력 폴더 (기본 admin/postgres/out)")
     parser.add_argument("--force", action="store_true", help="이미 만든 파일을 덮어쓰고 비밀번호를 새로 만듦")

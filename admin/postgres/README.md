@@ -32,14 +32,14 @@
 
 ## 1. 서버와 데이터베이스 만들기
 
-서버 이름은 전 세계에서 고유해야 합니다. 아래 `pg-contoso-am-0001`은 예시이므로 겹치지 않는 이름으로 바꿉니다. 관리자 비밀번호는 참가자에게 알려 주지 않습니다.
+서버 이름은 전 세계에서 고유해야 합니다. 아래 `fabric-psql-server`(리소스 그룹 `MAFabricHandsOn`)는 예시이므로 다른 환경에서는 겹치지 않는 이름으로 바꿉니다. 관리자 비밀번호는 참가자에게 알려 주지 않습니다.
 
 ``` text
 az login --tenant <tenant-id>
-az group create --name rg-contoso-am-workshop --location koreacentral
-az postgres flexible-server create --resource-group rg-contoso-am-workshop --name pg-contoso-am-0001 --location koreacentral --admin-user amadmin --admin-password "<관리자 비밀번호>" --tier Burstable --sku-name Standard_B1ms --storage-type Premium_LRS --storage-size 32 --version 18 --public-access 0.0.0.0
-az postgres flexible-server db create --resource-group rg-contoso-am-workshop --server-name pg-contoso-am-0001 --name contoso_am
-az postgres flexible-server firewall-rule create --resource-group rg-contoso-am-workshop --server-name pg-contoso-am-0001 --name allowadmin --start-ip-address <관리자 공인 IP>
+az group create --name MAFabricHandsOn --location koreacentral
+az postgres flexible-server create --resource-group MAFabricHandsOn --name fabric-psql-server --location koreacentral --admin-user amadmin --admin-password "<관리자 비밀번호>" --tier Burstable --sku-name Standard_B1ms --storage-type Premium_LRS --storage-size 32 --version 18 --public-access 0.0.0.0
+az postgres flexible-server db create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name contoso_am
+az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name allowadmin --start-ip-address <관리자 공인 IP>
 ```
 
 참가자가 4명 이상이면 `--sku-name Standard_B2s`로 만듭니다. Azure Portal에서 만들 때 Compute + storage의 Burstable이 비활성화되어 있으면 Storage type을 Premium SSD v2에서 Premium SSD로 바꾸고 High availability를 끈 뒤 다시 고릅니다. Premium SSD v2로는 Burstable 서버를 새로 만들 수 없고, 고가용성은 General Purpose와 Memory Optimized에서만 지원됩니다([Premium SSD v2 제한](https://learn.microsoft.com/en-us/azure/postgresql/compute-storage/concepts-storage-premium-ssd-v2)). `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
@@ -51,8 +51,8 @@ az postgres flexible-server firewall-rule create --resource-group rg-contoso-am-
 서버 관리자 계정으로 `contoso_am`에 접속해 두 파일을 순서대로 실행합니다. Azure PostgreSQL은 기본적으로 암호화 연결만 받으므로 `sslmode=require`를 붙입니다.
 
 ``` text
-psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/01_schema.sql
-psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/02_data.sql
+psql "host=fabric-psql-server.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/01_schema.sql
+psql "host=fabric-psql-server.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/02_data.sql
 ```
 
 `01_schema.sql`은 `am` 스키마와 테이블 10개, `am_reader` 역할과 읽기 권한을 만듭니다. 테이블을 지우고 다시 만들기 때문에 여러 번 실행해도 됩니다. `02_data.sql`은 가상 데이터를 넣습니다.
@@ -75,8 +75,8 @@ psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=conto
 참가자 ID와 같은 이름의 읽기 전용 로그인을 만듭니다. 서버 이름을 넣으면 배포용 CSV에 접속 주소가 함께 들어갑니다.
 
 ``` text
-python admin/postgres/create_logins.py --participants p011-p022 --server pg-contoso-am-0001
-psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/out/logins.sql
+python admin/postgres/create_logins.py --participants p011-p022 --server fabric-psql-server
+psql "host=fabric-psql-server.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/out/logins.sql
 ```
 
 `admin/postgres/out/`에 세 파일이 생깁니다. 이 폴더는 Git에서 제외되어 있습니다.
@@ -94,7 +94,7 @@ psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=conto
 1.  참가자 로그인 하나(예: `p011`)로 접속해 확인 쿼리를 실행합니다.
 
     ``` text
-    psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=p011 sslmode=require" -f admin/postgres/03_check.sql
+    psql "host=fabric-psql-server.postgres.database.azure.com port=5432 dbname=contoso_am user=p011 sslmode=require" -f admin/postgres/03_check.sql
     ```
 
     확인할 결과: 첫 결과에 10개 테이블이 나오고 `result`가 모두 `OK`(`actual_rows`와 `expected_rows`가 같음)입니다. 마지막 결과의 `login`은 접속한 참가자 로그인이고 `can_write`는 `f`(false)입니다.
@@ -106,8 +106,8 @@ Fabric 파이프라인이 Azure 서비스 허용 규칙으로 접속되는지는
 - 실습 시간에만 전체 허용 임시 규칙을 만들고, 끝나면 바로 지웁니다. 가상 데이터와 읽기 전용 로그인이라서 위험은 작지만 비밀번호가 유출되지 않게 관리합니다.
 
     ``` text
-    az postgres flexible-server firewall-rule create --resource-group rg-contoso-am-workshop --server-name pg-contoso-am-0001 --name allowall-temp --start-ip-address 0.0.0.0 --end-ip-address 255.255.255.255
-    az postgres flexible-server firewall-rule delete --resource-group rg-contoso-am-workshop --server-name pg-contoso-am-0001 --name allowall-temp --yes
+    az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-psql-server --name allowall-temp --start-ip-address 0.0.0.0 --end-ip-address 255.255.255.255
+    az postgres flexible-server firewall-rule delete --resource-group MAFabricHandsOn --server-name fabric-psql-server --name allowall-temp --yes
     ```
 
 - 공용 접속을 열 수 없는 환경이면 VNet 데이터 게이트웨이나 온프레미스 데이터 게이트웨이로 접속합니다. 이 구성은 이 교재 범위 밖이며 01장 이론 정리에서 선택지로만 소개합니다.
@@ -134,15 +134,15 @@ python admin/postgres/build_sql.py --check
 실습이 끝나면 서버를 삭제합니다. 리소스 그룹을 실습 전용으로 만들었다면 그룹째 지웁니다.
 
 ``` text
-az postgres flexible-server delete --resource-group rg-contoso-am-workshop --name pg-contoso-am-0001 --yes
-az group delete --name rg-contoso-am-workshop --yes
+az postgres flexible-server delete --resource-group MAFabricHandsOn --name fabric-psql-server --yes
+az group delete --name MAFabricHandsOn --yes
 ```
 
 다음 실습까지 서버를 남겨 둘 때는 `out/drop_logins.sql`로 참가자 로그인을 지우고, 임시 방화벽 규칙을 지운 뒤 서버를 중지합니다. 중지한 서버는 7일이 지나면 자동으로 다시 시작되어 과금되므로, 오래 쓰지 않을 서버는 삭제합니다.
 
 ``` text
-psql "host=pg-contoso-am-0001.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/out/drop_logins.sql
-az postgres flexible-server stop --resource-group rg-contoso-am-workshop --name pg-contoso-am-0001
+psql "host=fabric-psql-server.postgres.database.azure.com port=5432 dbname=contoso_am user=amadmin sslmode=require" -f admin/postgres/out/drop_logins.sql
+az postgres flexible-server stop --resource-group MAFabricHandsOn --name fabric-psql-server
 ```
 
 배포한 `participant-logins.csv`와 `logins.sql`은 실습 후 삭제합니다.

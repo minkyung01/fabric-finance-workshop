@@ -70,7 +70,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Publish to Agent Store로 
 - 참가자 번호와 같은 이름의 읽기 전용 로그인을 만듭니다. `admin/postgres/out/participant-logins.csv`의 접속 정보는 참가자마다 따로 전달하고, 화면 공유나 단체 채팅에 올리지 않습니다.
 
     ``` text
-    python admin/postgres/create_logins.py --participants p011-p022 --server pg-contoso-am-0001
+    python admin/postgres/create_logins.py --participants p011-p022 --server fabric-psql-server
     ```
 
 - 리허설 때 참가자 로그인 하나로 관리자 작업 영역에서 01장의 Connection 생성과 Copy 실행까지 해 봅니다.
