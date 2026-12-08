@@ -170,7 +170,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 05(제안) | `ops.option_eval` 5행, 실행 가능한 안의 순위 S4 1, S5 2. `ops.risk_event` 1행: `LIM-BDST01-20261113` open, OPT-S4. KQL `LimitRiskEvent`에 open 1행(`exposure_pct` 4.29, `limit_pct` 3.0, OPT-S4, 3480000, `expected_exposure_pct` 2.84). `03_risk_event` 실행 5–10분 뒤 Teams 카드 도착 |
 | 05(승인 후) | `nb_apply_decision` 3–5분. `Contoso 단기채권 펀드 실질 차주 Tailspin건설: 2.84% / 한도 3.00% → 주의`, `Alpine제삼차 PF-ABSTB: 남은 수량 0(액면 1만 원 단위)`, 이벤트 resolved. KQL에 open·approved·resolved 3행(`exposure_pct` 4.29, 4.29, 2.84). `ops.trade_log` 1행: `TRD-LIM-BDST01-20261113`, OPT-S4, SEC-8031, 58,400(액면 1만 원 단위), 3,480,000원, approved_by `<에이전트를 만든 사람> (Teams 승인)`, source `Operations agent`. `gold.holding` 20행, `ops.limit_check` 34행, 주의 3행(BDST01 Wingtip건설 4.65, MXBL01 Tailspin건설 2.86, BDST01 Tailspin건설 2.84). BDST01 자산총액 39,997,380,505원 → 39,993,900,505원, 현금·기타 27,980,199,594원 → 28,556,700,506원 |
 | 06(시연) | 관리자 작업 영역의 Fabric app 대시보드가 열림. 05장 승인 뒤: 기준일 2026-11-13, 점검 대상 34건, 초과 0건, 주의 3건, 이벤트 `LIM-BDST01-20261113` 해소됨. 승인 전(초기화 뒤): 35건, 초과 1건(BDST01 Tailspin건설 4.29% / 3.00%, 해소 기한 2026-11-20), 주의 2건, 이벤트 열림. 리밸런싱안은 두 경우 모두 OPT-S4 추천(3,480,000원), OPT-S5 가능(7,604,000원). 작업 영역 구성원이 아니고 앱 실행 권한(Run and interact)만 받은 계정으로 열어도 데이터가 보임 |
-| 07 | 다시 물은 답 중 Q2·Q5·Q6이 바뀜. Q2 주의 3건(BDST01 Wingtip건설 4.65%, MXBL01 Tailspin건설 2.86%, BDST01 Tailspin건설 2.84%). Q5 `MXBL01 2.86% 주의, BDST01 2.84% 주의, BDCP01 2.17%`. Q6 `BDST01: 한도 초과가 없어 리밸런싱이 필요 없음`. Graph 새로 고침 뒤 GQL 쿼리 2의 BDST01 약 2.84 |
+| 07 | 다시 물은 답 중 Q2·Q5·Q6이 바뀜. Q2 주의 3건(BDST01 Wingtip건설 4.65%, MXBL01 Tailspin건설 2.86%, BDST01 Tailspin건설 2.84%). Q5 `MXBL01 2.86% 주의, BDST01 2.84% 주의, BDCP01 2.17%`. Q6 `BDST01: 한도 초과가 없어 리밸런싱이 필요 없음`(리허설에서 결론 뒤에 OPT-S1 0원을 '가장 싼 안'으로 덧붙이기도 함). Graph 새로 고침 뒤 GQL 쿼리 2의 BDST01 약 2.84 |
 
 리허설에서 함께 정해 둘 운영 기준입니다.
 
@@ -208,7 +208,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 04 | M365 Copilot(Teams) 답변 |
 | 05 | Teams 승인 카드, Confirm, Monitor, Stop |
 | 06 | App 항목의 Share 화면 |
-| 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
+| 07 | 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
 ## 6. 반복 실습과 초기화
 

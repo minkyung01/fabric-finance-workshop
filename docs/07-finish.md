@@ -57,6 +57,16 @@ PostgreSQL 원천을 파이프라인으로 적재·검증하고, Ontology와 Gra
 
     확인할 결과: 답의 대상·수치·결론이 표의 승인 뒤 정답과 같습니다. BDST01의 Tailspin건설 2.84%는 한도 3% 이하지만 한도의 90%(2.7%) 이상이라 정상이 아니라 주의입니다. Q5에서 한도를 넘은 펀드가 없으면 종목별 내역은 없어도 됩니다. Data agent는 Ontology를 문맥으로만 쓰고 질문할 때마다 `lh_am`의 `gold` 테이블을 조회하므로, 다시 게시하지 않아도 바뀐 데이터로 답합니다. M365 Copilot에 게시한 같은 에이전트도 같은 답을 하므로, 라이선스가 있는 환경에서는 M365 Copilot의 새 채팅에서 물어도 됩니다.
 
+    Q6은 "초과가 없어 필수 리밸런싱안이 없다"는 결론이 맞으면 정답입니다. 리허설에서는 결론 뒤에 "그래도 비용이 가장 낮은 안"으로 OPT-S1(0원)을 덧붙이기도 했습니다. 초과가 없으니 OPT-S1의 해소 기한 문제도 따질 필요가 없어진 것이라 틀린 답은 아니지만, 승인 전처럼 OPT-S4를 추천하면 앞 대화나 승인 전 데이터를 쓴 것입니다.
+
+    리허설에서 Fabric `da_am`에 다시 물은 답입니다. 빨간 상자로 표시한 결론과 수치를 표의 승인 뒤 정답과 비교합니다.
+
+    <img src="../assets/screenshots/d07-q2-after.png" width="1000" alt="승인 뒤 Q2 답. 빨간 상자로 표시한 초과 0건, 주의 3건(BDST01 Tailspin건설 2.8362%, BDST01 Wingtip건설 4.6528%, MXBL01 Tailspin건설 2.8603%)" />
+
+    <img src="../assets/screenshots/d07-q5-after.png" width="1000" alt="승인 뒤 Q5 답. 빨간 상자로 표시한 한도 초과 펀드 없음과 BDST01 2.8362%, BDCP01 2.1674%, MXBL01 2.8603%" />
+
+    <img src="../assets/screenshots/d07-q6-after.png" width="1000" alt="승인 뒤 Q6 답. 빨간 상자로 표시한 BDST01 한도 초과 없음 결론과 덧붙인 OPT-S1 0원 안" />
+
 3.  (선택) 작업 영역에서 `ont_am_graph`로 시작하는 Graph model을 열고 [03장 7단계](03-ontology-graph.md#7-gql로-실질-차주-노출-탐색)의 두 번째 GQL을 다시 실행합니다.
 
     확인할 결과: 3행이 나오고 맨 위 행이 `MXBL01` 약 2.86입니다. 이어서 `BDST01` 약 2.84, `BDCP01` 약 2.17이며 3%를 넘는 행이 없습니다. 첫 번째 GQL을 다시 실행하면 Alpine제일차 PF-ABCP(약 1.90)와 Tailspin건설 제7회 무보증사채(약 0.93) 2행만 나옵니다. 전량 매도한 Alpine제삼차 PF-ABSTB는 `gold.holding`에서 빠졌기 때문입니다. BDST01이 여전히 약 4.29이면 Graph 새로 고침이 아직 끝나지 않은 것입니다(Troubleshooting 참고).
