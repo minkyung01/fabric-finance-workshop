@@ -207,7 +207,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 03 | Ontology Get started |
 | 04 | M365 Copilot(Teams) 답변 |
 | 05 | Teams 승인 카드, Confirm, Monitor, Stop |
-| 06 | `rayfin up` 결과, App 항목의 Share 화면 |
+| 06 | App 항목의 Share 화면 |
 | 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
 ## 6. 반복 실습과 초기화
