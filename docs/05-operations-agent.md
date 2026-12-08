@@ -175,11 +175,15 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 1.  Agent setup의 Generate playbook을 누릅니다(2–3분).
 
-    예상 결과: 오른쪽 Agent playbook의 Business term glossary에 `LimitRiskEvent`를 읽는 Class가 하나 있고, 이벤트 ID·시간·상태·추천안 ID 속성이 `LimitRiskEvent`의 열(`event_id`, `status_time`, `event_status`, `recommended_option_id` 등)과 연결되어 있습니다. Class와 속성 이름은 생성할 때마다 다를 수 있습니다.
+    예상 결과: 오른쪽 Agent playbook의 Business term glossary에 `LimitRiskEvent`를 읽는 Class가 하나 있고, 이벤트 ID·시간·상태·추천안 ID 속성이 `LimitRiskEvent`의 열(`event_id`, `status_time`, `event_status`, `recommended_option_id` 등)과 연결되어 있습니다. Class와 속성 이름은 생성할 때마다 다를 수 있습니다. 생성하는 동안 오른쪽에 Generating playbook...이 보입니다.
+
+    <img src="../assets/screenshots/d05-playbook.png" width="700" alt="Agent playbook의 Business term glossary. 빨간 상자로 표시한 Class LimitRiskEventStatusEvent 아래 Id, Timestamp, EventStatusText, EventId 속성이 LimitRiskEvent의 event_id, status_time, event_status 열과 연결되어 있습니다." />
 
 2.  Agent playbook을 아래로 내려 Rules의 규칙을 펼칩니다.
 
-    확인할 기준: KQL 쿼리의 조회 시간은 `status_time`, 객체 ID는 `event_id`여야 하며, 같은 이벤트의 최신 상태를 평가해야 합니다(예: `summarize arg_max(status_time, *) by event_id`). 조건은 `event_status`가 `open`으로 바뀔 때입니다(`Becomes`, 화면에 따라 `Changes To`). 숫자 플래그를 0/1로 계산하고 Crosses above 0.5를 쓰는 동등한 전환 조건도 됩니다. `Is`·`Is above`처럼 값이 조건을 만족하는 동안 매번 충족되는 상태 조건은 같은 이벤트로 알림을 반복할 수 있습니다. 규칙 설명에 Teams 알림과 `ApplyRebalanceOption` 제안이 있는지도 봅니다.
+    확인할 기준: KQL 쿼리의 조회 시간은 `status_time`, 객체 ID는 `event_id`여야 하며, 같은 이벤트의 최신 상태를 평가해야 합니다(예: `summarize arg_max(status_time, *) by event_id`). 조건은 `event_status`가 `open`으로 바뀔 때입니다(리허설 화면에서는 `Changes To`, 화면에 따라 `Becomes`). 숫자 플래그를 0/1로 계산하고 Crosses above 0.5를 쓰는 동등한 전환 조건도 됩니다. `Is`·`Is above`처럼 값이 조건을 만족하는 동안 매번 충족되는 상태 조건은 같은 이벤트로 알림을 반복할 수 있습니다. 규칙 설명에 Teams 알림과 `ApplyRebalanceOption` 제안이 있는지도 봅니다.
+
+    <img src="../assets/screenshots/d05-rule.png" width="700" alt="Rules의 규칙 예. 빨간 상자로 표시한 규칙 설명에 Teams 알림과 ApplyRebalanceOption 실행이 있고, KQL 쿼리에 summarize arg_max(status_time, *) by event_id와 event_status == open 필터가 있으며, 조건은 EventStatusText Changes To open입니다." />
 
 3.  저장 아이콘을 누릅니다.
 
@@ -187,7 +191,9 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 ## 5. 에이전트를 시작하고 위험 이벤트 보내기
 
-1.  도구 모음의 Start를 누릅니다. Start가 비활성이 되고 Stop을 누를 수 있게 되면 감시가 시작된 것입니다. 다음 Notebook은 Start 뒤에 실행합니다.
+1.  도구 모음의 Start를 누릅니다. 오른쪽 위에 Agent started successfully가 보이고, Start가 비활성이 되고 Stop을 누를 수 있게 되면 감시가 시작된 것입니다. 다음 Notebook은 Start 뒤에 실행합니다.
+
+    <img src="../assets/screenshots/d05-started.png" width="1000" alt="oa_am 도구 모음. Start가 비활성이고 빨간 상자로 표시한 Stop을 누를 수 있으며, 오른쪽 위에 빨간 상자로 표시한 Agent started successfully 알림이 있습니다." />
 
 2.  작업 영역에서 `03_risk_event`를 열고, [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결한 뒤 도구 모음의 Run all을 누릅니다. 세션 시작을 포함해 약 2–3분 걸립니다. 승인하기 전까지 이 Notebook은 한 번만 실행합니다. 실행할 때마다 Eventhouse에 같은 이벤트의 `open` 행이 하나씩 더 쌓이기 때문입니다.
 
@@ -236,6 +242,8 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
     ```
 
 예상 결과: 1행. `LIM-BDST01-20261113`, `open`, `BDST01`, `Tailspin건설`, `4.29`, `3`, `OPT-S4`, `3480000`
+
+<img src="../assets/screenshots/d05-kql-open.png" width="1000" alt="eh_am_queryset에서 쿼리를 실행한 결과. 빨간 상자로 표시한 1행에 LIM-BDST01-20261113, open, BDST01, Tailspin건설, 4.29, 3, OPT-S4, 3,480,000이 있습니다." />
 
 ## 6. Teams 제안 확인
 
