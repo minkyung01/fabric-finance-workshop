@@ -137,7 +137,11 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
     <img src="../assets/screenshots/d03-holding-config.png" width="1000" alt="Holding 엔터티 타입의 Configure 화면. 빨간 상자로 표시한 Configure 탭과 Entity type key holding_id가 있고, Properties 표의 Data source 열에 빨간 상자로 표시한 holding.base_date, holding.fund_code, holding.sec_id 같은 테이블.열 바인딩이 보입니다. 오른쪽에는 Security와 Fund로 이어진 관계 그림이 있습니다." />
 
-    같은 방법으로 `Security`를 열어 `sec_class`, `guarantor_id`, `support_type` 속성이 있는지 봅니다. Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
+    같은 방법으로 `Security`를 열어 Entity type key가 `sec_id`인지, 속성 목록을 내려 보며 `sec_class`, `guarantor_id`, `support_type` 속성이 있는지 봅니다.
+
+    <img src="../assets/screenshots/d03-security-config.png" width="1000" alt="Security 엔터티 타입의 Configure 화면. 빨간 상자로 표시한 Entity type key sec_id와, Properties 표에서 빨간 상자로 표시한 guarantor_id 속성(String, security.guarantor_id)이 보입니다." />
+
+    Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
 2.  리본의 Ontology agent를 눌러 에이전트 창을 엽니다. 스위치를 Plan으로 두고 아래 질문을 보냅니다. Plan에서는 데이터를 조회만 하고 바꾸지 않습니다.
 
     ``` text
@@ -148,7 +152,9 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
     4. 펀드 BDST01이 가진 ISIN QZ6700811017 종목 Holding의 holding_id, quantity, weight_pct
     ```
 
-확인할 결과: 에이전트가 Lakehouse에 SQL을 실행하고 결과를 보여 줍니다. 값은 에이전트가 지어낸 것이 아니라 바인딩된 원본 테이블에서 읽은 데이터입니다.
+확인할 결과: 에이전트가 Reasoning 단계를 거쳐 Lakehouse에 쿼리를 실행하고 결과와 실행한 쿼리를 보여 줍니다. 쿼리는 `evaluate sql_request(...)`로 SQL을 감싼 KQL 형태로 나올 수 있습니다. 값은 에이전트가 지어낸 것이 아니라 바인딩된 원본 테이블에서 읽은 데이터입니다. 답의 형식은 매번 다를 수 있지만 값은 아래와 같아야 합니다.
+
+<img src="../assets/screenshots/d03-agent-query-result.png" width="1000" alt="Ontology Agent 창의 답. 빨간 상자로 표시한 결과에 인스턴스 수 Fund 3, Holding 21, Security 12, A900310과 QZ7900310008이 같은 Security SEC-3011 Tailspin건설 보통주, guarantor_id가 있는 Security 3건, BDST01의 SEC-8011 Holding(quantity 76300, weight_pct 1.9012)이 보이고, 아래에 빨간 상자로 표시한 실행한 쿼리는 아래와 같습니다 문구와 쿼리가 있습니다." />
 
 ``` text
 1. Fund 3개, Holding 21개, Security 12개
