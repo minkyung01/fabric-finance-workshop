@@ -310,6 +310,10 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
     LIM-BDST01-20261113: LimitRiskEvent에 resolved 추가
     ```
 
+    <img src="../assets/screenshots/d05-apply-output.png" width="1000" alt="nb_apply_decision 마지막 셀 출력. 빨간 상자로 표시한 세 줄에 Tailspin건설 2.84% 주의, Alpine제삼차 PF-ABSTB 남은 수량 0, resolved 추가가 있고, 아래 표에 open, approved, resolved 3행이 있습니다." />
+
+    Notebook을 직접 실행했다면 같은 출력이 Notebook 마지막 셀 아래에 바로 보입니다.
+
     Alpine제삼차 PF-ABSTB 58,400(액면 1만 원 단위)을 모두 판 것으로 반영되어, 실질 차주 Tailspin건설 합산이 4.29%에서 2.84%로 내려왔습니다. 한도 3% 이하라 초과는 아니지만 한도의 90%(2.7%) 이상이라 주의입니다. 전량 매도한 종목은 `gold.holding`에서 빠집니다. 줄 아래에는 같은 이벤트의 상태 이력 표가 나옵니다. 비슷한 시각에 `ont_am_graph_…`의 새로 고침 기록이 생길 수 있습니다. 승인 반영 Notebook은 Graph 새로 고침을 요청만 하고 기다리지 않으므로, Graph로 다시 탐색하기 전에는 Monitor에서 새로 고침이 끝났는지 확인합니다.
 
 4.  `eh_am_queryset`에서 아래 쿼리를 실행합니다.
@@ -319,6 +323,8 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
     | project status_time, event_id, event_status, target_name, exposure_pct, limit_pct, recommended_option_id
     | order by status_time asc
     ```
+
+    <img src="../assets/screenshots/d05-kql-3rows.png" width="1000" alt="eh_am_queryset에서 쿼리를 실행한 결과. 빨간 상자로 표시한 3행이 open 4.29, approved 4.29, resolved 2.84 순서로 있고 모두 Tailspin건설, 한도 3, OPT-S4입니다." />
 
     예상 결과: 같은 `LIM-BDST01-20261113`의 3행이 시간 순서로 있습니다. 세 행 모두 `target_name`은 `Tailspin건설`, `limit_pct`는 `3`, `recommended_option_id`는 `OPT-S4`입니다.
 
@@ -352,6 +358,10 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 확인할 결과: Result: 1은 체결 기록 1행입니다. `TRD-LIM-BDST01-20261113`, `OPT-S4`, `BDST01`, `SEC-8031`, 매도 수량 `58400`, 비용 `3480000`, 승인자 `<에이전트를 만든 계정> (Teams 승인)`, 출처 `Operations agent`를 확인합니다. Result: 2는 BDST01의 보유 종목 7행이고(승인 전 8행), Alpine제삼차 PF-ABSTB 행(`BDST01|SEC-8031`)이 없습니다. Result: 3은 2행으로 실질 차주 Wingtip건설 `4.65`(한도 5)와 실질 차주 Tailspin건설 `2.84`(한도 3)가 모두 주의이고 초과는 없습니다.
 
+<img src="../assets/screenshots/d05-sql-trade.png" width="1000" alt="Result: 1. 빨간 상자로 표시한 체결 기록 1행에 TRD-LIM-BDST01-20261113, OPT-S4, BDST01, SEC-8031, 58400, 3480000, 승인자, Operations agent가 있습니다." />
+
+<img src="../assets/screenshots/d05-sql-limit.png" width="1000" alt="Result: 3. 빨간 상자로 표시한 2행에 실질 차주 Wingtip건설 4.65 한도 5 주의, 실질 차주 Tailspin건설 2.84 한도 3 주의가 있습니다." />
+
 승인 전후를 정리하면 다음과 같습니다.
 
 | 항목 | 승인 전 | 승인 뒤 |
@@ -374,7 +384,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 ## 이 장의 완료 기준
 
 - `oa_am`의 `ApplyRebalanceOption`이 Action connected이고, Teams에서 BDST01의 실질 차주 Tailspin건설 한도 초과와 추천 리밸런싱안 `OPT-S4`의 제안을 받았습니다.
-- 근거를 `ops.option_eval`과 대조한 뒤 Teams에서 `OPT-S4`를 승인했고 `nb_apply_decision`이 Succeeded입니다.
+- 근거를 `ops.option_eval`과 대조한 뒤 Teams에서 `OPT-S4`를 승인했고 `nb_apply_decision`이 Succeeded입니다. Teams 라이선스가 없으면 `nb_apply_decision`을 직접 실행해 성공했습니다.
 - `LimitRiskEvent`에 `open` → `approved` → `resolved` 이력이 있습니다.
 - `ops.trade_log`에 체결 기록 1행이 있고, `gold.holding`에서 BDST01의 Alpine제삼차 PF-ABSTB가 빠졌으며, `ops.limit_check`에서 BDST01의 실질 차주 Tailspin건설이 2.84%(주의)이고 초과가 없습니다.
 - `oa_am`이 Stop 상태입니다.
