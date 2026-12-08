@@ -2,7 +2,7 @@
 
 [목차](../README.md) \| 이전: [02. Notebook 검증과 파이프라인 운영](02-notebook-operations.md) \| 다음: [04. Data agent와 M365 Copilot](04-data-agent-m365.md)
 
-02장의 Gold 테이블에는 데이터만 있습니다. “BDST01은 Tailspin건설에 실제로 얼마나 노출됐나?”에 답하려면 데이터 사이의 관계와 업무 규칙을 알아야 합니다. 펀드 → 보유 종목 → 종목 → 발행사·신용보강 제공자로 이어지는 관계, SPC Alpine제일차가 발행한 PF-ABCP의 상환을 Tailspin건설이 책임진다는 신용보강 약정(신용심사 원장), 운용시스템 코드 `A900310`과 ISIN `QZ7900310008`이 같은 종목이라는 사실, 실질 차주 한도를 판정하는 기준이 그것입니다. 이 장에서는 이것을 Ontology로 정의하고 Graph에 적재해 관계를 경로로 탐색합니다.
+02장의 Gold 테이블에는 데이터만 있습니다. “BDST01은 Tailspin건설에 실제로 얼마나 노출됐나?”에 답하려면 데이터 사이의 관계와 업무 규칙을 알아야 합니다. 필요한 것은 펀드 → 보유 종목 → 종목 → 발행사·신용보강 제공자로 이어지는 관계, SPC Alpine제일차가 발행한 PF-ABCP의 상환을 Tailspin건설이 책임진다는 신용보강 약정(신용심사 원장), 운용시스템 코드 `A900310`과 ISIN `QZ7900310008`이 같은 종목이라는 사실, 그리고 실질 차주 한도를 판정하는 기준입니다. 이 장에서는 이 관계와 규칙을 Ontology로 정의하고 Graph에 적재해 관계를 경로로 탐색합니다.
 
 Ontology 만들기 → Ontology agent로 초안 만들기(Plan) → 미리 보기와 적용(Act) → 업무 규칙 추가 → 바인딩과 데이터 확인 → Graph 적재 → GQL로 실질 차주 노출 탐색 순서로 진행합니다. 실습 약 26분입니다.
 
@@ -71,7 +71,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 <img src="../assets/screenshots/d03-plan-summary.png" width="605" alt="Ontology Agent 창의 Plan 미리보기 요약. 엔터티 6개(Fund, Holding, Security, Issuer, LimitRule, RebalanceOption)와 원본 gold 테이블, 관계 6개와 방향이 나오고, 아래에 접힌 근거 요약·모델링 결정·검증 결과·남은 점과 빨간 상자로 표시한 Preview ontology 버튼이 있습니다." />
 
-위 두 표와 키·연결 열·방향이 같은지 대조합니다. 이름은 조금 다를 수 있습니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공으로 바꿔 읽지 않습니다.
+위 두 표와 키·연결 열·방향이 같은지 대조합니다. 이름은 조금 다를 수 있습니다. 특히 `Security_guaranteedBy_Issuer`의 출발 열이 `issuer_id`가 아니라 `guarantor_id`인지 봅니다. `guarantor_id`에 빈 값이 많다는 경고가 나와도, 신용보강 약정은 PF 유동화증권 3종목에만 있으므로 정상입니다. 샘플 행에서 값이 맞는 것과 전체 데이터의 키 유일성이 확인된 것은 다릅니다. 에이전트가 미실행이라고 표시한 검증을 성공한 것으로 보지 않습니다.
 
 ## 3. 미리 보기와 적용
 
@@ -127,7 +127,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 <img src="../assets/screenshots/d03-rules-list.png" width="1000" alt="Business rules 목록. 빨간 상자로 표시한 규칙 3개(동일종목 투자 한도, 리밸런싱안 선택, 실질 차주 합산 한도)와 각 규칙의 Linked ontology elements가 보이고, 오른쪽 위에 빨간 상자로 표시한 New rule 버튼이 있습니다." />
 
- 규칙은 지우면 되돌릴 수 없으므로 고칠 때는 규칙을 열어 수정한 뒤 Save를 누릅니다.
+규칙은 지우면 되돌릴 수 없으므로 고칠 때는 규칙을 열어 수정한 뒤 Save를 누릅니다.
 
 ## 5. 바인딩과 데이터 확인
 
@@ -141,7 +141,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
     <img src="../assets/screenshots/d03-security-config.png" width="1000" alt="Security 엔터티 타입의 Configure 화면. 빨간 상자로 표시한 Entity type key sec_id와, Properties 표에서 빨간 상자로 표시한 guarantor_id 속성(String, security.guarantor_id)이 보입니다." />
 
-    Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
+    Relationship Types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
 2.  리본의 Ontology agent를 눌러 에이전트 창을 엽니다. 스위치를 Plan으로 두고 아래 질문을 보냅니다. Plan에서는 데이터를 조회만 하고 바꾸지 않습니다.
 
     ``` text
@@ -225,7 +225,7 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
 5.  오른쪽 위 알림에 Creating graph model(몇 분 걸릴 수 있음)이 뜹니다. 끝날 때까지 기다립니다. 이 실습 데이터는 노드 55개·에지 67개로 작지만, Graph model을 처음 만들고 적재하므로 10분 넘게 걸릴 수도 있습니다.
 
-확인할 결과: 작업 영역 목록에서 `ont_am` 아래에 `ont_am_graph_`로 시작하는 Graph model이 보입니다. 열면 Data load completed와 The graph is successfully backed by the ontology. Data load complete.가 표시되고, 왼쪽 Components 창에 Nodes (6)과 Edges가 보입니다. Edges에는 `Holding_of_Security`, `Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`가 있어야 합니다. `Fund_has_Holding`은 빠질 수 있습니다(리허설에서 Edges 5개). Graph model은 Ontology가 관리하는 항목이므로 직접 이름을 바꾸거나 지우지 않습니다. 02장 Notebook의 마지막 단계는 이 이름으로 Graph model을 찾아 새로 고침을 요청합니다.
+확인할 결과: 작업 영역 목록에서 `ont_am` 아래에 `ont_am_graph_`로 시작하는 Graph model이 보입니다. 열면 Data load completed와 The graph is successfully backed by the ontology. Data load complete.가 표시되고, 왼쪽 Components 창에 Nodes (6)과 Edges가 보입니다. Edges에는 `Holding_of_Security`, `Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`가 있어야 합니다. `Fund_has_Holding`은 빠질 수 있습니다(이때 Edges는 5개). Graph model은 Ontology가 관리하는 항목이므로 직접 이름을 바꾸거나 지우지 않습니다. 02장 Notebook의 마지막 단계는 이 이름으로 Graph model을 찾아 새로 고침을 요청합니다.
 
 노드 55개는 인스턴스 수(Fund 3, Holding 21, Security 12, Issuer 10, LimitRule 4, RebalanceOption 5)의 합입니다. 에지는 관계 6개가 모두 적재되면 67개이고, `Fund_has_Holding`이 빠지면 46개입니다. 신용보강 관계(`Security_guaranteedBy_Issuer`) 에지는 3개입니다.
 
@@ -264,7 +264,7 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
     <img src="../assets/screenshots/d03-gql-query1.png" width="1000" alt="쿼리셋 Code editor에 GQL 쿼리 1을 입력하고 실행한 화면. 빨간 상자로 표시한 결과에 SEC-8011 Alpine제일차 PF-ABCP 1.9012, SEC-8031 Alpine제삼차 PF-ABSTB 1.45, SEC-3012 Tailspin건설 제7회 무보증사채 0.9347 세 행이 나옵니다." />
 
-    위 두 PF 유동화증권은 발행사가 SPC이고, 신용보강 관계(`Security_guaranteedBy_Issuer`)로 Tailspin건설에 이어집니다. 사채는 발행 관계(`Security_issuedBy_Issuer`)로 이어집니다. BDST01이 가진 Alpine제이차 PF-ABCP(2.40%)는 이름이 비슷하지만 발행사는 Alpine제이차, 신용보강 제공자는 Wingtip건설이라 나오지 않습니다. 발행 관계만 따라가면 사채 0.93%만 보입니다. 운용시스템처럼 발행사 기준으로만 보면 한도 안으로 보이는 이유입니다. `sec_class` 조건은 주식을 뺍니다. BDST01에는 주식이 없지만, MXBL01은 Tailspin건설 보통주를 갖고 있어 다음 쿼리에서 차이가 납니다.
+    위 두 PF 유동화증권은 발행사가 SPC이고, 신용보강 관계(`Security_guaranteedBy_Issuer`)로 Tailspin건설에 이어집니다. 사채는 발행 관계(`Security_issuedBy_Issuer`)로 이어집니다. BDST01이 가진 Alpine제이차 PF-ABCP(2.40%)는 이름이 비슷하지만 발행사는 Alpine제이차, 신용보강 제공자는 Wingtip건설이라 나오지 않습니다. 발행 관계만 따라가면 사채 0.93%만 보입니다. 운용시스템처럼 발행사 기준으로만 보면 한도 안으로 보이는 것은 이 때문입니다. `sec_class` 조건은 주식을 뺍니다. BDST01에는 주식이 없지만, MXBL01은 Tailspin건설 보통주를 갖고 있어 다음 쿼리에서 차이가 납니다.
 
 4.  아래 GQL로 바꿔 Run query를 누릅니다. 쿼리 1을 남겨 두려면 Queries 창의 +로 새 쿼리를 추가해 붙여 넣습니다. 쿼리 1에서 펀드 조건(`h.fund_code = 'BDST01'`)을 빼고, 펀드별로 묶어 Tailspin건설이 실질 차주인 채무증권의 비중을 합칩니다.
 

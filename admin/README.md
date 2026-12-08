@@ -19,9 +19,9 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 
 | 리소스 | 값 |
 |---|---|
-| Fabric 용량 | 유료 F SKU. F8 이상을 권장하고 최소 F2입니다. 공식 문서는 Operations agent를 평가판(Trial) 용량, East US 지역, 고객 관리형 키(CMK)를 쓰는 작업 영역에서 쓸 수 없다고 안내합니다. 리허설(Korea Central 평가판 용량)에서는 Operations agent 만들기, 지식·액션 추가까지 됐지만 Start 뒤 감시·알림은 Teams가 없어 확인하지 못했으므로 본 실습은 유료 F SKU로 진행합니다. Spark는 1 CU당 2 vCore를 쓰므로 F2는 4 vCore(버스트 20), F8은 16 vCore(버스트 48)입니다. 한도를 넘으면 Notebook 실행이 HTTP 430 오류로 거절되므로, 참가자가 동시에 실행해도 여유가 있는지 리허설 때 Capacity Metrics 앱으로 확인합니다. |
+| Fabric 용량 | 유료 F SKU. F8 이상을 권장하고 최소 F2입니다. 공식 문서는 Operations agent를 평가판(Trial) 용량, East US 지역, 고객 관리형 키(CMK)를 쓰는 작업 영역에서 쓸 수 없다고 안내합니다. 리허설(Korea Central 평가판 용량)에서는 Operations agent 만들기, 지식·액션 추가까지는 되었지만 Start 뒤 감시·알림은 Teams가 없어 확인하지 못했으므로 본 실습은 유료 F SKU로 진행합니다. Spark는 1 CU당 2 vCore를 쓰므로 F2는 4 vCore(버스트 20), F8은 16 vCore(버스트 48)입니다. 한도를 넘으면 Notebook 실행이 HTTP 430 오류로 거절되므로, 참가자가 동시에 실행해도 여유가 있는지 리허설 때 Capacity Metrics 앱으로 확인합니다. |
 | 참가자 계정 | `p011`부터 참가자 수만큼 실습 테넌트에 미리 만듭니다(예: `p011@contoso.com`). 아래 스크립트는 계정을 만들지 않습니다. |
-| 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. Microsoft Fabric (Free)만 있는 계정에는 Copilot과 Teams가 모두 없습니다. Microsoft 365 관리 센터의 결제 > 서비스 구매에서 Teams가 포함된 Microsoft 365 요금제 체험판을 추가하면 Copilot Chat과 Teams를 쓸 수 있습니다. 다만 Microsoft 365 Copilot 라이선스가 없는 사용자는 조직 데이터를 쓰는 에이전트를 종량제로만 쓸 수 있고, 이 기능은 기본으로 꺼져 있어 Copilot Studio 청구 정책을 연결해야 합니다([Copilot Chat 에이전트 관리](https://learn.microsoft.com/en-us/copilot/manage/manage-agents-copilot-chat)). 라이선스를 준비하지 못하면 04장 5단계는 강사 시연이나 화면 캡처로 대신하고, 참가자는 Fabric의 Data agent 테스트 채팅까지 진행합니다. Teams도 없으면 05장 6–7단계의 Teams 제안·승인을 강사 시연으로 대신하고, 참가자는 `nb_apply_decision`을 기본 매개 변수(`LIM-BDST01-20261113`, `OPT-S4`)로 직접 실행해 8단계부터 확인합니다([05장 Troubleshooting](../docs/05-operations-agent.md#troubleshooting)). 체험판을 시작할 때 본인 확인용 카드를 등록해야 하는데, 리허설 테넌트에서는 청구지 국가가 테넌트의 결제 계정 국가(미국)로 잠겨 있어 한국 카드로 등록하지 못했습니다. 실습 테넌트를 고를 때 결제 계정 국가를 확인합니다. |
+| 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. Microsoft Fabric (Free)만 있는 계정에는 Copilot과 Teams가 모두 없습니다. Microsoft 365 관리 센터의 결제 > 서비스 구매에서 Teams가 포함된 Microsoft 365 요금제 체험판을 추가하면 Copilot Chat과 Teams를 쓸 수 있습니다. 다만 Microsoft 365 Copilot 라이선스가 없는 사용자는 조직 데이터를 쓰는 에이전트를 종량제로만 쓸 수 있고, 이 기능은 기본으로 꺼져 있어 Copilot Studio 청구 정책을 연결해야 합니다([Copilot Chat 에이전트 관리](https://learn.microsoft.com/en-us/copilot/manage/manage-agents-copilot-chat)). 라이선스를 준비하지 못하면 04장 5단계는 강사 시연이나 화면 캡처로 대신하고, 참가자는 Fabric의 Data agent 테스트 채팅까지 진행합니다. Teams도 없으면 05장 6–7단계의 Teams 제안·승인을 강사 시연으로 대신하고, 참가자는 `nb_apply_decision`을 기본 매개 변수(`LIM-BDST01-20261113`, `OPT-S4`)로 직접 실행해 8단계부터 확인합니다([05장 Troubleshooting](../docs/05-operations-agent.md#troubleshooting)). 체험판을 시작할 때는 본인 확인용 카드를 등록해야 합니다. 리허설 테넌트에서는 청구지 국가가 테넌트의 결제 계정 국가(미국)로 잠겨 있어 한국 카드로 등록하지 못했습니다. 실습 테넌트를 고를 때 결제 계정 국가를 확인합니다. |
 | 작업 영역 | 참가자마다 `ws-pNNN` 1개. 참가자에게 Contributor 역할을 줍니다. |
 | 미리 넣는 항목 | Notebook 4개(`01_ingest_validate`, `02_answers`, `03_risk_event`, `nb_apply_decision`, Lakehouse 연결 없음). Lakehouse `lh_am`, 파이프라인, Eventhouse `eh_am`, Ontology, Data agent, Operations agent는 참가자가 만듭니다. |
 | 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. General Purpose `Standard_D2ds_v5`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
@@ -65,7 +65,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Also publish to Microsoft 
 
 - 미러링은 서버 하나를 Fabric에 한 번만 미러링할 수 있고 Burstable 등급을 지원하지 않습니다. OneLake 바로가기는 PostgreSQL을 직접 가리키지 않습니다. 그래서 참가자마다 Connection을 만들고 Copy job으로 읽습니다.
 - 크기는 연결 수로 고릅니다. 참가자 한 명의 Copy job이 테이블 10개를 동시에 읽을 수 있으므로, `Standard_D2ds_v5`(사용자 연결 844개) 하나로 참가자 수와 관계없이 충분합니다.
-- 방화벽은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP입니다. Fabric 파이프라인이 이 규칙으로 접속되는지는 아직 검증하지 못했으므로 [접속 리허설](postgres/README.md#4-참가자-권한과-fabric-접속-확인)로 확인합니다.
+- 방화벽 규칙은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP 두 가지입니다. Fabric 파이프라인이 이 규칙으로 접속할 수 있는지는 아직 검증하지 못했으므로 [접속 리허설](postgres/README.md#4-참가자-권한과-fabric-접속-확인)로 확인합니다.
 - 참가자 번호와 같은 이름의 읽기 전용 로그인을 만듭니다. `admin/postgres/out/participant-logins.csv`의 접속 정보는 참가자마다 따로 전달하고, 화면 공유나 단체 채팅에 올리지 않습니다.
 
     ``` text
@@ -137,7 +137,7 @@ M365 Copilot과 Teams도 확인합니다. 04장에서 Also publish to Microsoft 
 | 옵션 | 쓰는 때 |
 |---|---|
 | `--update-notebooks` | `notebooks/`의 Notebook을 고친 뒤 이미 넣은 Notebook을 덮어쓸 때. 참가자가 고친 셀, 출력, Lakehouse 연결이 모두 초기화되므로 실습 중에는 쓰지 않습니다. |
-| `--copy-ontology-from ws-p011` | 03장을 시간 안에 끝내지 못한 참가자에게 검토된 `ont_am`을 복사할 때. 원본 작업 영역에는 `ont_am`과 `lh_am`이, 대상 작업 영역에는 02장까지 끝낸 `lh_am`이 있어야 합니다. 대상에 `ont_am`이 이미 있으면 덮어쓰지 않습니다. Graph는 복사되지 않으므로 참가자는 03장 6단계(Graph에 적재)부터 진행합니다. 실제 Fabric에서 검증하지 못한 기능이니 리허설 때 한 번 확인합니다. |
+| `--copy-ontology-from ws-p011` | 03장을 시간 안에 끝내지 못한 참가자에게 검토된 `ont_am`을 복사할 때. 원본 작업 영역에는 `ont_am`과 `lh_am`이, 대상 작업 영역에는 02장까지 끝낸 `lh_am`이 있어야 합니다. 대상에 `ont_am`이 이미 있으면 덮어쓰지 않습니다. Graph는 복사되지 않으므로 참가자는 03장 6단계(Graph에 적재)부터 진행합니다. 실제 Fabric에서 검증하지 못한 기능이므로 리허설 때 한 번 확인합니다. |
 | `--with-eventhouse` | Eventhouse `eh_am`(같은 이름의 KQL Database 포함)을 미리 만들 때. 05장 시간이 부족할 때만 씁니다. 기본값은 참가자가 05장 1단계에서 직접 만드는 것입니다. |
 | `--role` | 참가자에게 줄 역할. 기본값 Contributor로 충분합니다. 05장의 `.create-merge`에 Contributor 이상이 필요합니다. |
 | `--prefix` | 작업 영역 이름 접두사. 기본값은 `ws-`입니다(`--prefix custom-` → `custom-p011`). |
@@ -198,7 +198,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 06 | Fabric app: 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 
-교재의 화면 캡처는 리허설하면서 채우는 중입니다. 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)의 화면은 모두 새로 찍어야 합니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않습니다.
+교재의 화면 캡처는 리허설하면서 채우는 중입니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않고, 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)에 맞게 모두 새로 찍습니다.
 
 | 장 | 새로 찍을 화면 |
 |---|---|
@@ -215,7 +215,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 같은 작업 영역에서 05장을 다시 하거나 리허설 뒤 처음 상태로 돌릴 때 아래 순서를 따릅니다. 02–04장에서 만든 Lakehouse, 파이프라인, Ontology, Data agent는 그대로 둡니다.
 
 1.  `oa_am`을 열어 Stop을 누릅니다. 감시 중에 데이터를 바꾸면 초기화 도중 알림이 갈 수 있습니다.
-2.  (선택) `eh_am_queryset`에서 아래 명령으로 이벤트 이력을 지웁니다. `resolved` 뒤 같은 이벤트 ID로 `open`이 다시 쌓일 때 새 알림이 오는지는 확인하지 못했으므로, 새 알림이 필요하면 지우는 쪽을 권장합니다.
+2.  (선택) `eh_am_queryset`에서 아래 명령으로 이벤트 이력을 지웁니다. `resolved` 뒤 같은 이벤트 ID로 `open`이 다시 쌓일 때 새 알림이 오는지는 확인하지 못했으므로, 새 알림이 필요하면 지우기를 권장합니다.
 
     ``` text
     .clear table LimitRiskEvent data

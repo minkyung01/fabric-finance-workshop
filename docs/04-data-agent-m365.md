@@ -56,7 +56,7 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 
 4.  왼쪽 Explorer → Sources에서 Ontology → `ont_am` → Entity types 아래에 `Fund`, `Holding`, `Issuer`, `LimitRule`, `RebalanceOption`, `Security` 엔터티 6개가 있는지 확인합니다.
 5.  Ontology data sources를 펼쳐 `lh_am` → Schemas → `gold` → Tables 아래에 원본 테이블이 있는지 확인합니다. Lakehouse를 Other data sources로 따로 추가하지 않습니다.
-6.  리본의 Runtime 선택기(처음에는 Standard)를 눌러 Preview를 고릅니다. Preview runtime은 Ontology 안의 여러 테이블을 잇는 질문에 더 잘 답하고, 한 번에 돌려주는 결과도 최대 25행에서 1,000행으로 늘어납니다. 이 장의 질문은 펀드·보유·종목·발행사 테이블을 이어야 하므로 Preview를 씁니다. 리허설에서 Standard로 물었을 때 Q1은 맞았지만 Q2부터는 답이 틀렸습니다. 게시한 에이전트는 게시할 때 고른 런타임을 계속 씁니다.
+6.  리본의 Runtime 선택기(처음에는 Standard)를 눌러 Preview를 고릅니다. Preview runtime은 Ontology 안의 여러 테이블을 잇는 질문에 더 잘 답하고, 한 번에 돌려주는 결과도 최대 25행에서 1,000행으로 늘어납니다. 이 장의 질문은 펀드·보유·종목·발행사 테이블을 이어야 하므로 Preview를 씁니다. 게시한 에이전트는 게시할 때 고른 런타임을 계속 씁니다.
 
     <img src="../assets/screenshots/d04-agent-sources.png" width="1000" alt="ont_am을 추가한 da_am 화면. 빨간 상자로 표시한 리본의 Runtime 선택기, 왼쪽 Explorer의 Entity types 아래 엔터티 6개, Ontology data sources 아래 lh_am의 gold 테이블이 있습니다." />
 
@@ -64,7 +64,7 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 
 ## 3. 에이전트 지침 저장
 
-판정 규칙은 03장에서 Ontology 규칙으로 기록했습니다. 하지만 Data agent가 Ontology 규칙까지 문맥으로 읽는지는 공식 문서에서 확인되지 않으므로, 같은 규칙을 지침에도 넣습니다. 특히 실질 차주는 발행사보다 신용보강 제공자를 먼저 봐야 하므로 그 순서를 지침에 적습니다. 정답 숫자는 지침에 넣지 않습니다.
+판정 규칙은 03장에서 Ontology 규칙으로 기록했습니다. 하지만 Data agent가 Ontology 규칙까지 문맥으로 읽는지는 공식 문서에 나와 있지 않으므로, 같은 규칙을 지침에도 넣습니다. 특히 실질 차주는 발행사보다 신용보강 제공자를 먼저 봐야 하므로 그 순서를 지침에 적습니다. 정답 숫자는 지침에 넣지 않습니다.
 
 1.  리본의 Agent instructions를 누릅니다.
 2.  안내 문장이 있는 칸을 누르면 Markdown 편집기로 바뀝니다. Ctrl+A로 기본 문장을 모두 지우고 아래 내용을 붙여 넣은 뒤, 편집기 바깥을 누르면 자동 저장됩니다. 지침을 여는 동안 테스트 채팅 창은 오른쪽으로 옮겨집니다.
@@ -92,10 +92,10 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 ## 4. 질문하고 정답과 비교
 
 1.  가운데 채팅 창의 입력 칸에 아래 표의 질문을 하나씩 보냅니다. 시간이 부족하면 Q1, Q2, Q5, Q6을 먼저 하고 Q3, Q4는 건너뜁니다.
-2.  답을 1단계 정답과 표의 확인할 정답에 대조합니다. 표현과 설명 순서는 실행마다 달라질 수 있지만 대상·핵심 수치·판정 근거·결론은 같아야 합니다. 빠진 내용이 있으면 추가로 묻습니다.
+2.  답을 아래 표의 확인할 정답(1단계 정답)과 대조합니다. 표현과 설명 순서는 실행마다 달라질 수 있지만 대상·핵심 수치·판정 근거·결론은 같아야 합니다. 빠진 내용이 있으면 추가로 묻습니다.
 3.  답의 실행 단계(run steps)를 펼쳐 에이전트가 고른 원본과 만든 쿼리를 봅니다. 어떤 엔터티와 관계를 어떤 조건으로 따라갔는지 보면, 답이 틀렸을 때 원인이 규칙 해석인지 조회 조건인지 알 수 있습니다. Q1·Q3·Q5에서는 신용보강 제공자로 가는 관계(`Security_guaranteedBy_Issuer`)를 따라갔는지 봅니다.
 
-    답 아래에는 조회 결과 표(`.json`)와 사용한 원본(`ont_am`), 실행 단계 수(예: 9 steps completed), 응답 시간이 나옵니다. 리허설에서 질문 하나에 30초~1분, Q6처럼 계산이 많은 질문은 2분 가까이 걸렸습니다.
+    답 아래에는 조회 결과 표(`.json`)와 사용한 원본(`ont_am`), 실행 단계 수(예: 9 steps completed), 응답 시간이 나옵니다. 질문 하나에 보통 30초~1분, Q6처럼 계산이 많은 질문은 2분 가까이 걸립니다.
 
     <img src="../assets/screenshots/d04-q2-answer.png" width="1000" alt="Q2 답변. 빨간 상자로 표시한 첫 문장 '초과 1건·주의 2건, 모두 실질 차주 합산 한도 대상'과 응답 시간이 있고, BDST01 Tailspin건설 4.29% 초과, BDST01 Wingtip건설 4.65% 주의, MXBL01 Tailspin건설 2.86% 주의와 조회 결과 표가 있습니다." />
 
@@ -135,25 +135,25 @@ Q6  OPT-S4 Alpine제삼차 PF-ABSTB 전량 매도(주관 증권사 중개), 비�
 
     이 설명은 M365 Copilot이 이 에이전트를 언제 부르고 답을 어떻게 다룰지 정하는 설명(`description_for_model`)이 됩니다. M365 Copilot은 자체 오케스트레이터로 최종 답을 만들기 때문에, 마지막 문장으로 Data agent의 답을 그대로 전달하라고 요청합니다.
 
-2.  Also publish to Microsoft Copilot을 On으로 바꾸고 Publish를 누릅니다. 창 아래에 Preview runtime으로 게시한다는 안내가 나오는데, 3단계에서 고른 런타임이므로 그대로 진행합니다.
+2.  Also publish to Microsoft Copilot을 On으로 바꾸고 Publish를 누릅니다. 창 아래에 Preview runtime으로 게시한다는 안내가 나오는데, 2단계에서 고른 런타임이므로 그대로 진행합니다.
 
     <img src="../assets/screenshots/d04-publish.png" width="600" alt="Publish data agent 창. 빨간 상자로 표시한 Description of purpose and capabilities 입력란과 Also publish to Microsoft Copilot 토글(On)이 있고, 아래에 Publish 버튼이 있습니다." />
 
     게시하면 계속 고칠 수 있는 초안(draft)과 다른 사람이 쓰는 게시 버전이 따로 생깁니다. 게시한 뒤 지침이나 런타임을 고치면 다시 Publish해야 M365 Copilot에 반영됩니다.
 
 3.  새 브라우저 탭에서 M365 Copilot(`https://m365.cloud.microsoft/chat`)을 엽니다. Fabric과 같은 계정인지 확인합니다. 왼쪽 에이전트 목록에서 `da_am`을 누릅니다. 목록에 없으면 몇 초 기다린 뒤 왼쪽의 Expand Navigation 버튼을 눌러 목록을 새로 고칩니다. Teams 왼쪽의 Copilot에서도 같은 에이전트를 쓸 수 있습니다.
-4.  Q1, Q5, Q6을 차례로 묻습니다. 기본 Copilot 채팅에서 `@`를 입력하고 `da_am`을 골라 물어도 됩니다. 이어서 담당자가 평소 묻는 말투로 `BDST01은 왜 초과야?`도 물어 봅니다.
+4.  Q1, Q5, Q6을 차례로 묻습니다. 기본 Copilot 채팅에서 `@`를 입력하고 `da_am`을 골라 물어도 됩니다. 이어서 담당자가 평소 묻는 말투로 `BDST01은 왜 초과야?`도 물어봅니다.
 
 확인할 결과: 답의 대상·수치·결론이 4단계에서 확인한 정답과 같습니다. `BDST01은 왜 초과야?`의 답에는 Tailspin건설의 등급이 2026-11-10에 A-에서 BBB+로 내려가 실질 차주 한도가 3%가 되었고, Tailspin건설이 실질 차주인 채무증권의 합산이 4.29%라는 내용이 들어가야 합니다. 표현은 Fabric의 답과 다를 수 있습니다. 수치가 다르면 같은 질문을 Fabric의 `da_am`에 다시 물어 비교합니다.
 
-M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 행 수준·열 수준 보안이 그대로 적용됩니다. 동료에게 공유할 때는 에이전트 이름 → Share로 링크를 보내되, 받는 사람에게 에이전트와 원본(`ont_am`, `lh_am`)에 대한 권한도 있어야 합니다. M365 Copilot으로 돌아온 응답은 Fabric의 규정 준수 경계나 지역 밖에서 처리·저장될 수 있으므로, 실제 운영 데이터에 적용하기 전에 보안·컴플라이언스 부서와 확인합니다.
+M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 행 수준·열 수준 보안이 그대로 적용됩니다. 동료에게 공유할 때는 에이전트 이름 → Share로 링크를 보내되, 받는 사람에게는 에이전트와 원본(`ont_am`, `lh_am`)에 대한 권한도 있어야 합니다. M365 Copilot으로 돌아온 응답은 Fabric의 규정 준수 경계나 지역 밖에서 처리·저장될 수 있으므로, 실제 운영 데이터에 적용하기 전에 보안·컴플라이언스 부서와 확인합니다.
 
 ## 이 장의 완료 기준
 
 - `02_answers`의 첫 줄 `Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차주 14행)`과 정답 요약 6줄을 확인했습니다.
 - `da_am`에 본인 `ont_am`이 연결되어 엔터티 6개가 보이고, 런타임이 Preview runtime이며 지침이 저장되어 있습니다.
 - Q1, Q2, Q5, Q6(시간이 되면 Q3, Q4까지)의 답을 정답과 비교해 정답·오답·미확인을 구분했습니다. 특히 Q3의 이름이 비슷한 Alpine제이차 PF-ABCP, Q4의 주식 제외, Q5의 두 관계, Q6의 기한·한도 조건을 대조했습니다.
-- `da_am`을 Also publish to Microsoft Copilot을 켜고 게시했고, M365 Copilot이나 Teams에서 Q1, Q5, Q6 가운데 하나 이상을 물어 같은 답을 받았습니다. 실습 계정의 라이선스 때문에 M365 Copilot에서 열리지 않으면 게시까지 하고 강사 시연으로 확인합니다.
+- Also publish to Microsoft Copilot을 켜고 `da_am`을 게시했고, M365 Copilot이나 Teams에서 Q1, Q5, Q6 가운데 하나 이상을 물어 같은 답을 받았습니다. 실습 계정의 라이선스 때문에 M365 Copilot에서 열리지 않으면 게시까지 하고 강사 시연으로 확인합니다.
 - 정답 숫자를 지침이나 질문에 넣어 답을 맞추지 않았습니다. 이 장의 질문과 What-if는 데이터를 바꾸지 않았습니다.
 
 ## Troubleshooting
@@ -170,7 +170,7 @@ M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 �
 - 같은 질문이라도 답이 달라질 수 있습니다. 지침을 고친 뒤에는 Clear chat을 누르고 다시 묻습니다.
 - Publish data agent 창에 Also publish to Microsoft Copilot이 보이지 않거나 게시가 실패하면 테넌트 설정과 용량을 관리자에게 확인합니다.
 - M365 Copilot에 `da_am`이 보이지 않으면 Fabric과 같은 계정인지 확인하고 Expand Navigation 버튼을 누릅니다. 그래도 없으면 M365 관리자에게 Copilot 에이전트(확장)가 허용됐는지 확인해 달라고 합니다. Microsoft 365 Copilot 라이선스 없이 Copilot Chat만 쓰는 계정에서는 조직 데이터를 쓰는 에이전트가 종량제로만 열리고 기본으로 꺼져 있어 `da_am`을 열지 못할 수 있습니다. 이때는 Fabric에서 게시까지만 하고, M365 Copilot에서 질문하는 과정은 강사 시연으로 봅니다.
-- M365 Copilot의 답이 Fabric의 답과 다르게 요약되면 게시 설명의 마지막 문장을 확인하고 다시 게시합니다. 다시 게시해야 바뀐 지침·런타임도 반영됩니다.
+- M365 Copilot의 답이 Fabric의 답과 다르게 요약되면 게시 설명의 마지막 문장을 확인하고 다시 게시합니다.
 
 ## 공식 문서
 

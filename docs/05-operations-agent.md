@@ -6,7 +6,7 @@
 
 Eventhouse와 테이블 만들기 → 승인 반영 Notebook 확인 → Operations agent 만들기 → Playbook 만들기 → 시작과 위험 이벤트 전송 → Teams 제안 검토 → 승인 → 반영 확인 → 감시 멈추기 순서로 진행합니다. 실습 약 30분입니다.
 
-이 장의 미션: “Teams에서 접수됐다”가 아니라 승인한 이벤트·리밸런싱안 → 실행 상태 → 체결 기록 → 비중 재계산(Alpine제삼차 PF-ABSTB 남은 수량 0, 실질 차주 Tailspin건설 4.29% → 2.84%) → 이벤트 종료를 같은 ID로 확인합니다. AI는 이미 계산된 추천안을 전달하고, 사람이 근거와 매개 변수를 검토한 뒤 승인합니다.
+이 장의 미션: “Teams에서 접수됐다”에서 멈추지 않고, 승인한 이벤트·리밸런싱안 → 실행 상태 → 체결 기록 → 비중 재계산(Alpine제삼차 PF-ABSTB 남은 수량 0, 실질 차주 Tailspin건설 4.29% → 2.84%) → 이벤트 종료까지 같은 ID로 확인합니다. AI는 이미 계산된 추천안을 전달하고, 사람이 근거와 매개 변수를 검토한 뒤 승인합니다.
 
 | 항목 | 역할 |
 |---|---|
@@ -30,7 +30,7 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 ## 시작 전 확인
 
 - 02장을 마쳐 `lh_am`에 `gold` 테이블과 `ops.limit_check`가 있고, BDST01의 실질 차주 Tailspin건설 초과 1행이 보입니다. 04장의 Q6 정답(OPT-S4)도 확인했습니다.
-- 작업 영역 Contributor 이상 권한이 필요합니다. 용량과 테넌트 설정은 관리자가 준비합니다. 공식 문서는 Operations agent가 평가판(Trial) 용량을 지원하지 않는다고 안내하지만, 리허설에서는 평가판 용량에서도 만들고 지식·액션을 추가할 수 있었습니다.
+- 작업 영역 Contributor 이상 권한이 필요합니다. 용량과 테넌트 설정은 관리자가 준비합니다. 공식 문서는 Operations agent가 평가판(Trial) 용량을 지원하지 않는다고 안내하지만, 사전 점검에서는 평가판 용량에서도 에이전트를 만들고 지식·액션을 추가할 수 있었습니다.
 - Teams(데스크톱 또는 웹)에 Fabric과 같은 실습 계정으로 로그인해 둡니다.
 
 ## 1. Eventhouse와 LimitRiskEvent 테이블 만들기
@@ -79,7 +79,7 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 
 1.  작업 영역에서 `nb_apply_decision`을 엽니다.
 2.  [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결합니다. OneLake catalog 목록에는 `lh_am` 두 줄 외에 `eh_am`과 `ont_am_eh_`로 시작하는 KQL Database도 보입니다. 아이콘이 Lakehouse인 `lh_am`을 고릅니다.
-3.  매개 변수 셀이 parameters 셀이고 `event_id`, `option_id` 두 변수가 있는지 확인합니다. 셀 오른쪽 아래에 Parameters가 표시됩니다.
+3.  매개 변수 셀이 parameters 셀로 지정되어 있고 `event_id`, `option_id` 두 변수가 있는지 확인합니다. 셀 오른쪽 아래에 Parameters가 표시됩니다.
 
     <img src="../assets/screenshots/d05-apply-params.png" width="1000" alt="nb_apply_decision의 첫 두 셀. 제목 리밸런싱안 승인 반영 아래 빨간 상자로 표시한 매개 변수 셀에 event_id와 option_id가 있고 오른쪽 아래에 Parameters가 표시됩니다." />
 4.  아래로 내려 제목 4개와 하는 일을 확인합니다.
@@ -173,15 +173,15 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 
 Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 규칙입니다. 규칙마다 KQL 쿼리가 있고, 에이전트는 시작한 동안 이 쿼리를 약 5분마다 실행해 조건을 평가합니다.
 
-1.  Agent setup의 Generate playbook을 누릅니다(2–3분).
+1.  Agent setup의 Generate playbook을 누릅니다. 생성하는 동안(2–3분) 오른쪽에 Generating playbook...이 보입니다.
 
-    예상 결과: 오른쪽 Agent playbook의 Business term glossary에 `LimitRiskEvent`를 읽는 Class가 하나 있고, 이벤트 ID·시간·상태·추천안 ID 속성이 `LimitRiskEvent`의 열(`event_id`, `status_time`, `event_status`, `recommended_option_id` 등)과 연결되어 있습니다. Class와 속성 이름은 생성할 때마다 다를 수 있습니다. 생성하는 동안 오른쪽에 Generating playbook...이 보입니다.
+    예상 결과: 오른쪽 Agent playbook의 Business term glossary에 `LimitRiskEvent`를 읽는 Class가 하나 있고, 이벤트 ID·시간·상태·추천안 ID 속성이 `LimitRiskEvent`의 열(`event_id`, `status_time`, `event_status`, `recommended_option_id` 등)과 연결되어 있습니다. Class와 속성 이름은 생성할 때마다 다를 수 있습니다.
 
     <img src="../assets/screenshots/d05-playbook.png" width="700" alt="Agent playbook의 Business term glossary. 빨간 상자로 표시한 Class LimitRiskEventStatusEvent 아래 Id, Timestamp, EventStatusText, EventId 속성이 LimitRiskEvent의 event_id, status_time, event_status 열과 연결되어 있습니다." />
 
 2.  Agent playbook을 아래로 내려 Rules의 규칙을 펼칩니다.
 
-    확인할 기준: KQL 쿼리의 조회 시간은 `status_time`, 객체 ID는 `event_id`여야 하며, 같은 이벤트의 최신 상태를 평가해야 합니다(예: `summarize arg_max(status_time, *) by event_id`). 조건은 `event_status`가 `open`으로 바뀔 때입니다(리허설 화면에서는 `Changes To`, 화면에 따라 `Becomes`). 숫자 플래그를 0/1로 계산하고 Crosses above 0.5를 쓰는 동등한 전환 조건도 됩니다. `Is`·`Is above`처럼 값이 조건을 만족하는 동안 매번 충족되는 상태 조건은 같은 이벤트로 알림을 반복할 수 있습니다. 규칙 설명에 Teams 알림과 `ApplyRebalanceOption` 제안이 있는지도 봅니다.
+    확인할 기준: KQL 쿼리의 조회 시간은 `status_time`, 객체 ID는 `event_id`여야 하며, 같은 이벤트의 최신 상태를 평가해야 합니다(예: `summarize arg_max(status_time, *) by event_id`). 조건은 `event_status`가 `open`으로 바뀔 때입니다(화면에 따라 `Changes To` 또는 `Becomes`). 숫자 플래그를 0/1로 계산하고 Crosses above 0.5를 쓰는 동등한 전환 조건이어도 됩니다. `Is`·`Is above`처럼 값이 조건을 만족하는 동안 매번 충족되는 상태 조건은 같은 이벤트로 알림을 반복할 수 있습니다. 규칙 설명에 Teams 알림과 `ApplyRebalanceOption` 제안이 있는지도 봅니다.
 
     <img src="../assets/screenshots/d05-rule.png" width="700" alt="Rules의 규칙 예. 빨간 상자로 표시한 규칙 설명에 Teams 알림과 ApplyRebalanceOption 실행이 있고, KQL 쿼리에 summarize arg_max(status_time, *) by event_id와 event_status == open 필터가 있으며, 조건은 EventStatusText Changes To open입니다." />
 
@@ -191,7 +191,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 ## 5. 에이전트를 시작하고 위험 이벤트 보내기
 
-1.  도구 모음의 Start를 누릅니다. 오른쪽 위에 Agent started successfully가 보이고, Start가 비활성이 되고 Stop을 누를 수 있게 되면 감시가 시작된 것입니다. 다음 Notebook은 Start 뒤에 실행합니다.
+1.  도구 모음의 Start를 누릅니다. 오른쪽 위에 Agent started successfully가 보이고, Start가 비활성이 되고 Stop을 누를 수 있게 되면 감시가 시작된 것입니다. 다음 단계의 `03_risk_event`는 반드시 Start 뒤에 실행합니다.
 
     <img src="../assets/screenshots/d05-started.png" width="1000" alt="oa_am 도구 모음. Start가 비활성이고 빨간 상자로 표시한 Stop을 누를 수 있으며, 오른쪽 위에 빨간 상자로 표시한 Agent started successfully 알림이 있습니다." />
 
@@ -201,7 +201,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
         한도를 넘은 BDST01의 리밸런싱안 5개를 하나씩 적용합니다. 각 안은 매도 수량을 기준일 종가로 팔고, 자산총액이 예상 비용만큼 줄어든다고 봅니다. 채무증권을 팔면 그 종목의 비중과 그 종목의 실질 차주 비중이 함께 줄어듭니다. 매도 후 이 펀드의 모든 종목·실질 차주 비중이 한도 이하가 되고(`cures_limits`), 기준일에 시작해 해소 기한 2026-11-20 안에 끝나는(`meets_deadline`) 안이 `feasible`입니다. 순위는 `feasible`인 안에만 비용 순으로 매깁니다.
 
-        예상 결과: `ops.option_eval` 5행과 표.
+        예상 결과: `ops.option_eval`에 5행이 저장되고 아래 표가 출력됩니다.
 
         | 리밸런싱안 | 비용(원) | 완료일 | 매도 후 Tailspin건설(%) | cures_limits | meets_deadline | feasible | 순위 |
         |---|---|---|---|---|---|---|---|
@@ -231,7 +231,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
         예상 결과: `LIM-BDST01-20261113: LimitRiskEvent에 open 추가` 한 줄과, Eventhouse에서 다시 읽은 1행 표.
 
-        이 셀은 실행할 때마다 `open` 상태인 이벤트를 다시 보냅니다. 승인 전에 Notebook을 다시 실행하면 같은 이벤트의 `open` 행이 늘고, 에이전트가 같은 제안을 다시 보낼 수 있습니다. 이 셀이 `LimitRiskEvent 테이블이 없습니다. 05장 1단계에서 테이블을 먼저 만드세요.` 오류로 멈추면 아직 아무것도 보내지 않은 것입니다. 1단계에서 테이블을 만든 뒤 Run all을 다시 누릅니다.
+        이 셀은 실행할 때마다 `open` 상태인 이벤트를 다시 보내므로, 승인 전에 다시 실행하면 에이전트가 같은 제안을 다시 보낼 수 있습니다. 이 셀이 `LimitRiskEvent 테이블이 없습니다. 05장 1단계에서 테이블을 먼저 만드세요.` 오류로 멈추면 아직 아무것도 보내지 않은 것입니다. 1단계에서 테이블을 만든 뒤 Run all을 다시 누릅니다.
 
 3.  `eh_am_queryset`에서 아래 쿼리로 Eventhouse 쪽도 확인합니다.
 
@@ -260,19 +260,17 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 1.  Teams에서 Fabric Operations Agent 채팅을 엽니다. 채팅 목록에 없으면 Teams 왼쪽 Apps에서 `Fabric Operations Agent`를 검색해 추가합니다. 이전 실습이나 다른 에이전트의 메시지가 있으면 맨 아래의 `oa_am` 메시지를 봅니다.
 
-    예상 결과: `oa_am`이 보낸 카드의 제목이 4단계 규칙의 이름이고, 본문에 위험 이벤트 `LIM-BDST01-20261113`이 `open`이 되었다는 내용과 근거(BDST01의 실질 차주 Tailspin건설 4.29%, 한도 3%, 신용등급 BBB+, 해소 기한 2026-11-20), 추천 리밸런싱안 `OPT-S4`(비용 3,480,000원, 매도 후 2.84%)가 있습니다. Recommended action에 `ApplyRebalanceOption`과 한국어로 입력한 설명이 있고, 아래에 Proceed, Investigate further (preview), Dismiss, Ask a question 버튼이 있습니다. 메시지 문장은 AI가 만들므로 다를 수 있고, 펀드 이름이나 비용이 빠질 수도 있습니다.
+    예상 결과: `oa_am`이 보낸 카드의 제목이 4단계 규칙의 이름이고, 본문에 위험 이벤트 `LIM-BDST01-20261113`이 `open`이 되었다는 내용과 근거(BDST01의 실질 차주 Tailspin건설 4.29%, 한도 3%, 신용등급 BBB+, 해소 기한 2026-11-20), 추천 리밸런싱안 `OPT-S4`(비용 3,480,000원, 매도 후 2.84%)가 있습니다. Recommended action에 `ApplyRebalanceOption`과 한국어로 입력한 설명이 있고, 아래에 Proceed, Investigate further (preview), Dismiss, Ask a question 버튼이 있습니다.     메시지 문장은 AI가 만들므로 다를 수 있습니다. 아래 화면처럼 이벤트 ID와 추천안 ID만 짧게 알리고 비중·비용 근거가 빠질 수도 있는데, 이때도 2–3번으로 근거를 확인한 뒤 승인합니다.
 
         <img src="../assets/screenshots/d05-teams-proposal.png" width="500" alt="Teams의 Fabric operations agent 채팅에 온 oa_am 카드. 빨간 상자로 표시한 제목 Limit Risk Event Status Opens와 본문에 위험 이벤트 LIM-BDST01-20261113이 open이 되었고 추천 리밸런싱안 OPT-S4가 등록되었다는 내용이 있고, 아래 Recommended action에 ApplyRebalanceOption 설명, 빨간 상자로 표시한 Proceed, Investigate further (preview), Dismiss, Ask a question 버튼이 있습니다." />
-
-        리허설 화면처럼 본문이 이벤트 ID와 추천안 ID만 짧게 알리고 비중·비용 근거가 빠질 수 있습니다. 이때도 2–3번으로 근거를 확인한 뒤 승인합니다.
 
 2.  카드의 Show details를 눌러 근거를 확인합니다.
 
     예상 결과: 이벤트 ID 속성은 `LIM-BDST01-20261113`, 상태 속성은 `open`, 추천안 속성은 `OPT-S4`입니다. Rule Condition에 이벤트별 최신 상태가 `open`으로 바뀔 때 알리고 승인 가능한 `ApplyRebalanceOption`을 제안하는 규칙이, Data Source에 `eh_am`이 보입니다. 속성 이름은 4단계 Playbook의 이름을 따릅니다.
 
-        같은 근거는 에이전트 실행 기록(Operation details)의 Alert sent 단계에서도 볼 수 있습니다. 아래 화면에서 수신자 ID는 가렸습니다. 승인 전이라 Status는 `In progress`, Action approver는 `No approval`입니다.
+    같은 근거는 에이전트 실행 기록(Operation details)의 Alert sent 단계에서도 볼 수 있습니다. 아래 화면에서 수신자 ID는 가렸습니다. 승인 전이라 Status는 `In progress`, Action approver는 `No approval`입니다.
 
-        <img src="../assets/screenshots/d05-teams-details.png" width="1000" alt="oa_am의 Operation details. 왼쪽에 Rule trigger Limit Risk Event Status Opens, Status In progress, Action approver No approval이 있고, 오른쪽 Agent steps taken의 Alert sent 단계에서 빨간 상자로 표시한 Alert summary에 EventId LIM-BDST01-20261113, OptionId OPT-S4, EventStatusNormalized open, Rule Condition, Data Source eh_am이 있습니다." />
+    <img src="../assets/screenshots/d05-teams-details.png" width="1000" alt="oa_am의 Operation details. 왼쪽에 Rule trigger Limit Risk Event Status Opens, Status In progress, Action approver No approval이 있고, 오른쪽 Agent steps taken의 Alert sent 단계에서 빨간 상자로 표시한 Alert summary에 EventId LIM-BDST01-20261113, OptionId OPT-S4, EventStatusNormalized open, Rule Condition, Data Source eh_am이 있습니다." />
 
 3.  바로 Proceed를 누르지 않고 근거를 먼저 검토합니다.
 
@@ -368,7 +366,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
     결과 창 오른쪽 위의 Result 드롭다운에서 쿼리 1–3의 결과를 차례로 고릅니다.
 
-확인할 결과: Result: 1은 체결 기록 1행입니다. `TRD-LIM-BDST01-20261113`, `OPT-S4`, `BDST01`, `SEC-8031`, 매도 수량 `58400`, 비용 `3480000`, 승인자 `<에이전트를 만든 계정> (Teams 승인)`, 출처 `Operations agent`를 확인합니다. Result: 2는 BDST01의 보유 종목 7행이고(승인 전 8행), Alpine제삼차 PF-ABSTB 행(`BDST01|SEC-8031`)이 없습니다. Result: 3은 2행으로 실질 차주 Wingtip건설 `4.65`(한도 5)와 실질 차주 Tailspin건설 `2.84`(한도 3)가 모두 주의이고 초과는 없습니다.
+예상 결과: Result: 1은 체결 기록 1행입니다. `TRD-LIM-BDST01-20261113`, `OPT-S4`, `BDST01`, `SEC-8031`, 매도 수량 `58400`, 비용 `3480000`, 승인자 `<에이전트를 만든 계정> (Teams 승인)`, 출처 `Operations agent`를 확인합니다. Result: 2는 BDST01의 보유 종목 7행이고(승인 전 8행), Alpine제삼차 PF-ABSTB 행(`BDST01|SEC-8031`)이 없습니다. Result: 3은 2행으로 실질 차주 Wingtip건설 `4.65`(한도 5)와 실질 차주 Tailspin건설 `2.84`(한도 3)가 모두 주의이고 초과는 없습니다.
 
 <img src="../assets/screenshots/d05-sql-trade.png" width="1000" alt="Result: 1. 빨간 상자로 표시한 체결 기록 1행에 TRD-LIM-BDST01-20261113, OPT-S4, BDST01, SEC-8031, 58400, 3480000, 승인자, Operations agent가 있습니다." />
 
@@ -389,7 +387,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 ## 9. 감시 멈추기
 
-`oa_am`으로 돌아가 도구 모음의 Stop을 누릅니다. Welcome 창이 다시 뜨면 X로 닫고 누릅니다. 에이전트는 멈추기 전까지 약 5분마다 조회하며 용량을 씁니다.
+`oa_am`으로 돌아가 도구 모음의 Stop을 누릅니다. Welcome 창이 다시 뜨면 X로 닫은 뒤 Stop을 다시 누릅니다. 에이전트는 멈추기 전까지 약 5분마다 조회하며 용량을 씁니다.
 
 예상 결과: 오른쪽 위에 Agent stopped successfully가 보이고, 도구 모음의 Start가 활성, Stop이 비활성입니다.
 
@@ -400,8 +398,6 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 - `LimitRiskEvent`에 `open` → `approved` → `resolved` 이력이 있습니다.
 - `ops.trade_log`에 체결 기록 1행이 있고, `gold.holding`에서 BDST01의 Alpine제삼차 PF-ABSTB가 빠졌으며, `ops.limit_check`에서 BDST01의 실질 차주 Tailspin건설이 2.84%(주의)이고 초과가 없습니다.
 - `oa_am`이 Stop 상태입니다.
-
-여기에 남긴 것은 담당자의 승인과 그에 따른 실습 데이터의 재계산입니다. 실제 주문을 낸 것은 아닙니다.
 
 ## Troubleshooting
 
@@ -417,7 +413,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 - `open 상태인 위험 이벤트가 없어 보내지 않았습니다`가 나오면 이미 승인·해소된 이벤트입니다. 7–9단계를 마친 상태라면 정상이며, 이때 `ops.option_eval`도 0행입니다.
 - `LimitRiskEvent`에 같은 `event_id`의 `open` 행이 여러 개이거나 Teams 제안이 여러 번 오면 `03_risk_event`를 여러 번 실행한 것입니다. 이 Notebook은 실행할 때마다 `open` 상태인 이벤트를 다시 보냅니다. 제안은 하나만 승인하고, 승인 전에는 다시 실행하지 않습니다. 다른 제안을 또 승인해도 체결 기록은 늘지 않고(`체결 기록이 이미 있어 추가하지 않았습니다`), 이벤트가 이미 `resolved`이면 `상태 'resolved'에서는 승인을 반영할 수 없습니다` 오류로 멈춥니다.
 - Teams 채팅 목록에 Fabric Operations Agent가 없으면 Teams 왼쪽 Apps에서 `Fabric Operations Agent`를 검색해 추가합니다.
-- 실습 계정에 Teams 라이선스가 없으면 6–7단계의 Teams 제안과 승인은 강사 시연으로 봅니다. 참가자는 6단계의 `ops.option_eval` 대조까지 한 뒤, 담당자 승인을 대신해 `nb_apply_decision`을 열고 parameters 셀이 `event_id = "LIM-BDST01-20261113"`, `option_id = "OPT-S4"`인지 확인한 다음 Run all을 누릅니다. 그다음 8단계부터 같은 방법으로 확인합니다. 이때 `approved_by`에는 실행한 본인 계정이 기록됩니다.
+- 실습 계정에 Teams 라이선스가 없으면 6–7단계의 Teams 제안과 승인은 강사 시연으로 봅니다. 참가자는 6단계의 `ops.option_eval` 대조까지 한 뒤, 6단계 첫머리의 안내대로 `nb_apply_decision`을 직접 실행하고 8단계부터 확인합니다.
 - 10분이 지나도 메시지가 오지 않으면 에이전트가 시작 상태인지, `03_risk_event`를 Start 뒤에 실행했는지 확인합니다. 왼쪽 Activity log에서 규칙 평가·오류 기록을 봅니다. 사용량이 많으면 AI가 만들지 않은 단순한 메시지가 올 수 있습니다.
 - 반복 실습에서 새 알림이 필요하면 Stop한 뒤, 실습 전용 이력이 필요 없을 때만 `.clear table LimitRiskEvent data`로 지우고 [관리자 준비 가이드](../admin/README.md)의 초기화 순서를 따릅니다.
 

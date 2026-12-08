@@ -18,7 +18,7 @@
 | `ops` | `01_ingest_validate`, `03_risk_event`, `nb_apply_decision` | 검증 기록, 판정 규칙을 적용한 한도 점검, 리밸런싱안 평가, 위험 이벤트, 체결 기록 | 5 |
 | Eventhouse `eh_am` | `03_risk_event`, `nb_apply_decision` | 위험 이벤트의 상태 이력(append only). Operations agent가 감시 | 1 |
 
-판단 결과를 Gold에 넣지 않고 업무 데이터와 계산 결과를 분리하는 것이 이 설계의 핵심입니다. 실행되는 판정은 Notebook에 구현하며(`01_ingest_validate`의 한도 점검, `03_risk_event`의 리밸런싱안 평가), Ontology `ont_am`(03장 4단계)의 규칙에 같은 내용을 설명으로 담아 Data agent가 답할 때 문맥으로 씁니다. 설명 자체가 자동 실행되는 것은 아닙니다. 정답 Notebook `02_answers`는 `gold`를 읽어 Spark SQL로 다시 계산하므로(Q6의 해소 기한만 `ops.limit_check`에서 읽음), `ops`의 계산 결과나 에이전트의 답과 따로 비교할 수 있습니다.
+판단 결과를 Gold에 넣지 않고 업무 데이터와 계산 결과를 분리하는 것이 이 설계의 핵심입니다. 실행되는 판정은 Notebook에 구현하며(`01_ingest_validate`의 한도 점검, `03_risk_event`의 리밸런싱안 평가), Ontology `ont_am`(03장 4단계)의 규칙에 같은 내용을 설명으로 담아 Data agent가 답할 때 문맥으로 씁니다. 규칙 설명 자체가 실행되지는 않습니다. 정답 Notebook `02_answers`는 `gold`를 읽어 Spark SQL로 다시 계산하므로(Q6의 해소 기한만 `ops.limit_check`에서 읽음), `ops`의 계산 결과나 에이전트의 답과 따로 비교할 수 있습니다.
 
 검증에 실패하면 `01_ingest_validate`가 오류로 끝나고 Gold를 덮어쓰지 않습니다. 그래서 Ontology·Graph·Data agent는 마지막으로 검증을 통과한 데이터를 계속 봅니다(02장 5단계).
 
@@ -44,11 +44,11 @@
 | 신용심사 | `crd_credit_support` | 3 | `support_id` | 부동산 PF 유동화증권의 신용보강 약정(ISIN 기준, 보강 제공자는 발행사 ID) |
 | 운용시스템 | `oms_rebalance_option` | 5 | `option_id` | 트레이딩 데스크가 준비한 리밸런싱 후보안(운용시스템 코드 기준) |
 
-보유 수량·현금·리밸런싱안은 모두 2026-11-13(금) 기준입니다. 시세는 2026-11-02(월)부터 2026-11-13(금)까지 평일 10일치이며 주말 종가는 없습니다. 신용등급 이력에는 11-10의 등급 하향이 들어 있습니다. 신용보강 약정은 `crd_credit_support`에만 있으며, 종목은 ISIN으로, 보강 제공자는 발행사 ID(`guarantor_id`)로 부릅니다. `dbo` 테이블의 열 형식은 Copy 설정에 따라 달라질 수 있으므로 `01_ingest_validate`가 숫자는 실수, 날짜는 `yyyy-MM-dd` 문자열로 맞춰 읽습니다. 원천 테이블은 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름을 모두 찾습니다.
+보유 수량·현금·리밸런싱안은 모두 2026-11-13(금) 기준입니다. 시세는 2026-11-02(월)부터 2026-11-13(금)까지 평일 10일치이며 주말 종가는 없습니다. 신용등급 이력에는 11-10의 등급 하향이 들어 있습니다. 신용보강 약정은 `crd_credit_support`에만 있으며, 종목은 ISIN으로, 보강 제공자는 발행사 ID(`guarantor_id`)로 부릅니다. `dbo` 테이블의 열 형식은 Copy 설정에 따라 달라질 수 있으므로 `01_ingest_validate`가 숫자는 실수, 날짜는 `yyyy-MM-dd` 문자열로 맞춰 읽습니다. `01_ingest_validate`는 원천 테이블을 `dbo`·`bronze`·`am` 스키마에서 `ref_fund`나 `am_ref_fund` 같은 이름으로 모두 찾습니다.
 
 ## 코드 연결
 
-같은 종목·펀드·발행사를 시스템마다 다른 코드로 부릅니다. Ontology와 Data agent가 이 차이를 넘어 답하는지가 04장 Q1의 핵심입니다.
+같은 종목·펀드·발행사를 시스템마다 다른 코드로 부릅니다. Ontology와 Data agent가 이 차이를 연결해 답하는지가 04장 Q1의 핵심입니다.
 
 | 원천 | 종목 코드 | 펀드 코드 |
 |---|---|---|
@@ -162,7 +162,7 @@ PF-ABCP의 발행사는 SPC(Alpine제일차)라서 이름만 봐서는 건설사
 
 표에서 눈여겨볼 점입니다.
 
-- BDST01의 Tailspin건설 제7회 무보증사채는 0.93%뿐이라 발행사 기준으로만 보면 한도 3% 안입니다. 신용보강 약정으로 Alpine제일차 PF-ABCP 1.90%와 Alpine제삼차 PF-ABSTB 1.45%가 더해져 4.29% 초과가 됩니다(04장 Q1·Q5).
+- BDST01의 Tailspin건설 제7회 무보증사채는 0.93%뿐이라 발행사 기준으로만 보면 한도 3% 안입니다. 하지만 신용보강 약정으로 Alpine제일차 PF-ABCP 1.90%와 Alpine제삼차 PF-ABSTB 1.45%가 더해져 4.29% 초과가 됩니다(04장 Q1·Q5).
 - BDST01의 Alpine제이차 PF-ABCP 2.40%는 이름이 비슷하지만 실질 차주가 Wingtip건설이라 Tailspin건설 합산에 들어가지 않습니다. 대신 BDST01의 Wingtip건설 합산이 4.65%(한도 5%)로 주의입니다(04장 Q3). 그래서 이 종목을 파는 `OPT-S2`는 Tailspin건설 초과를 해소하지 못합니다.
 - MXBL01의 Tailspin건설 보통주 1.38%는 동일종목 한도로만 봅니다. 실질 차주 합산은 채무증권만 더하므로 MXBL01의 Tailspin건설 합산은 Alpine제일차 PF-ABCP 2.86% 하나입니다. 한도의 90%(2.7%) 이상이라 주의입니다. 주식까지 더한 4.24%는 한도와 비교하는 값이 아닙니다(04장 Q4).
 - BDCP01의 Tailspin건설 합산은 직접 가진 사채 2.17%뿐이라 정상입니다.
@@ -252,7 +252,7 @@ Ontology(03장 4단계), `01_ingest_validate`(한도 점검), `02_answers`(정�
 | Eventhouse `eh_am.LimitRiskEvent` | 상태 이력(append only). 열: `event_id, status_time, event_status, fund_code, fund_name, risk_reason, target_id, target_name, exposure_pct, limit_pct, cure_deadline, recommended_option_id, recommended_option_name, option_cost_krw, expected_exposure_pct`. `exposure_pct`는 초과 대상의 비중, `expected_exposure_pct`는 추천안을 실행한 뒤의 예상 비중. Eventhouse와 테이블 모두 참가자가 05장 1단계에서 만듦 |
 | Operations agent `oa_am` 규칙 | 이벤트별 최신 `event_status`가 `open`으로 바뀔 때 Teams 알림 + `ApplyRebalanceOption(event_id, option_id)` 추천. `approved`·`resolved`로는 다시 알리지 않음 |
 | `nb_apply_decision` | 매개 변수 `event_id`, `option_id`. 추천안과 다르거나 `feasible`이 아니거나 상태가 `open`·`approved`가 아니면 거부. `ops.trade_log`에 `TRD-<event_id>` 1행(이벤트당 한 번) → Eventhouse `approved` → `01_ingest_validate` 실행(`wait_for_graph = False`) → 초과가 남지 않으면 Eventhouse와 `ops.risk_event`에 `resolved` |
-| 반영 방식 | 공용 PostgreSQL 원천은 읽기 전용이라 바꾸지 않습니다. 리밸런싱안의 매도 수량이 기준일 종가로 모두 체결됐다고 보고, `01_ingest_validate`가 실행될 때마다 `ops.trade_log`에서 거래일이 기준일 이전인 기록을 읽어 보유 수량에서 빼고 현금에 매도 금액 − 비용을 더합니다. 그래서 파이프라인을 다시 실행해 `dbo`를 덮어써도 승인 결과가 유지됩니다 |
+| 반영 방식 | 공용 PostgreSQL 원천은 읽기 전용이라 바꾸지 않습니다. 리밸런싱안의 매도 수량이 기준일 종가로 모두 체결되었다고 보고, `01_ingest_validate`가 실행될 때마다 `ops.trade_log`에서 거래일이 기준일 이전인 기록을 읽어 보유 수량에서 빼고 현금에 매도 금액 − 비용을 더합니다. 그래서 파이프라인을 다시 실행해 `dbo`를 덮어써도 승인 결과가 유지됩니다 |
 
 Eventhouse와 Delta는 하나의 트랜잭션이 아닙니다. Notebook이 중간에 실패하면 실패한 셀과 각 저장소의 상태를 확인한 뒤 재시도합니다(05장 Troubleshooting). 체결 기록은 이벤트당 한 번만 추가됩니다.
 
@@ -305,7 +305,7 @@ Graph model(`ont_am_graph`로 시작)은 노드 55개·에지 67개입니다. `S
 | BDST01에서 Tailspin건설로 이어지는 채무증권 | 3행. SEC-8011 1.9012, SEC-8031 1.4500, SEC-3012 0.9347(weight_pct 큰 순) |
 | 펀드별 Tailspin건설 실질 차주 합산 | 3행. BDST01 약 4.29, MXBL01 약 2.86, BDCP01 약 2.17(Gold의 4자리 비중을 더한 값이라 한도 점검의 비중과 소수 둘째 자리가 다를 수 있음) |
 
-두 쿼리는 발행 관계(`Security_issuedBy_Issuer`)와 신용보강 관계(`Security_guaranteedBy_Issuer`)를 함께 따라가고, `sec_class = '채무증권'` 조건으로 주식을 뺍니다. 발행 관계만 따라가면 BDST01은 SEC-3012 한 행(0.93%)만 나옵니다. 두 번째 쿼리에서 `sec_class` 조건을 빼면 MXBL01에 Tailspin건설 보통주 1.38%가 더해져 3%를 넘는 것처럼 보입니다. 이 데이터에는 Tailspin건설이 발행하고 다른 회사가 신용보강한 증권이 없어서, 두 관계를 함께 따라가도 실질 차주 규칙과 결과가 같습니다. 05장에서 승인을 반영하고 Graph가 새로 고쳐지면 두 번째 쿼리의 BDST01은 약 2.84가 되어 MXBL01(약 2.86) 다음으로 내려갑니다.
+두 쿼리는 발행 관계(`Security_issuedBy_Issuer`)와 신용보강 관계(`Security_guaranteedBy_Issuer`)를 함께 따라가고, `sec_class = '채무증권'` 조건으로 주식을 뺍니다. 발행 관계만 따라가면 BDST01은 SEC-3012 한 행(0.93%)만 나옵니다. 두 번째 쿼리에서 `sec_class` 조건을 빼면 MXBL01에 Tailspin건설 보통주 1.38%가 더해져 3%를 넘는 것처럼 보입니다. 이 데이터에는 Tailspin건설이 발행하고 다른 회사가 신용보강한 증권이 없어서, 두 관계를 함께 따라가도 실질 차주 규칙과 결과가 같습니다. 05장에서 승인을 반영하고 Graph를 새로 고치면 두 번째 쿼리의 BDST01은 약 2.84가 되어 MXBL01(약 2.86) 다음으로 내려갑니다.
 
 ### 04장 Data agent 질문
 

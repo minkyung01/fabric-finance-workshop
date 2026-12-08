@@ -26,7 +26,7 @@
 | 네트워크 | 공용 액세스. 방화벽 규칙은 Azure 서비스 허용(`0.0.0.0`)과 관리자 IP. 아래 4단계에서 Fabric 접속을 리허설합니다. |
 | 비용 | 서버가 실행 중인 동안 과금됩니다. 실습이 끝나면 6단계대로 삭제합니다. |
 
-필요한 도구는 Azure CLI(`az`)와 `psql`입니다. 로컬에 `psql`이 없으면 Azure Cloud Shell을 써도 됩니다. Cloud Shell은 Azure 안에서 접속하므로 Azure 서비스 허용 규칙으로 들어갑니다. 이때 이 폴더의 SQL 파일을 Cloud Shell에 올려서 실행합니다.
+필요한 도구는 Azure CLI(`az`)와 `psql`입니다. 로컬에 `psql`이 없으면 Azure Cloud Shell을 써도 됩니다. Cloud Shell은 Azure 안에서 접속하므로 Azure 서비스 허용 규칙으로 들어갑니다. Cloud Shell을 쓸 때는 이 폴더의 SQL 파일을 올려서 실행합니다.
 
 ## 1. 서버와 데이터베이스 만들기
 
@@ -40,7 +40,7 @@ az postgres flexible-server db create --resource-group MAFabricHandsOn --server-
 az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-handson-psql --name allowadmin --start-ip-address <관리자 공인 IP>
 ```
 
-Azure Portal에서 만들 때는 Compute + storage에서 Compute tier를 General Purpose, Compute size를 Standard_D2ds_v5로 고르고 Storage type은 Premium SSD, High availability는 끕니다. 일부 구독은 Korea Central에서 Burstable SKU를 만들 수 없어(`SkuNotAvailable`) General Purpose를 기준으로 합니다. `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
+Azure Portal에서 만들 때는 Compute + storage에서 Compute tier를 General Purpose, Compute size를 Standard_D2ds_v5로 고르고 Storage type은 Premium SSD, High availability는 끕니다. 일부 구독은 Korea Central에서 Burstable SKU를 만들 수 없으므로(`SkuNotAvailable`) 이 교재는 General Purpose를 기준으로 합니다. `--public-access 0.0.0.0`은 Azure 안의 서비스에서 들어오는 접속을 허용하는 규칙입니다. 다른 테넌트의 Azure 서비스도 포함되므로 실습용 가상 데이터와 읽기 전용 로그인에만 씁니다.
 
 확인할 결과: Azure Portal에서 서버의 상태가 Ready(사용 가능)이고, Databases에 `contoso_am`, Networking에 방화벽 규칙 두 개가 보입니다.
 
@@ -99,9 +99,9 @@ psql "host=fabric-handson-psql.postgres.database.azure.com port=5432 dbname=cont
 
 2.  관리자 작업 영역에서 01장 2–4단계(Lakehouse, 파이프라인과 Connection, Copy 실행)를 참가자 로그인으로 그대로 진행합니다. Connection 생성과 Copy 실행이 성공하면 Fabric에서 서버에 접속할 수 있는 것입니다.
 
-Fabric 파이프라인이 Azure 서비스 허용 규칙으로 접속되는지는 이 교재에서 아직 검증하지 못했습니다. 행사 전에 반드시 2번으로 리허설합니다. 접속 오류가 나면 아래 순서로 판단합니다.
+Fabric 파이프라인이 Azure 서비스 허용 규칙으로 접속할 수 있는지는 이 교재에서 아직 검증하지 못했습니다. 행사 전에 반드시 2번 단계로 리허설합니다. 접속 오류가 나면 아래 순서로 판단합니다.
 
-- 실습 시간에만 전체 허용 임시 규칙을 만들고, 끝나면 바로 지웁니다. 가상 데이터와 읽기 전용 로그인이라서 위험은 작지만 비밀번호가 유출되지 않게 관리합니다.
+- 실습 시간에만 전체 허용 임시 규칙을 만들고, 끝나면 바로 지웁니다. 가상 데이터와 읽기 전용 로그인이라 위험은 작지만 비밀번호가 유출되지 않게 관리합니다.
 
     ``` text
     az postgres flexible-server firewall-rule create --resource-group MAFabricHandsOn --server-name fabric-handson-psql --name allowall-temp --start-ip-address 0.0.0.0 --end-ip-address 255.255.255.255
@@ -125,7 +125,7 @@ python admin/postgres/build_sql.py
 python admin/postgres/build_sql.py --check
 ```
 
-데이터를 바꾸면 [데이터 설계](../data-design.md)의 정답, Notebook `02_answers`의 정답표와 교재의 확인할 결과도 함께 맞춥니다. `python -m unittest discover -s tests`가 정답표와 SQL이 어긋나지 않았는지 확인합니다.
+데이터를 바꾸면 [데이터 설계](../data-design.md)의 정답, Notebook `02_answers`의 정답표와 교재의 확인할 결과도 함께 맞춥니다. `python -m unittest discover -s tests`로 정답표와 SQL이 어긋나지 않았는지 확인합니다.
 
 ## 6. 종료 후 정리
 

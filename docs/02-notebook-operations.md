@@ -2,7 +2,7 @@
 
 [목차](../README.md) \| 이전: [01. PostgreSQL 원천 연결과 Copy job 적재](01-postgresql-pipeline.md) \| 다음: [03. Ontology와 Graph](03-ontology-graph.md)
 
-01장의 Copy job은 데이터를 옮기기만 했습니다. 이 장에서는 파이프라인을 만들어 그 Copy job 다음에 Notebook 작업을 이어 붙여 적재된 데이터를 검증하고, 통과하면 Ontology가 읽을 `gold` 테이블과 투자 한도 점검 결과를 만듭니다. 그다음 매 영업일 실행되게 일정을 걸고, 일부러 실패시켜 어디서 무엇이 잘못됐는지 진단합니다.
+01장의 Copy job은 데이터를 옮기기만 했습니다. 이 장에서는 파이프라인을 만들어 그 Copy job 다음에 Notebook 작업을 이어 붙입니다. Notebook은 적재된 데이터를 검증하고, 통과하면 Ontology가 읽을 `gold` 테이블과 투자 한도 점검 결과를 만듭니다. 그다음 매 영업일 실행되게 일정을 걸고, 일부러 실패시켜 어디서 무엇이 잘못됐는지 진단합니다.
 
 Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이프라인 실행 → 일정 설정 → 실패 진단 순서로 진행합니다. 실습 약 21분입니다.
 
@@ -37,9 +37,9 @@ Notebook 직접 실행 → 파이프라인 만들고 이어 붙이기 → 파이
 
     <img src="../assets/screenshots/d02-default-lakehouse.png" width="334" alt="Notebook의 Explorer. 빨간 상자로 표시한 Add data items 버튼 아래 OneLake에 lh_am이 있고, 빨간 상자로 표시한 lh_am 이름 옆에 기본 Lakehouse를 뜻하는 핀 아이콘이 있습니다." />
 
-4.  도구 모음의 Run all을 누릅니다. 처음 실행할 때는 Spark 세션을 시작하느라 수십 초가 더 걸립니다. 파라미터 셀(`base_date = "2026-11-13"`)은 고치지 않습니다. 전체 실행은 약 2–3분 걸리므로 기다리는 동안 2단계를 진행해도 됩니다.
+4.  도구 모음의 Run all을 누릅니다. 처음 실행할 때는 Spark 세션을 시작하느라 수십 초가 더 걸립니다. 매개 변수 셀(`base_date = "2026-11-13"`)은 고치지 않습니다. 전체 실행은 약 2–3분 걸리므로 기다리는 동안 2단계를 진행해도 됩니다.
 
-예상 결과: 마지막 셀까지 오류 없이 끝나고 아래와 같은 내용이 차례로 출력됩니다. 01장 Copy job이 원천 스키마 이름을 그대로 써서 원천 테이블은 `am.ref_fund`처럼 보입니다. Map to destination을 바꿨다면 `dbo.ref_fund`처럼 다를 수 있으며, Notebook은 어느 쪽이든 찾습니다.
+예상 결과: 마지막 셀까지 오류 없이 끝나고 아래 내용이 차례로 출력됩니다. 01장 Copy job이 원천 스키마 이름을 그대로 써서 원천 테이블은 `am.ref_fund`처럼 보입니다. Map to destination을 바꿨다면 `dbo.ref_fund`처럼 다를 수 있으며, Notebook은 어느 쪽이든 찾습니다.
 
 ``` text
 ref_issuer             am.ref_issuer                         10행
@@ -75,21 +75,21 @@ Graph model이 없어 새로 고침을 건너뜁니다.
 
 ## 2. 파이프라인을 만들고 Copy job과 Notebook 이어 붙이기
 
-Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리고, 둘을 한 일정으로 실행하고, 실패한 단계를 찾으려면 두 작업을 파이프라인으로 엮습니다.
+Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 실행하고, 두 작업을 한 일정으로 돌리고, 실패한 단계를 찾으려면 두 작업을 파이프라인으로 엮어야 합니다.
 
 1.  본인 작업 영역에서 + New item을 누르고 `Pipeline`으로 검색해 Pipeline(한국어 UI: 파이프라인)을 선택합니다. Name에 `pl_am_ingest`를 입력하고 Create를 누릅니다.
 2.  위쪽 Activities 탭에서 Copy data ▾ → Add copy job activity를 눌러 캔버스에 Copy job 작업을 추가합니다.
 
     <img src="../assets/screenshots/d02-add-copyjob-activity.png" width="498" alt="파이프라인의 Activities 탭. 빨간 상자로 표시한 Copy data 메뉴를 펼치면 Use copy assistant, Add copy job activity, Add copy data activity가 있고, Add copy job activity를 빨간 상자로 표시했습니다." />
 
-3.  Copy job 작업을 선택하고 아래 Settings 탭에서 아래처럼 설정합니다. Connection이 비어 있으면 파이프라인이 저장되지 않습니다.
+3.  Copy job 작업을 선택하고 화면 아래 Settings 탭에서 다음과 같이 설정합니다. Connection이 비어 있으면 파이프라인이 저장되지 않습니다.
 
     | 항목 | 설정 |
     |---|---|
     | Connection | 처음에는 목록에 No results found만 보입니다. Browse all을 누르고 Get data 창의 New sources에서 Copy job을 고릅니다. Connection은 Create new connection, Authentication kind는 Organizational account 그대로 두고 Sign in으로 본인 계정에 로그인한 뒤 Connect를 누릅니다. 이미 만든 연결이 있으면 목록에서 고릅니다. |
     | Workspace / Copy job | 본인 작업 영역 / `cj_am_ingest` |
 
-    이 Connection은 파이프라인이 작업 영역의 다른 항목(Copy job)을 실행할 권한을 주는 것으로, 01장의 PostgreSQL Connection과 다릅니다. PostgreSQL 접속 정보는 Copy job 안에 그대로 있습니다.
+    이 Connection은 파이프라인이 작업 영역의 다른 항목(Copy job)을 실행할 때 쓰는 것으로, 01장의 PostgreSQL Connection과는 별개입니다. PostgreSQL 접속 정보는 Copy job 안에 그대로 있습니다.
 
     <img src="../assets/screenshots/d02-copyjob-connection.png" width="1000" alt="Get data의 Connect data source 창. 왼쪽에 빨간 상자로 표시한 Copy job이 선택되어 있고, Connection은 Create new connection, Connection name은 CopyJob, Data gateway는 (none)입니다. 빨간 상자로 표시한 Authentication kind는 Organizational account이고, 그 아래 빨간 상자로 표시한 Sign in 버튼과 오른쪽 아래 Connect 버튼이 있습니다." />
 
@@ -103,9 +103,9 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     | 항목 | 설정 |
     |---|---|
-    | Connection | 필수 항목이 아니므로 Select… 그대로 둡니다. 실습에서는 파이프라인을 저장하고 실행한 본인 계정으로 실행합니다. |
+    | Connection | 필수 항목이 아니므로 Select… 그대로 둡니다. 실습에서는 파이프라인을 저장하고 실행한 본인 계정으로 Notebook이 실행됩니다. |
     | Workspace / Notebook | 본인 작업 영역 / `01_ingest_validate` |
-    | Base parameters | 펼치면 Notebook의 파라미터 셀에서 `base_date`(String, `2026-11-13`), `refresh_graph`·`wait_for_graph`(Bool, `true`)가 자동으로 채워져 있습니다. 채워지지 않으면 + New로 `base_date`(String)를 추가합니다. |
+    | Base parameters | 펼치면 Notebook의 매개 변수 셀에서 `base_date`(String, `2026-11-13`), `refresh_graph`·`wait_for_graph`(Bool, `true`)가 자동으로 채워져 있습니다. 채워지지 않으면 + New로 `base_date`(String)를 추가합니다. |
 
 9.  `base_date`의 Value 칸을 누르고 칸 아래에 나오는 Add dynamic content [Alt+Shift+D]를 누릅니다. 오른쪽 Pipeline expression builder의 Parameters 탭에서 `base_date`를 누르면 식 칸에 `@pipeline().parameters.base_date`가 들어갑니다. OK를 누릅니다. `refresh_graph`와 `wait_for_graph`는 기본값 그대로 둡니다.
 10.  도구 모음의 저장 아이콘으로 저장합니다.
@@ -116,12 +116,12 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
 ## 3. 파이프라인 실행과 결과 확인
 
-1.  1단계의 Notebook 실행이 끝났는지 확인하고, Notebook 도구 모음에서 Standard session 오른쪽의 네모 아이콘(Stop session / 세션 중지)을 누릅니다. 파이프라인은 별도 세션으로 Notebook을 실행합니다.
+1.  1단계의 Notebook 실행이 끝났는지 확인하고, Notebook 도구 모음에서 Standard session 오른쪽의 네모 아이콘(Stop session / 세션 중지)을 누릅니다. 파이프라인은 별도 세션에서 Notebook을 실행합니다.
 
     <img src="../assets/screenshots/d02-stop-session.png" width="658" alt="Notebook 도구 모음. Standard session 오른쪽에 빨간 상자로 표시한 네모 아이콘이 있고, 마우스를 올리면 빨간 상자로 표시한 Stop session 도움말이 나옵니다." />
 
 2.  `pl_am_ingest`에서 Run을 누릅니다. Pipeline run 창에 `base_date`가 `2026-11-13`으로 채워져 있는지 확인하고 OK를 누릅니다.
-3.  아래 Output 탭이 열리고 Pipeline status가 In progress로 바뀝니다. Copy job 작업은 처음에 Queued로 보이다가 실행되고, 끝나면 `validate_build_gold` 행이 추가됩니다. Pipeline status와 두 작업이 모두 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸리지만, 용량이 붐비면 Copy job이 Queued로 오래 머물 수 있습니다(리허설에서는 30분 넘게 걸린 적이 있습니다). Duration에는 대기 시간도 들어갑니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
+3.  아래 Output 탭이 열리고 Pipeline status가 In progress로 바뀝니다. Copy job 작업은 처음에 Queued로 보이다가 실행되고, 끝나면 `validate_build_gold` 행이 추가됩니다. Pipeline status와 두 작업이 모두 Succeeded가 될 때까지 기다립니다. 보통 4–6분 걸리지만, 용량이 붐비면 Copy job이 Queued 상태로 수십 분 머물 수도 있습니다. Duration에는 대기 시간도 들어갑니다. 기다리는 동안 4단계의 일정 화면을 미리 열어 봐도 됩니다.
 
     <img src="../assets/screenshots/d02-pipeline-output.png" width="1000" alt="파이프라인 실행 중 화면. 빨간 상자로 표시한 Output 탭에 빨간 상자로 표시한 Pipeline status In progress가 보이고, 아래 작업 목록에 빨간 상자로 표시한 Copy job1 행이 Queued 상태입니다." />
 
@@ -200,7 +200,7 @@ Copy job은 복사만 합니다. 복사가 성공했을 때만 검증을 돌리�
 
     <img src="../assets/screenshots/d02-error-details.png" width="1000" alt="파이프라인 Output 탭. validate_build_gold 행의 빨간 상자로 표시한 Failed 옆 아이콘을 눌러 Error details 창을 열었습니다. 빨간 상자로 표시한 Details에 [검증 실패] V04 기준일 데이터: 기준일 2026-11-14 종가가 없는 보유 종목 12개(SEC-1011 등) 문구가 있습니다. Copy job1 행은 Succeeded입니다." />
 
-4.  왼쪽 Monitor를 엽니다. Monitoring의 Job runs에서 `pl_am_ingest`를 누르고 Last run details 탭을 봅니다. Error 칸에 같은 오류 메시지가, Summary에 상태·실행 시각·소요 시간이 보입니다. Run history 탭에서는 지난 실행을 모아 보고, Rerun으로 다시 실행할 수 있습니다. 여러 사람이 운영할 때는 Output 탭의 Pipeline run ID로 같은 실행을 가리킵니다. 예전 화면이 열리면 같은 내용을 실행 이름을 눌러 볼 수 있습니다.
+4.  왼쪽 Monitor를 엽니다. Monitoring의 Job runs에서 `pl_am_ingest`를 누르고 Last run details 탭을 봅니다. Error 칸에 같은 오류 메시지가, Summary에 상태·실행 시각·소요 시간이 보입니다. Run history 탭에서는 지난 실행을 모아 보고, Rerun으로 다시 실행할 수 있습니다. 여러 사람이 함께 운영할 때는 Output 탭의 Pipeline run ID로 어떤 실행인지 공유합니다. 이전 모니터링 화면이 열리면 실행 이름을 눌러 같은 내용을 볼 수 있습니다.
 
     <img src="../assets/screenshots/d02-monitor-job-runs.png" width="1000" alt="Monitor의 Job runs 화면. 빨간 상자로 표시한 Job runs 메뉴에서 빨간 상자로 표시한 pl_am_ingest를 고르고, 빨간 상자로 표시한 Last run details 탭을 열었습니다. 빨간 상자로 표시한 Error 칸에 validate_build_gold 실패와 V04 검증 실패 문구, Error code 2451이 있고, 아래 Summary에 Status Failed와 실행 시각이 있습니다." />
 5.  3단계의 SQL analytics endpoint에서 아래 쿼리를 실행합니다.

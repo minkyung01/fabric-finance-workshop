@@ -27,7 +27,7 @@
 2.  왼쪽 Workspaces / 작업 영역을 누르고 본인 작업 영역 `ws-pNNN`을 엽니다.
 3.  오른쪽 위 Workspace settings / 작업 영역 설정을 누르고 왼쪽 목록에서 Workspace type / 작업 영역 유형을 누릅니다.
 
-    예상 결과: Current workspace type이 Fabric이고, Details에 관리자가 안내한 용량 이름과 SKU가 보입니다. Pro로 표시되면 Ontology·Data agent·Operations agent 단계를 진행할 수 없으니 관리자에게 알립니다. 관리자가 안내한 용량과 다르게 표시되어도 알립니다. 확인했으면 X로 설정 창을 닫습니다.
+    예상 결과: Current workspace type이 Fabric이고, Details에 관리자가 안내한 용량 이름과 SKU가 보입니다. Pro로 표시되면 Ontology·Data agent·Operations agent 단계를 진행할 수 없습니다. Pro로 표시되거나 안내받은 용량과 다르면 관리자에게 알립니다. 확인했으면 X로 설정 창을 닫습니다.
 
 4.  작업 영역 목록에 관리자가 미리 넣어 둔 아래 항목이 있는지 확인합니다.
 
@@ -44,7 +44,7 @@
 
 1.  본인 작업 영역에서 + New item을 누르고 `Lakehouse`로 검색해 Lakehouse를 선택합니다.
 2.  Name에 `lh_am`을 입력하고 Location이 본인 작업 영역인지 확인합니다.
-3.  Lakehouse schemas / 스키마 사용을 켠 뒤 Create를 누릅니다. 기본으로 켜져 있으면 그대로 둡니다.
+3.  Lakehouse schemas / 스키마 사용을 켜고(기본으로 켜져 있으면 그대로 둡니다) Create를 누릅니다.
 
     <img src="../assets/screenshots/d01-new-lakehouse.png" width="546" alt="New Lakehouse 창. Name에 lh_am이 입력되어 있고, 빨간 상자로 표시한 Lakehouse schemas가 선택되어 있습니다." />
 
@@ -54,11 +54,11 @@
 
 ## 3. Copy job과 원천 Connection 만들기
 
-복사는 Copy job으로 만듭니다. Copy job은 파이프라인 없이 원천의 여러 테이블을 대상으로 복사하는 항목으로, 원천 연결 → 테이블 선택 → 대상 Lakehouse 지정 → 설정 → 검토 순서의 마법사로 구성합니다. 02장에서 파이프라인을 만들어 이 Copy job과 검증 Notebook을 이어 붙입니다.
+복사에는 Copy job을 씁니다. Copy job은 파이프라인 없이 원천의 여러 테이블을 대상으로 복사하는 항목으로, 원천 연결 → 테이블 선택 → 대상 Lakehouse 지정 → 설정 → 검토 순서의 마법사로 구성합니다. 02장에서 파이프라인을 만들어 이 Copy job과 검증 Notebook을 이어 붙입니다.
 
 1.  본인 작업 영역에서 + New item을 누르고 `Copy job`으로 검색해 Copy job을 선택합니다. Name에 `cj_am_ingest`를 입력하고 Location이 본인 작업 영역인지 확인한 뒤 Create를 누릅니다. 왼쪽에 Choose data source → Choose data → Choose data destination → Settings → Map to destination → Review + save 단계가 있는 창이 열립니다.
 
-2.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)가 아닙니다.
+2.  Choose data source에서 `PostgreSQL`로 검색하고 Azure Database for PostgreSQL을 선택합니다. 이름이 비슷한 PostgreSQL database(일반)를 고르지 않습니다.
 
     <img src="../assets/screenshots/d01-copy-source.png" width="1000" alt="Choose data source 단계. 검색어 post로 PostgreSQL database와 Azure Database for PostgreSQL이 보이고, 빨간 상자로 표시한 Azure Database for PostgreSQL을 고릅니다." />
 
@@ -105,19 +105,19 @@
 
     <img src="../assets/screenshots/d01-copy-review.png" width="1000" alt="Review + save 단계. 원천 PostgreSQL Connection에서 대상 lh_am Lakehouse로 Full copy, Overwrite destination, 테이블 10개가 요약되어 있습니다. 빨간 상자로 표시한 Start data transfer immediately가 선택되어 있고, Run options는 Run once이며, 오른쪽 아래 Save + Run 버튼을 누릅니다. 계정명은 가렸습니다." />
 
-예상 결과: `cj_am_ingest` 화면이 열리고 복사가 바로 시작됩니다. Full copy·Overwrite 같은 복사 설정은 이 Copy job 항목에 저장되어 있어, 나중에 바꿀 때는 이 항목을 열어 고칩니다.
+예상 결과: `cj_am_ingest` 화면이 열리고 복사가 바로 시작됩니다. Full copy·Overwrite 같은 복사 설정은 이 Copy job 항목에 저장되므로, 나중에 바꾸려면 이 항목을 열어 고칩니다.
 
 Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. 다른 사람이 이 Copy job을 실행하거나 고치려면 Manage connections and gateways에서 그 Connection을 공유해야 합니다.
 
 ## 4. Copy 실행 결과 확인
 
-1.  Save + Run을 누르면 `cj_am_ingest` 화면 아래 Results에 테이블 10개가 Not started → In progress → Succeeded로 바뀝니다. 보통 1분 안에 끝납니다. 위쪽 요약에서 Status Succeeded, Jobs completed 10/10, Rows read·Rows written이 모두 189인지 확인합니다. 화면이 바뀌지 않으면 Results의 Refresh를 누르고, 다시 실행하려면 도구 모음의 Run을 누릅니다.
+1.  Save + Run을 누르면 `cj_am_ingest` 화면 아래 Results에서 테이블 10개의 상태가 Not started → In progress → Succeeded로 바뀝니다. 보통 1분 안에 끝납니다. 위쪽 요약에서 Status Succeeded, Jobs completed 10/10, Rows read·Rows written이 모두 189인지 확인합니다. 화면이 바뀌지 않으면 Results의 Refresh를 누르고, 다시 실행하려면 도구 모음의 Run을 누릅니다.
 
     <img src="../assets/screenshots/d01-copy-run-result.png" width="1000" alt="cj_am_ingest 화면. 위에 Source PostgreSQL Connection에서 Destination lh_am으로 Full copy가 그려져 있고, 아래 Results에서 빨간 상자로 표시한 요약이 Status Succeeded, Jobs completed 10/10, Rows read 189, Rows written 189입니다. am.ref_issuer → am.ref_issuer처럼 테이블 10개가 모두 Succeeded이며 계정명은 가렸습니다." />
 
 2.  `lh_am`을 열고 Explorer의 Tables에서 …→ Refresh를 누릅니다.
 
-예상 결과: Tables 아래 `am` 스키마에 원천과 같은 이름의 테이블 10개가 생겼습니다. 테이블을 누르면 미리 보기가 열립니다.
+예상 결과: Tables 아래 `am` 스키마에 원천과 같은 이름의 테이블 10개가 생깁니다. 테이블을 누르면 미리 보기가 열립니다.
 
 | 원천 테이블 | 행 | 원천 테이블 | 행 |
 |---|---|---|---|
@@ -127,7 +127,7 @@ Connection은 작업 영역이 아니라 만든 사용자에게 속합니다. �
 | `am.cmp_limit_rule` | 4 | `am.crd_issuer_rating` | 8 |
 | `am.crd_credit_support` | 3 | `am.oms_rebalance_option` | 5 |
 
-이 단계까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 합니다. 파이프라인 `pl_am_ingest`를 만들어 이 Copy job 다음에 검증 Notebook이 실행되게 이어 붙이고, 일정과 실패 진단을 겁니다.
+여기까지는 데이터를 옮기기만 했습니다. 데이터가 맞는지 검증하고 업무용 테이블로 만드는 일은 02장에서 합니다. 파이프라인 `pl_am_ingest`를 만들어 이 Copy job 다음에 검증 Notebook이 실행되게 이어 붙이고, 일정을 건 뒤 실패를 진단해 봅니다.
 
 ## 이 장의 완료 기준
 

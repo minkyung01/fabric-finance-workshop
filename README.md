@@ -1,8 +1,8 @@
 # Workshop: 자산운용 투자 한도 컨트롤 타워
 
-Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 사채를 0.93%만 직접 가지고 있습니다. 2026-11-10 가상 신용평가사 Adatum신용평가가 Tailspin건설의 신용등급을 A-에서 BBB+로 낮추자, Contoso 내부 신용 한도에 따라 Tailspin건설의 실질 차주 합산 한도가 5%에서 3%로 줄었습니다. 이 펀드에는 Tailspin건설이 채무인수·자금보충 약정으로 신용을 보강한 부동산 PF 유동화증권 2종목도 있어서, 상환을 실제로 책임지는 회사(실질 차주) 기준으로 합치면 <b>4.29%</b>로 한도를 넘었습니다. 신용보강 약정은 신용심사 원장에만 있고 시스템마다 같은 펀드와 종목을 다른 코드로 부르다 보니, 매주 발행사 기준으로만 하던 수기 점검은 초과를 사흘 늦게 찾았습니다. 어느 펀드가 무엇을 왜 넘었는지, 기한 안에 한도를 해소하는 리밸런싱안 가운데 비용이 가장 낮은 안은 무엇인지 데이터로 확인해야 합니다.
+Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 사채를 0.93%만 직접 가지고 있습니다. 2026-11-10 가상 신용평가사 Adatum신용평가가 Tailspin건설의 신용등급을 A-에서 BBB+로 낮추자, Contoso 내부 신용 한도에 따라 Tailspin건설의 실질 차주 합산 한도가 5%에서 3%로 줄었습니다. 이 펀드에는 Tailspin건설이 채무인수·자금보충 약정으로 신용을 보강한 부동산 PF 유동화증권 2종목도 있어서, 상환을 실제로 책임지는 회사(실질 차주) 기준으로 합치면 <b>4.29%</b>로 한도를 넘었습니다. 신용보강 약정은 신용심사 원장에만 있고, 같은 펀드와 종목도 시스템마다 코드가 다릅니다. 그래서 매주 발행사 기준으로만 하던 수기 점검은 이 초과를 사흘 늦게 찾았습니다. 어느 펀드가 무엇을 왜 넘었는지, 기한 안에 한도를 해소하는 리밸런싱안 가운데 비용이 가장 낮은 안은 무엇인지 데이터로 확인해야 합니다.
 
-이 hands-on Workshop에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 신용보강 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 강사는 그 결과를 Fabric app 대시보드로 배포해 공유하는 과정을 시연합니다.
+이 hands-on 워크숍에서는 Microsoft Fabric을 중심으로 운용 원천 DB(Azure Database for PostgreSQL)의 데이터를 파이프라인으로 적재하고, Notebook으로 검증과 한도 점검을 자동화합니다. Ontology와 Graph로 시스템별 코드와 신용보강 관계를 하나의 업무 모델로 연결하고, Data agent를 M365 Copilot에 게시해 질문합니다. Operations agent가 Teams로 제안한 리밸런싱안을 담당자가 승인하면 체결을 기록하고 비중을 다시 계산합니다. 강사는 그 결과를 Fabric app 대시보드로 배포해 공유하는 과정을 시연합니다.
 
 원천 적재·검증 → 코드와 관계 연결 → 한도 위험 질문 → Teams 제안·승인 → 체결 반영과 재계산 → 대시보드 공유(시연)
 
@@ -23,7 +23,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 ## 실습 순서와 일정
 
-이 교재는 실습 문서만 담습니다. 아래 실습 시간은 합계 약 140분(00장 소개 10분, 06장 강사 시연 약 7분 포함)이며, 이론 세션과 휴식은 이 저장소에 포함하지 않고 전체 일정(최대 3시간)에 맞춰 따로 배치합니다. AI 응답 대기는 진행 상황에 따라 조정합니다. 각 장의 완료 기준을 확인하며 순서대로 진행합니다.
+이 교재는 실습 문서만 담습니다. 아래 실습 시간은 합계 약 140분(00장 소개 10분, 06장 강사 시연 약 7분 포함)입니다. 이론 세션과 휴식은 전체 일정(최대 3시간)에 맞춰 따로 배치하고, AI 응답 대기 시간은 진행 상황에 따라 조정합니다. 각 장의 완료 기준을 확인하며 순서대로 진행합니다.
 
 | 장 | 하는 일 | 시간 |
 |---|---|---|
@@ -36,7 +36,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | [06. Fabric app 대시보드 (시연)](docs/06-fabric-app-dashboard.md) | 강사 시연: Fabric app으로 한도 대시보드 배포와 공유, 조직의 앱 배포 구조 | 7분 |
 | [07. 마무리](docs/07-finish.md) | 결과 확인, 감시와 일정 실행 중지 | 6분 |
 
-05장에서는 Teams 제안 → 근거 검토 → 승인 → 반영 확인 → Stop 순서를 지킵니다. AI가 만든 구조와 답변은 실행할 때마다 달라질 수 있습니다. 완료 메시지만 보고 넘어가지 말고, 각 장에 적힌 데이터·필드·값과 비교합니다. 실제 반영은 05장에서 사람이 승인한 뒤에만 수행합니다.
+05장에서는 Teams 제안 → 근거 검토 → 승인 → 반영 확인 → Stop 순서를 지킵니다. AI가 만든 구조와 답변은 실행할 때마다 달라질 수 있습니다. 완료 메시지만 보고 넘어가지 말고, 각 장에 적힌 데이터·필드·값과 비교합니다. 실제 반영은 05장에서 담당자가 승인한 뒤에만 이루어집니다.
 
 ## 전체 구성
 
@@ -61,11 +61,11 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 
 ## 사전 준비 사항
 
-강사·관리자가 준비할 것입니다. 설정 이름과 절차는 [관리자 준비 가이드](admin/README.md)에 있습니다.
+강사·관리자가 준비할 항목입니다. 설정 이름과 절차는 [관리자 준비 가이드](admin/README.md)에 있습니다.
 
 | 항목 | 준비할 것 |
 |---|---|
-| Fabric 용량 | 활성 상태의 유료 F SKU. 평가판(Trial) 용량과 East US 지역에서는 Operations agent를 쓸 수 없고, Data agent는 F2 이상이 필요합니다. 참가자가 Notebook을 동시에 실행하므로 F8 이상을 권장하고 인원이 많으면 용량을 늘리며, 리허설 때 Capacity Metrics 앱으로 여유를 확인합니다. |
+| Fabric 용량 | 활성 상태의 유료 F SKU. 평가판(Trial) 용량과 East US 지역에서는 Operations agent를 쓸 수 없고, Data agent는 F2 이상이 필요합니다. 참가자가 Notebook을 동시에 실행하므로 F8 이상을 권장하며, 인원이 많으면 용량을 늘립니다. 리허설 때 Capacity Metrics 앱으로 여유를 확인합니다. |
 | 테넌트 설정 | Fabric 항목 생성, Ontology(preview), Copilot·Azure OpenAI, 용량이 미국·EU 밖이면 용량 지역 밖 AI 처리·저장 허용, Operations agent, 06장 시연용 Fabric app(Enable Fabric App Items (preview))([설정 목록](admin/README.md#1-테넌트-설정)) |
 | 계정과 라이선스 | 참가자별 실습 계정. M365 Copilot에서 Data agent를 쓰려면 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. |
 | Microsoft 365와 Teams | Copilot 에이전트(확장) 허용, Agent Store 게시 정책 확인, Teams 앱 Fabric Operations Agent 허용 |
@@ -74,15 +74,15 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | Fabric app 대시보드(06장 시연) | 강사 PC에 Node.js 22.13 이상과 npm. 리허설 때 관리자 작업 영역에 [한도 대시보드](apps/limit-dashboard/README.md)를 배포해 둡니다. 앱도 작업 영역 용량의 CU를 씁니다. 참가자 PC에는 필요 없습니다. |
 | 리허설 | 실습 전에 실습 계정 하나로 00–07장을 끝까지 진행해 정답 수치와 Teams 제안을 확인 |
 
-고객과 참가자가 확인할 것입니다.
+고객과 참가자가 확인할 항목입니다.
 
 | 항목 | 내용 |
 |---|---|
 | 참석 인원 | 미리 확정해 알려 줍니다. 인원수만큼 실습 계정과 작업 영역을 만들고, 인원에 맞춰 Fabric 용량과 PostgreSQL 등급을 정합니다. |
 | PC와 브라우저 | 참가자마다 노트북 1대와 최신 Microsoft Edge 또는 Chrome. 회사 계정과 섞이지 않게 InPrivate(시크릿) 창을 씁니다. 설치할 프로그램은 없습니다. |
 | 네트워크 | Fabric(`app.fabric.microsoft.com`), M365 Copilot(`m365.cloud.microsoft`), Teams 웹에 접속할 수 있어야 합니다. 회사 네트워크가 [테넌트 제한](https://learn.microsoft.com/en-us/entra/external-id/tenant-restrictions-v2)으로 외부 테넌트 로그인을 막으면 실습 계정으로 로그인할 수 없으니 미리 확인합니다. 원천 DB에는 Fabric이 클라우드에서 연결하므로 참가자 PC에서 PostgreSQL 포트(5432)를 열 필요가 없습니다. |
-| 사전 지식 | SQL과 Python을 읽을 수 있으면 충분합니다. 준비된 Notebook을 실행하며 코드를 직접 작성하지 않습니다. |
-| 일시 | 3시간 연속으로 진행합니다. 날짜는 협의해 정하고, 계정 안내와 접속 점검을 위해 1주 전까지 확정하는 것을 권장합니다. |
+| 사전 지식 | SQL과 Python을 읽을 수 있으면 충분합니다. 준비된 Notebook을 실행하기만 하고 코드는 직접 작성하지 않습니다. |
+| 일시 | 3시간 연속으로 진행합니다. 날짜는 협의해 정하고, 계정 안내와 접속 점검을 위해 1주 전까지 확정하기를 권장합니다. |
 
 방화벽에서 허용할 주소 전체는 [Fabric URL 허용 목록](https://learn.microsoft.com/en-us/fabric/security/fabric-allow-list-urls)과 [Microsoft 365 URL과 IP 주소 범위](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges)를 참고합니다.
 
@@ -109,7 +109,7 @@ Contoso 자산운용의 Contoso 단기채권 펀드(`BDST01`)는 Tailspin건설 
 | `03_risk_event` | 05장 | 한도 위험 이벤트를 Eventhouse로 보냅니다. |
 | `nb_apply_decision` | 05장(Operations agent 액션, 직접 실행 안 함) | 승인된 리밸런싱안의 체결을 기록하고 `01_ingest_validate`를 다시 실행해 비중을 재계산합니다. |
 
-원본은 이 저장소의 [notebooks](notebooks) 폴더이며, `notebooks/src`의 소스에서 만들어집니다(`python tools/build_notebooks.py`). 원천 DB의 가상 데이터와 적재 SQL은 관리자용 [admin/postgres](admin/postgres) 폴더에 있습니다. 06장에서 강사가 시연하는 Fabric app 대시보드의 코드와 배포 방법은 [apps/limit-dashboard](apps/limit-dashboard/README.md)에 있으며, 참가자는 실습 중에 쓰지 않습니다.
+원본은 이 저장소의 [notebooks](notebooks) 폴더이며, `notebooks/src`의 소스로 생성합니다(`python tools/build_notebooks.py`). 원천 DB의 가상 데이터와 적재 SQL은 관리자용 [admin/postgres](admin/postgres) 폴더에 있습니다. 06장에서 강사가 시연하는 Fabric app 대시보드의 코드와 배포 방법은 [apps/limit-dashboard](apps/limit-dashboard/README.md)에 있으며, 참가자는 실습 중에 쓰지 않습니다.
 
 저장소를 수정했다면 아래 명령으로 Notebook·원천 데이터·문서·정답이 서로 맞는지 로컬에서 확인합니다. 클라우드에는 접속하지 않습니다.
 
