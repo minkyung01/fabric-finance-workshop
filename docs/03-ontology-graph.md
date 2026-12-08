@@ -215,7 +215,7 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
 1.  리본의 Manage graph를 누릅니다. Configure Graph의 Choose what to project가 열리고, Materialization status에 Graph not materialized가 보입니다.
 2.  Entities에서 엔터티 6개가 모두 선택되어 있고 Status가 Eligible인지 확인합니다. Ineligible이 있으면 아래 Troubleshooting을 참고합니다.
-3.  엔터티 이름 왼쪽의 >를 눌러 펼치고 관계가 모두 선택되어 있는지 확인합니다. 특히 `Fund`를 펼쳐 `Fund_has_Holding`이 선택되어 있는지 봅니다. 오른쪽 Preview에서 Fund → Holding 화살표가 다른 화살표처럼 파란색이어야 합니다. 회색이거나 없으면 이 관계는 Graph에 적재되지 않으므로 아래 Troubleshooting을 따릅니다. 확인했으면 Continue를 누릅니다.
+3.  오른쪽 Preview에서 노드와 관계를 확인하고 Continue를 누릅니다. Fund → Holding 화살표는 회색으로 보이고 Graph에 적재되지 않을 수 있습니다. 7단계의 쿼리는 이 관계를 쓰지 않으므로 그대로 진행합니다.
 
     <img src="../assets/screenshots/d03-graph-project.png" width="1000" alt="Configure Graph의 Choose what to project 화면. 빨간 상자로 표시한 Materialization status의 Graph not materialized, 엔터티 6개의 Status Eligible, 오른쪽 아래 Continue 버튼이 있고, 오른쪽 Preview에 엔터티와 관계가 그려져 있습니다." />
 
@@ -225,9 +225,9 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
 5.  오른쪽 위 알림에 Creating graph model(몇 분 걸릴 수 있음)이 뜹니다. 끝날 때까지 기다립니다. 이 실습 데이터는 노드 55개·에지 67개로 작지만, Graph model을 처음 만들고 적재하므로 10분 넘게 걸릴 수도 있습니다.
 
-확인할 결과: 작업 영역 목록에서 `ont_am` 아래에 `ont_am_graph_`로 시작하는 Graph model이 보입니다. 열면 Data load completed와 The graph is successfully backed by the ontology. Data load complete.가 표시되고, 왼쪽 Components 창에 Nodes (6), Edges (6)이 보입니다. Edges에 `Fund_has_Holding`이 없고 5개뿐이면 7단계의 쿼리가 빈 결과를 내므로 먼저 아래 Troubleshooting을 따릅니다. Graph model은 Ontology가 관리하는 항목이므로 직접 이름을 바꾸거나 지우지 않습니다. 02장 Notebook의 마지막 단계는 이 이름으로 Graph model을 찾아 새로 고침을 요청합니다.
+확인할 결과: 작업 영역 목록에서 `ont_am` 아래에 `ont_am_graph_`로 시작하는 Graph model이 보입니다. 열면 Data load completed와 The graph is successfully backed by the ontology. Data load complete.가 표시되고, 왼쪽 Components 창에 Nodes (6)과 Edges가 보입니다. Edges에는 `Holding_of_Security`, `Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`가 있어야 합니다. `Fund_has_Holding`은 빠질 수 있습니다(리허설에서 Edges 5개). Graph model은 Ontology가 관리하는 항목이므로 직접 이름을 바꾸거나 지우지 않습니다. 02장 Notebook의 마지막 단계는 이 이름으로 Graph model을 찾아 새로 고침을 요청합니다.
 
-노드 55개는 인스턴스 수(Fund 3, Holding 21, Security 12, Issuer 10, LimitRule 4, RebalanceOption 5)의 합입니다. 에지 67개 가운데 3개가 신용보강 관계(`Security_guaranteedBy_Issuer`)입니다.
+노드 55개는 인스턴스 수(Fund 3, Holding 21, Security 12, Issuer 10, LimitRule 4, RebalanceOption 5)의 합입니다. 에지는 관계 6개가 모두 적재되면 67개이고, `Fund_has_Holding`이 빠지면 46개입니다. 신용보강 관계(`Security_guaranteedBy_Issuer`) 에지는 3개입니다.
 
 ## 7. GQL로 실질 차주 노출 탐색
 
@@ -239,12 +239,12 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
     <img src="../assets/screenshots/d03-gql-code-editor.png" width="600" alt="쿼리셋 리본의 Query builder 메뉴. 빨간 상자로 표시한 Code editor가 있습니다." />
 
-3.  아래 GQL을 붙여 넣고 Run query를 누릅니다. BDST01의 보유 종목 가운데 발행 관계나 신용보강 관계로 Tailspin건설에 이어지는 채무증권을 찾습니다.
+3.  아래 GQL을 붙여 넣고 Run query를 누릅니다. BDST01의 보유 종목 가운데 발행 관계나 신용보강 관계로 Tailspin건설에 이어지는 채무증권을 찾습니다. 펀드는 `Holding`의 `fund_code`로 거르므로 `Fund_has_Holding` 에지가 없어도 됩니다.
 
     ``` text
-    MATCH (f:Fund)-[:Fund_has_Holding]->(h:Holding)-[:Holding_of_Security]->(s:Security)
+    MATCH (h:Holding)-[:Holding_of_Security]->(s:Security)
           -[:Security_issuedBy_Issuer|Security_guaranteedBy_Issuer]->(i:Issuer)
-    FILTER f.fund_code = 'BDST01' AND i.issuer_name = 'Tailspin건설' AND s.sec_class = '채무증권'
+    FILTER h.fund_code = 'BDST01' AND i.issuer_name = 'Tailspin건설' AND s.sec_class = '채무증권'
     RETURN s.sec_id, s.sec_name, h.weight_pct
     ORDER BY h.weight_pct DESC
     ```
@@ -262,10 +262,10 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 4.  아래 GQL로 바꿔 Run query를 누릅니다. 펀드마다 Tailspin건설이 실질 차주인 채무증권의 비중을 합칩니다.
 
     ``` text
-    MATCH (f:Fund)-[:Fund_has_Holding]->(h:Holding)-[:Holding_of_Security]->(s:Security)
+    MATCH (h:Holding)-[:Holding_of_Security]->(s:Security)
           -[:Security_issuedBy_Issuer|Security_guaranteedBy_Issuer]->(i:Issuer)
     FILTER i.issuer_name = 'Tailspin건설' AND s.sec_class = '채무증권'
-    LET fund = f.fund_code
+    LET fund = h.fund_code
     RETURN fund, sum(h.weight_pct) AS obligor_weight_pct
     GROUP BY fund
     ORDER BY obligor_weight_pct DESC
@@ -305,7 +305,7 @@ Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프�
 - 에이전트가 "Something went wrong"을 내거나 "capacity is currently paused"가 보이면 Fabric 용량이 일시 중지된 것입니다. 관리자에게 알리고, 재개 후 페이지를 새로 고칩니다.
 - Ontology agent가 보이지 않거나 사용할 수 없다고 나오면 관리자에게 Copilot·Azure OpenAI 테넌트 설정(용량 지역 밖 처리 허용 포함)을 확인해 달라고 합니다.
 - Choose what to project에서 Ineligible이면 대개 엔터티 키가 없거나, 바인딩이 없거나, 한 엔터티가 테이블 여러 개에 바인딩된 경우입니다. 에이전트에게 Plan에서 해당 엔터티의 키·바인딩을 고치는 변경안을 요청하고 Act로 적용한 뒤 다시 Manage graph를 누릅니다.
-- Graph model의 Edges가 5개이고 `Fund_has_Holding`이 없으면(Preview에서 Fund → Holding 화살표가 회색) 이 관계가 Graph에 적재되지 않은 것입니다. Graph model 리본의 Manage in Ontology로 `ont_am`에 돌아가 Relationship types의 `Fund_has_Holding`을 열고 바인딩을 봅니다. 원본 테이블이 `gold.holding`이고, `Fund` 쪽 키가 `fund_code`, `Holding` 쪽 키가 `holding_id`여야 합니다. 원본이 `gold.fund`이거나 키 열이 비어 있으면 Plan에서 `Fund_has_Holding을 gold.holding 테이블로 바인딩해서 Fund는 fund_code, Holding은 holding_id로 연결하는 변경안을 보여줘. 다른 항목은 바꾸지 마.`라고 요청하고 Act로 적용합니다. 그다음 Manage graph를 다시 눌러 `Fund`를 펼쳐 `Fund_has_Holding`을 선택하고 Materialize합니다. 바인딩이 맞는데도 선택할 수 없으면 강사에게 알립니다.
+- GQL에서 `The specification (:Fund)-[:Fund_has_Holding]->(:Holding) does not match any edge type in the graph` 오류가 나면 `Fund_has_Holding`이 Graph에 적재되지 않은 것입니다. 7단계의 쿼리처럼 `Fund`에서 시작하지 말고 `Holding`에서 시작해 `h.fund_code`로 펀드를 거릅니다.
 - Graph 적재에서 `Security_guaranteedBy_Issuer`만 오류가 나면 강사에게 알립니다. 값이 대부분 비어 있는 열로 바인딩한 관계가 Graph에 적재되는지는 실제 Fabric에서 아직 확인하지 못했습니다. 대안(이것도 아직 확인하지 못함)은 `gold.security`에서 `guarantor_id`가 있는 3행의 `sec_id`, `guarantor_id`만 담은 Lakehouse 테이블을 만들고, 관계 타입 설정의 Use mapping table로 이 관계를 그 테이블에 바인딩하는 것입니다. 이 테이블은 02장의 파이프라인이 다시 만들지 않으므로 강사의 안내에 따라 진행합니다. 확인하지 못한 항목 전체는 [관리자 준비 가이드](../admin/README.md)에 있습니다.
 - GQL 쿼리 1에 `SEC-3012`만 나오면 `Security_guaranteedBy_Issuer`가 빠졌거나 Graph에 적재되지 않은 것입니다. `SEC-3012`가 두 번 나오고 PF 유동화증권이 없으면 이 관계가 `guarantor_id`가 아니라 `issuer_id`에 바인딩된 것입니다. Plan에서 이 관계를 `guarantor_id` = `issuer_id`로 바인딩하는 변경안을 받아 Act로 적용하고, 다시 Manage → Graph에서 적재합니다. 적재 뒤 `MATCH (s:Security)-[:Security_guaranteedBy_Issuer]->(i:Issuer) RETURN s.sec_id, i.issuer_name`을 실행하면 3행(SEC-8011·SEC-8031은 Tailspin건설, SEC-8021은 Wingtip건설)이 나와야 합니다.
 - GQL이 `[:Security_issuedBy_Issuer|Security_guaranteedBy_Issuer]`를 받아들이지 않으면 쿼리를 관계마다 한 번씩 실행해 결과를 더합니다. 쿼리 2를 `[:Security_issuedBy_Issuer]`로 바꾸면 BDST01 0.9347, BDCP01 2.1674가 나오고, `[:Security_guaranteedBy_Issuer]`로 바꾸면 BDST01 3.3512, MXBL01 2.8603이 나옵니다. 펀드별로 더하면 BDST01 4.2859, MXBL01 2.8603, BDCP01 2.1674입니다.
