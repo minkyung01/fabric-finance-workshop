@@ -118,10 +118,10 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 5.  Explorer의 Rules에서 같은 방법으로 규칙 두 개를 더 만듭니다. 시간이 부족하면 연결 요소와 메타데이터는 건너뛰고 Name과 Definition만 입력합니다.
 
-    | Name | Definition | 연결할 엔터티 타입 |
-    |---|---|---|
-    | `실질 차주 합산 한도` | 실질 차주는 채무증권의 상환을 실제로 책임지는 회사다. 신용보강 약정(채무인수·자금보충, Security_guaranteedBy_Issuer)이 있으면 보강 제공자, 없으면 발행사(Security_issuedBy_Issuer)다. 펀드별로 같은 실질 차주의 채무증권(Security.sec_class가 채무증권인 회사채·PF-ABCP·PF-ABSTB) 평가액(Holding.market_value_krw)을 합쳐 펀드 자산총액(Fund.total_asset_krw)으로 나눈 비중을 본다. 지분증권(주식)은 합치지 않는다. 한도는 실질 차주의 기준일 현재 가장 최근 장기 신용등급(Issuer.long_rating)으로 정하며 Issuer.obligor_limit_pct에 있다. AA- 이상 10%, A- ~ A+ 5%, BBB+ 이하·무등급 3%다. 한도의 90% 이상이면 주의, 한도를 넘으면 초과다. 초과는 초과가 시작된 날로부터 10일 안에 해소한다. Contoso 내부 신용 한도(가상)다. | `Fund`, `Holding`, `Security`, `Issuer`, `LimitRule` |
-    | `리밸런싱안 선택` | 한도를 넘은 펀드의 리밸런싱안(RebalanceOption) 가운데 하나만 실행해도 그 펀드의 모든 초과 한도를 해소하고, prepared_date + days_to_complete일이 해소 기한 이내인 안만 후보로 본다. 후보 가운데 est_cost_krw가 가장 낮은 안을 추천한다. 최종 실행은 담당자가 승인한다. | `RebalanceOption`, `Fund` |
+    | Name | Definition | 연결할 엔터티 타입 | Additional metadata |
+    |---|---|---|---|
+    | `실질 차주 합산 한도` | 실질 차주는 채무증권의 상환을 실제로 책임지는 회사다. 신용보강 약정(채무인수·자금보충, Security_guaranteedBy_Issuer)이 있으면 보강 제공자, 없으면 발행사(Security_issuedBy_Issuer)다. 펀드별로 같은 실질 차주의 채무증권(Security.sec_class가 채무증권인 회사채·PF-ABCP·PF-ABSTB) 평가액(Holding.market_value_krw)을 합쳐 펀드 자산총액(Fund.total_asset_krw)으로 나눈 비중을 본다. 지분증권(주식)은 합치지 않는다. 한도는 실질 차주의 기준일 현재 가장 최근 장기 신용등급(Issuer.long_rating)으로 정하며 Issuer.obligor_limit_pct에 있다. AA- 이상 10%, A- ~ A+ 5%, BBB+ 이하·무등급 3%다. 한도의 90% 이상이면 주의, 한도를 넘으면 초과다. 초과는 초과가 시작된 날로부터 10일 안에 해소한다. Contoso 내부 신용 한도(가상)다. | `Fund`, `Holding`, `Security`, `Issuer`, `LimitRule` | `category` : `투자한도` |
+    | `리밸런싱안 선택` | 한도를 넘은 펀드의 리밸런싱안(RebalanceOption) 가운데 하나만 실행해도 그 펀드의 모든 초과 한도를 해소하고, prepared_date + days_to_complete일이 해소 기한 이내인 안만 후보로 본다. 후보 가운데 est_cost_krw가 가장 낮은 안을 추천한다. 최종 실행은 담당자가 승인한다. | `RebalanceOption`, `Fund` | `category` : `리밸런싱` |
 
 확인할 결과: Explorer의 Rules 아래에 규칙 3개가 보이고, 규칙을 누르면 Definition과 연결한 엔터티 타입이 보입니다. 규칙은 지우면 되돌릴 수 없으므로 고칠 때는 규칙을 열어 수정한 뒤 Save를 누릅니다.
 
