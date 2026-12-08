@@ -365,6 +365,7 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 - `open 상태인 위험 이벤트가 없어 보내지 않았습니다`가 나오면 이미 승인·해소된 이벤트입니다. 7–9단계를 마친 상태라면 정상이며, 이때 `ops.option_eval`도 0행입니다.
 - `LimitRiskEvent`에 같은 `event_id`의 `open` 행이 여러 개이거나 Teams 제안이 여러 번 오면 `03_risk_event`를 여러 번 실행한 것입니다. 이 Notebook은 실행할 때마다 `open` 상태인 이벤트를 다시 보냅니다. 제안은 하나만 승인하고, 승인 전에는 다시 실행하지 않습니다. 다른 제안을 또 승인해도 체결 기록은 늘지 않고(`체결 기록이 이미 있어 추가하지 않았습니다`), 이벤트가 이미 `resolved`이면 `상태 'resolved'에서는 승인을 반영할 수 없습니다` 오류로 멈춥니다.
 - Teams 채팅 목록에 Fabric Operations Agent가 없으면 Teams 왼쪽 Apps에서 `Fabric Operations Agent`를 검색해 추가합니다.
+- 실습 계정에 Teams 라이선스가 없으면 6–7단계의 Teams 제안과 승인은 강사 시연으로 봅니다. 참가자는 6단계의 `ops.option_eval` 대조까지 한 뒤, 담당자 승인을 대신해 `nb_apply_decision`을 열고 parameters 셀이 `event_id = "LIM-BDST01-20261113"`, `option_id = "OPT-S4"`인지 확인한 다음 Run all을 누릅니다. 그다음 8단계부터 같은 방법으로 확인합니다. 이때 `approved_by`에는 실행한 본인 계정이 기록됩니다.
 - 10분이 지나도 메시지가 오지 않으면 에이전트가 시작 상태인지, `03_risk_event`를 Start 뒤에 실행했는지 확인합니다. 왼쪽 Activity log에서 규칙 평가·오류 기록을 봅니다. 사용량이 많으면 AI가 만들지 않은 단순한 메시지가 올 수 있습니다.
 - 반복 실습에서 새 알림이 필요하면 Stop한 뒤, 실습 전용 이력이 필요 없을 때만 `.clear table LimitRiskEvent data`로 지우고 [관리자 준비 가이드](../admin/README.md)의 초기화 순서를 따릅니다.
 
