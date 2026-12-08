@@ -247,6 +247,15 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
 ## 6. Teams 제안 확인
 
+> [!IMPORTANT]
+> 실습 계정에 Teams 라이선스가 없으면 6–7단계는 강사 시연으로 보고, 참가자는 승인 대신 Notebook을 직접 실행합니다.
+>
+> 1. 작업 영역에서 `nb_apply_decision`을 엽니다(2단계에서 본인 `lh_am`을 연결해 둔 Notebook).
+> 2. parameters 셀이 `event_id = "LIM-BDST01-20261113"`, `option_id = "OPT-S4"`인지 확인합니다. 5단계의 추천안과 같아야 합니다.
+> 3. Run all을 한 번만 누르고 8단계로 갑니다. 8단계 1번의 Monitor 확인은 건너뛰고, Notebook 출력에서 `resolved`가 보이는지 확인합니다(3–5분).
+>
+> 이때 체결 기록의 승인자에는 실행한 본인 계정이 기록됩니다(뒤에 붙는 `(Teams 승인)` 문구는 그대로입니다).
+
 에이전트는 약 5분마다 조회하며, 메시지 생성·전송 시간이 더해져 보통 5–10분 뒤에 제안이 옵니다.
 
 1.  Teams에서 Fabric Operations Agent 채팅을 엽니다. 채팅 목록에 없으면 Teams 왼쪽 Apps에서 `Fabric Operations Agent`를 검색해 추가합니다. 이전 실습이나 다른 에이전트의 메시지가 있으면 맨 아래의 `oa_am` 메시지를 봅니다.
