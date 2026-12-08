@@ -101,16 +101,22 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 구조만으로는 “4.29%면 위반인가?”, “SPC가 발행한 PF-ABCP는 발행사와 신용보강 제공자 가운데 누구의 한도에 넣나?”, “같은 회사의 주식도 합쳐야 하나?”에 답할 수 없습니다. 판정에 필요한 업무 규칙을 Ontology의 규칙(Rule)으로 기록하고 관련 엔터티에 연결합니다. 규칙은 자연어 설명이며 Ontology가 실행하지 않습니다. 계산은 02장의 Notebook이 하고, 규칙은 사람과 에이전트가 같은 기준을 읽도록 공유하는 업무 지식입니다. `LimitRule` 엔터티는 컴플라이언스 시스템의 한도 수치(데이터)이고, 여기서 만드는 규칙은 그 수치를 어떻게 적용하는지에 대한 설명입니다. 규칙의 한도와 기한은 교육용 가정이며 실제 규정 해석을 대신하지 않습니다.
 
-1.  에이전트 창을 닫고, 리본의 Home → + Add → Rule을 누릅니다.
-2.  Rule details에 아래 Name과 Definition을 입력합니다.
+1.  에이전트 창을 닫고, 왼쪽 Explorer의 Overview → Rules를 누릅니다. 가운데 Business rules 화면에서 Create rule을 누릅니다.
+
+    <img src="../assets/screenshots/d03-rules-empty.png" width="1000" alt="Ontology 화면. 왼쪽 Explorer의 Overview 아래 빨간 상자로 표시한 Rules가 선택되어 있고, 가운데 Business rules 화면에 Start creating your first rule과 빨간 상자로 표시한 Create rule 버튼이 있습니다. Explorer에는 엔터티 타입 6개와 관계 타입 6개가 보입니다." />
+
+2.  Rules > New rule 화면의 Rule details에 아래 Name과 Definition을 입력합니다.
 
     | Name | Definition |
     |---|---|
     | `동일종목 투자 한도` | 펀드별로 한 종목(Security)의 평가액(Holding.market_value_krw)은 펀드 자산총액(Fund.total_asset_krw)의 10% 이하여야 한다. 비중은 Holding.weight_pct다. 같은 발행사라도 지분증권(주식)과 채무증권(사채·PF 유동화증권)은 별개 종목이므로 합치지 않는다. 한도의 90% 이상이면 주의, 한도를 넘으면 초과다. 초과는 초과가 시작된 날로부터 10일 안에 해소한다. 교육용으로 단순화한 기준이다. |
 
 3.  Linked ontology elements의 + Add를 누르고 Add elements 창의 Entity types 탭에서 `Fund`, `Holding`, `Security`, `LimitRule`을 고른 뒤 Save를 누릅니다.
-4.  Metadata의 Additional metadata에서 + Add를 누르고 Key `category`, Value `투자한도`를 입력해 Add를 누릅니다. Create를 누릅니다.
-5.  같은 방법(+ Add → Rule)으로 규칙 두 개를 더 만듭니다. 시간이 부족하면 연결 요소와 메타데이터는 건너뛰고 Name과 Definition만 입력합니다.
+4.  Metadata의 Additional metadata에서 + Add를 누르고, 나타난 두 칸에 Key `category`와 Value `투자한도`를 입력한 뒤 오른쪽 +를 누릅니다. `category : 투자한도`가 보이면 왼쪽 아래 Create를 누릅니다.
+
+    <img src="../assets/screenshots/d03-rule-form.png" width="1000" alt="Rules > New rule 화면. 빨간 상자로 표시한 Name에 동일종목 투자 한도, Definition에 규칙 문구가 입력되어 있고, Linked ontology elements의 Entity types에 빨간 상자로 표시한 Fund, Holding, Security, LimitRule이 연결되어 있습니다. Additional metadata에 빨간 상자로 표시한 category : 투자한도가 추가되어 있고, 왼쪽 아래에 빨간 상자로 표시한 Create 버튼이 있습니다." />
+
+5.  Explorer의 Rules에서 같은 방법으로 규칙 두 개를 더 만듭니다. 시간이 부족하면 연결 요소와 메타데이터는 건너뛰고 Name과 Definition만 입력합니다.
 
     | Name | Definition | 연결할 엔터티 타입 |
     |---|---|---|
@@ -124,7 +130,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 적용이 끝났다고 바로 넘어가지 말고, 엔터티가 실제 데이터와 연결됐는지 확인합니다.
 
 1.  Explorer의 Entity types에서 `Holding`을 눌러 Configure 화면을 엽니다. 키가 `holding_id`이고, 속성이 `gold.holding`의 열(`fund_code`, `sec_id`, `oms_sec_code`, `quantity`, `market_value_krw`, `weight_pct` 등)에 바인딩되어 있는지 확인합니다. 같은 방법으로 `Security`를 열어 `sec_class`, `guarantor_id`, `support_type` 속성이 있는지 봅니다. Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
-2.  리본의 Home → Ontology agent를 눌러 에이전트 창을 엽니다. 스위치를 Plan으로 두고 아래 질문을 보냅니다. Plan에서는 데이터를 조회만 하고 바꾸지 않습니다.
+2.  리본의 Ontology agent를 눌러 에이전트 창을 엽니다. 스위치를 Plan으로 두고 아래 질문을 보냅니다. Plan에서는 데이터를 조회만 하고 바꾸지 않습니다.
 
     ``` text
     적용한 온톨로지의 데이터로 아래를 조회하고, 실행한 쿼리도 보여줘.
@@ -151,7 +157,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을 에지로 적재합니다. 여러 단계에 걸친 관계를 경로로 따라가려면 Graph가 필요합니다.
 
-1.  리본의 Home → Manage → Graph를 누릅니다.
+1.  리본의 Manage graph를 누릅니다.
 2.  Review validation에서 검증이 끝날 때까지 기다린 뒤 엔터티별 Status가 Eligible인지 확인합니다. Ineligible이 있으면 눌러서 이유를 보고 아래 Troubleshooting을 참고합니다. Select entities를 누릅니다.
 3.  Choose what to project에서 엔터티 타입 6개를 모두 선택하고, 엔터티를 펼쳐 관계 6개도 선택되어 있는지 확인합니다. 오른쪽 Preview에서 노드와 에지 구조를 확인하고 Continue를 누릅니다.
 4.  Projection summary에서 선택 범위를 확인하고 Materialize를 누릅니다.
@@ -226,7 +232,7 @@ Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프�
 
 - 초안에 지정한 이름·키·관계가 빠졌거나 다르면 Act로 바꾸지 말고 같은 Plan 대화에서 `<엔터티 이름>의 키를 <열>로 지정하고, <관계 이름>(<방향>, <연결 열>)을 실제 원본 열로 바인딩하는 변경안을 보여줘. 다른 항목은 바꾸지 마.`처럼 요청합니다.
 - 적용을 요청했는데 변화가 없으면 입력 칸 아래 스위치가 Act인지 확인합니다.
-- 브라우저를 새로 고치면 에이전트 대화는 사라지지만 이미 적용한 엔터티 타입과 관계는 남아 있습니다. 리본의 Home → Ontology agent로 새 대화를 시작합니다.
+- 브라우저를 새로 고치면 에이전트 대화는 사라지지만 이미 적용한 엔터티 타입과 관계는 남아 있습니다. 리본의 Ontology agent로 새 대화를 시작합니다.
 - 에이전트가 "Something went wrong"을 내거나 "capacity is currently paused"가 보이면 Fabric 용량이 일시 중지된 것입니다. 관리자에게 알리고, 재개 후 페이지를 새로 고칩니다.
 - Ontology agent가 보이지 않거나 사용할 수 없다고 나오면 관리자에게 Copilot·Azure OpenAI 테넌트 설정(용량 지역 밖 처리 허용 포함)을 확인해 달라고 합니다.
 - Graph의 Review validation에서 Ineligible이면 대개 엔터티 키가 없거나, 바인딩이 없거나, 한 엔터티가 테이블 여러 개에 바인딩된 경우입니다. 에이전트에게 Plan에서 해당 엔터티의 키·바인딩을 고치는 변경안을 요청하고 Act로 적용한 뒤 다시 Manage → Graph를 엽니다.
