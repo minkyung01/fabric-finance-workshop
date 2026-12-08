@@ -509,7 +509,7 @@ class AnswerTests(unittest.TestCase):
         before, after = answers(), answers([option_trade(best_option()["option_id"])])
         changed = {b.split()[0] for b, a in zip(before, after) if b != a}
         self.assertEqual(changed, {"Q2", "Q5", "Q6"})
-        rows = table_rows(read("docs/07-finish.md"), "| 번호 | 승인 전(04장) | 승인 뒤 확인할 정답 |")
+        rows = table_rows(read("docs/07-finish.md"), "| 번호 | 질문(복사해 붙여 넣기) | 승인 전(04장) | 승인 뒤 확인할 정답 |")
         self.assertEqual({r[0] for r in rows}, changed)
 
     def test_expected_text_agrees(self):
