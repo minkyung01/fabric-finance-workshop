@@ -21,7 +21,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 |---|---|
 | Fabric 용량 | 유료 F SKU. F8 이상을 권장하고 최소 F2입니다. Operations agent는 평가판(Trial) 용량, East US 지역, 고객 관리형 키(CMK)를 쓰는 작업 영역에서 쓸 수 없습니다. Spark는 1 CU당 2 vCore를 쓰므로 F2는 4 vCore(버스트 20), F8은 16 vCore(버스트 48)입니다. 한도를 넘으면 Notebook 실행이 HTTP 430 오류로 거절되므로, 참가자가 동시에 실행해도 여유가 있는지 리허설 때 Capacity Metrics 앱으로 확인합니다. |
 | 참가자 계정 | `p011`부터 참가자 수만큼 실습 테넌트에 미리 만듭니다(예: `p011@contoso.com`). 아래 스크립트는 계정을 만들지 않습니다. |
-| 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. |
+| 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. Microsoft Fabric (Free)만 있는 계정에는 Copilot과 Teams가 모두 없습니다. Microsoft 365 관리 센터의 결제 > 서비스 구매에서 Teams가 포함된 Microsoft 365 요금제 체험판을 추가하면 Copilot Chat과 Teams를 쓸 수 있습니다. 다만 Microsoft 365 Copilot 라이선스가 없는 사용자는 조직 데이터를 쓰는 에이전트를 종량제로만 쓸 수 있고, 이 기능은 기본으로 꺼져 있어 Copilot Studio 청구 정책을 연결해야 합니다([Copilot Chat 에이전트 관리](https://learn.microsoft.com/en-us/copilot/manage/manage-agents-copilot-chat)). 라이선스를 준비하지 못하면 04장 5단계는 강사 시연이나 화면 캡처로 대신하고, 참가자는 Fabric의 Data agent 테스트 채팅까지 진행합니다. |
 | 작업 영역 | 참가자마다 `ws-pNNN` 1개. 참가자에게 Contributor 역할을 줍니다. |
 | 미리 넣는 항목 | Notebook 4개(`01_ingest_validate`, `02_answers`, `03_risk_event`, `nb_apply_decision`, Lakehouse 연결 없음). Lakehouse `lh_am`, 파이프라인, Eventhouse `eh_am`, Ontology, Data agent, Operations agent는 참가자가 만듭니다. |
 | 원천 DB | Azure Database for PostgreSQL 유연한 서버 1대, 데이터베이스 `contoso_am`. General Purpose `Standard_D2ds_v5`. [PostgreSQL 원천 DB 준비](postgres/README.md) |
