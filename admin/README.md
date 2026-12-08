@@ -192,7 +192,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 장 | 확인할 것 |
 |---|---|
 | 01 | `date`·`timestamp` 열의 변환 형식(02장 Notebook 실행으로 확인) |
-| 03 | `guarantor_id`가 12행 중 9행 비어 있는(NULL) `Security_guaranteedBy_Issuer` 관계의 Graph 적재, Graph model 이름의 `ont_am_graph` 접두사, Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
+| 03 | Ontology agent가 만든 `Fund_has_Holding`이 Graph에 적재되는지(리허설에서 Edges 5개로 이 관계만 빠짐. 원인과 문서의 해결 방법 미확인), Graph 새로 고침 API(refreshGraph), GQL 레이블, 관계 레이블 둘 중 하나와 맞추는 `[:A\|B]` GQL 문법, preview 표기 |
 | 04 | runtime 선택 화면, GQL로 실질 차주별 합계를 내라는 지침의 효과, Data agent가 실질 차주를 찾을 때 두 관계(`Security_issuedBy_Issuer`, `Security_guaranteedBy_Issuer`)를 모두 따라가는지, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Publish to Agent Store 문구와 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시 |
 | 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, 플레이북·규칙 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, Eventhouse를 만들 때 `eh_am_queryset`이 함께 생기는지, Eventhouse 생성에 걸리는 시간, `.set-or-append` 동작, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
 | 06 | Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
@@ -204,7 +204,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 |---|---|
 | 01 | 작업 영역 유형과 용량, Copy 뒤 Lakehouse Tables(`am` 스키마). Lakehouse 만들기, 원천 선택, Connection 양식, 테이블 10개 선택, 대상 Lakehouse 선택, Settings(Full copy·Overwrite), Review + save, Copy job 실행 결과(Succeeded 10/10) 화면은 넣었습니다. 02장의 Copy job 작업과 Copy job 연결 화면도 넣었습니다. |
 | 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
-| 03 | Ontology Get started, Graph model, GQL 쿼리 1·2 결과 |
+| 03 | Ontology Get started, Edges 6개인 Graph model, GQL 쿼리 1·2 결과 |
 | 04 | Data agent 원본과 runtime, 지침, Q1–Q6 답변, Publish 대화 상자, M365 Copilot(Teams) 답변 |
 | 05 | KQL 테이블과 `open` 행, `oa_am`의 Knowledge·Actions·Playbook, Teams 승인 카드, Confirm, Monitor, KQL 3행(open·approved·resolved), SQL 결과, Stop |
 | 06 | Fabric app 대시보드(요약, 주의·초과 대상, 리밸런싱안 비교, 위험 이벤트), `rayfin up` 결과, App 항목의 Share 화면 |
