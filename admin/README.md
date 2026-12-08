@@ -195,7 +195,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 03 | Ontology agent가 만든 `Fund_has_Holding`이 Graph에 적재되지 않는 원인(리허설에서 Edges 5개로 이 관계만 빠짐. GQL은 이 관계 없이 `Holding`에서 시작하도록 바꿈), Graph 새로 고침 API(refreshGraph), preview 표기 |
 | 04 | Preview runtime 선택 목록의 항목 이름, Data agent가 Ontology 규칙을 읽는지, Graph 새로 고침 전의 답, Microsoft Copilot에 게시한 에이전트의 관리자 승인 필요 여부, M365 Copilot 에이전트 목록 표시, Microsoft 365 Copilot 라이선스 없이 Office 365 상업용 구독(Copilot Chat)만 있는 계정에서 `da_am`을 쓸 수 있는지와 그때 종량제 과금이 생기는지 |
 | 05 | Operations agent 전용 테넌트 설정이 있는지, 만들기 메뉴 이름, Teams 카드 문구와 버튼, `approved_by` 값, 중첩 실행(`notebook.run`)에 걸리는 시간, `notebook.run`의 bool 매개 변수, 승인 전 `03_risk_event`를 다시 실행해 같은 `event_id`의 `open` 행이 늘 때 제안이 반복되는지, `resolved` 뒤 같은 `event_id`로 새 `open`이 쌓일 때 다시 알림이 오는지 |
-| 06 | Fabric app: 스키마를 쓰는 `lh_am`에 커넥터를 추가할 때 `metadata.json`에 `ops` 테이블이 잡히는지, `date`·`timestamp` 열의 형식, `rayfin up`으로 App 항목이 만들어지는지, 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
+| 06 | Fabric app: 앱 실행 권한만 받은 사용자에게 데이터가 보이는지([대시보드 가이드](../apps/limit-dashboard/README.md#실제-fabric에서-확인하지-못한-것)). 엔터프라이즈 배포 구조: App 항목을 Git 연동·배포 파이프라인으로 옮긴 뒤 커넥터가 대상 단계의 `lh_am`을 가리키는지, 서비스 주체로 CI에서 배포할 수 있는지([배포 구조](../docs/06-fabric-app-dashboard.md#엔터프라이즈-환경에서-fabric-app을-배포하는-구조)) |
 | 관리자 | `provision.py --copy-ontology-from`의 Ontology 정의 복사, Agent Store에 게시한 에이전트가 작업 영역 삭제 때 함께 지워지는지 |
 
 교재의 화면 캡처는 리허설하면서 채우는 중입니다. 지금 시나리오(Tailspin건설 등급 하향과 실질 차주 한도 초과)의 화면은 모두 새로 찍어야 합니다. 리허설 때 아래 화면을 찍어 `assets/screenshots/`에 넣고 해당 단계에 연결합니다. 다른 실습이나 이전 시나리오의 화면은 다시 쓰지 않습니다.
@@ -207,7 +207,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 03 | Ontology Get started |
 | 04 | M365 Copilot(Teams) 답변 |
 | 05 | Teams 승인 카드, Confirm, Monitor, Stop |
-| 06 | Fabric app 대시보드(요약, 주의·초과 대상, 리밸런싱안 비교, 위험 이벤트), `rayfin up` 결과, App 항목의 Share 화면 |
+| 06 | `rayfin up` 결과, App 항목의 Share 화면 |
 | 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
 ## 6. 반복 실습과 초기화

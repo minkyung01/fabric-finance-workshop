@@ -23,6 +23,10 @@ Fabric app은 TypeScript로 만든 웹 앱을 작업 영역의 App 항목으로 
 | 3 | `npx rayfin connector add`로 `lh_am` SQL 분석 엔드포인트를 읽기 전용 커넥터 `limits`로 추가하고, `npx rayfin up --workspace-id <작업 영역 ID>`로 배포합니다. | `rayfin.yml`에 커넥터 `limits`가 작업 영역 ID·`lh_am` 항목 ID와 함께 등록되고, 작업 영역에 App 항목이 생깁니다. |
 | 4 | App 항목의 Share에서 공유할 사용자에게 앱 실행 권한(Run and interact)을 줍니다. | 기본 인증(앱 소유자 권한)에서는 보는 사람에게 `lh_am` 권한이 없어도 앱 소유자가 읽을 수 있는 데이터가 보입니다. 보는 사람의 권한으로 읽게 하려면 커넥터를 `--auth delegated`로 추가합니다. |
 
+05장 승인 뒤 리허설에서 배포한 앱 화면입니다. 요약 카드(34건, 초과 0건, 주의 3건), OPT-S4 추천 행, `LIM-BDST01-20261113` 해소됨을 차례로 짚습니다.
+
+<img src="../assets/screenshots/d06-app-dashboard.png" width="1000" alt="Fabric app 투자 한도 대시보드. 기준일 2026-11-13, 점검 대상 34건, 초과 0건, 주의 3건, 리밸런싱안 비교에서 OPT-S4 추천, 위험 이벤트 LIM-BDST01-20261113 해소됨" />
+
 앱은 데이터를 저장하거나 판정을 다시 계산하지 않고, Notebook이 `ops`에 남긴 결과를 그대로 보여 줍니다. 숫자가 05장 결과와 다르면 앱보다 `01_ingest_validate`와 `03_risk_event`의 실행 상태를 먼저 확인합니다. 앱도 작업 영역 용량의 CU를 씁니다. 화면 구성, 배포 순서, 실제 Fabric에서 확인하지 못한 점은 [Fabric app 한도 대시보드](../apps/limit-dashboard/README.md)에 있습니다.
 
 ### 엔터프라이즈 환경에서 Fabric app을 배포하는 구조
