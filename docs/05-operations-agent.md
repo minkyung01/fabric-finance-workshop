@@ -93,7 +93,10 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 
 공용 PostgreSQL 원천은 읽기 전용입니다. 그래서 이 Notebook은 리밸런싱안의 매도 수량이 기준일 종가로 모두 체결된 것으로 보고 Lakehouse 안에서만 다시 계산합니다. 실제 주문은 내지 않습니다.
 
-예상 결과: 기본 Lakehouse가 `lh_am`이고, parameters 셀에 `event_id = "LIM-BDST01-20261113"`, `option_id = "OPT-S4"`가 있습니다. 화면의 값은 초기값이며, 승인 시 에이전트가 실제 이벤트의 값을 넘깁니다. 지금은 Run all이나 셀 실행 버튼을 누르지 않습니다. 이 Notebook은 같은 작업 영역의 `01_ingest_validate`를 이름으로 찾아 실행하므로 두 Notebook의 이름을 바꾸지 않습니다.
+예상 결과: 기본 Lakehouse가 `lh_am`이고, parameters 셀에 `event_id = "LIM-BDST01-20261113"`, `option_id = "OPT-S4"`가 있습니다. 화면의 값은 초기값이며, 승인 시 에이전트가 실제 이벤트의 값을 넘깁니다. 이 Notebook은 같은 작업 영역의 `01_ingest_validate`를 이름으로 찾아 실행하므로 두 Notebook의 이름을 바꾸지 않습니다.
+
+> [!WARNING]
+> 지금은 `nb_apply_decision`에서 Run all이나 셀 실행 버튼을 누르지 않습니다. 실행하면 체결 기록이 Lakehouse에 쌓이고 한도 초과가 미리 해소되어, 5~7단계에서 Operations agent가 감지할 위험 이벤트와 승인할 대상이 없어집니다. 실수로 실행했다면 강사에게 알립니다.
 
 ## 3. Operations agent 만들기
 
