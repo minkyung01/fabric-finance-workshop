@@ -231,6 +231,11 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
 
 ## 7. GQL로 실질 차주 노출 탐색
 
+5단계에서는 에이전트가 답을 찾아 줬습니다. 여기서는 같은 내용을 Graph에서 관계를 직접 따라가며 확인합니다. 쿼리는 두 개입니다.
+
+- 쿼리 1 (경로 확인): 펀드 하나(BDST01)에서 Tailspin건설까지 어떤 종목이 어떤 관계로 이어지는지 봅니다. 발행사만 보면 보이지 않는 노출이 신용보강 관계를 거쳐 드러나는 것을 확인합니다.
+- 쿼리 2 (펀드별 합산): 같은 경로를 모든 펀드에 적용해 Tailspin건설 실질 차주 노출을 펀드별로 더합니다. 이 합계를 한도(3%)와 비교하고, 02장 Notebook이 만든 `ops.limit_check` 판정과 같은지 대조합니다.
+
 1.  `ont_am_graph_`로 시작하는 Graph model에서 리본의 Query ▾ → Query now를 누릅니다. 새 쿼리셋(Untitled queryset 1)이 열립니다. 쿼리에 쓸 노드·에지 이름은 Graph model의 Components 창에서 확인합니다.
 
     <img src="../assets/screenshots/d03-graph-model.png" width="1000" alt="Graph model 화면 위쪽. 빨간 상자로 표시한 Query 메뉴의 Query now와 The graph is successfully backed by the ontology. Data load complete. 알림이 있습니다." />
@@ -257,9 +262,11 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
     | SEC-8031 | Alpine제삼차 PF-ABSTB | 1.45 |
     | SEC-3012 | Tailspin건설 제7회 무보증사채 | 0.9347 |
 
+    <img src="../assets/screenshots/d03-gql-query1.png" width="1000" alt="쿼리셋 Code editor에 GQL 쿼리 1을 입력하고 실행한 화면. 빨간 상자로 표시한 결과에 SEC-8011 Alpine제일차 PF-ABCP 1.9012, SEC-8031 Alpine제삼차 PF-ABSTB 1.45, SEC-3012 Tailspin건설 제7회 무보증사채 0.9347 세 행이 나옵니다." />
+
     위 두 PF 유동화증권은 발행사가 SPC이고, 신용보강 관계(`Security_guaranteedBy_Issuer`)로 Tailspin건설에 이어집니다. 사채는 발행 관계(`Security_issuedBy_Issuer`)로 이어집니다. BDST01이 가진 Alpine제이차 PF-ABCP(2.40%)는 이름이 비슷하지만 발행사는 Alpine제이차, 신용보강 제공자는 Wingtip건설이라 나오지 않습니다. 발행 관계만 따라가면 사채 0.93%만 보입니다. 운용시스템처럼 발행사 기준으로만 보면 한도 안으로 보이는 이유입니다. `sec_class` 조건은 주식을 뺍니다. BDST01에는 주식이 없지만, MXBL01은 Tailspin건설 보통주를 갖고 있어 다음 쿼리에서 차이가 납니다.
 
-4.  아래 GQL로 바꿔 Run query를 누릅니다. 펀드마다 Tailspin건설이 실질 차주인 채무증권의 비중을 합칩니다.
+4.  아래 GQL로 바꿔 Run query를 누릅니다. 쿼리 1을 남겨 두려면 Queries 창의 +로 새 쿼리를 추가해 붙여 넣습니다. 쿼리 1에서 펀드 조건(`h.fund_code = 'BDST01'`)을 빼고, 펀드별로 묶어 Tailspin건설이 실질 차주인 채무증권의 비중을 합칩니다.
 
     ``` text
     MATCH (h:Holding)-[:Holding_of_Security]->(s:Security)
@@ -279,13 +286,13 @@ Graph는 Ontology의 인스턴스를 노드로, 인스턴스 사이의 연결을
     | MXBL01 | 2.8603 |
     | BDCP01 | 2.1674 |
 
+    <img src="../assets/screenshots/d03-gql-query2.png" width="1000" alt="쿼리셋의 Query 2에 GQL 쿼리 2를 입력하고 실행한 화면. 빨간 상자로 표시한 결과에 BDST01 4.2859, MXBL01 2.8603, BDCP01 2.1674 세 행이 나옵니다." />
+
     BDST01 약 4.29만 한도 3%를 넘습니다. MXBL01 약 2.86은 한도의 90%(2.7%) 이상이라 주의이고, BDCP01 약 2.17은 정상입니다. 02장 `ops.limit_check`의 Tailspin건설 실질 차주 합산을 Graph 경로로 다시 구한 것입니다. Gold에 소수점 넷째 자리로 반올림해 저장한 `weight_pct`를 더한 값이라, 평가액을 먼저 합쳐 계산하는 `ops.limit_check`와 소수점 둘째 자리가 조금 다를 수 있습니다. 이 데이터에서는 반올림하면 4.29, 2.86, 2.17로 같습니다. 화면에 따라 소수점 아래 자리가 더 길게 표시될 수도 있습니다.
 
     `sec_class` 조건을 빼면 MXBL01에 Tailspin건설 보통주가 더해져 3%를 넘는 것처럼 보입니다. 주식은 실질 차주 합산에 넣지 않으므로 잘못된 계산입니다.
 
 두 쿼리는 발행 관계와 신용보강 관계를 한 번에 따라갑니다. 이 데이터에는 Tailspin건설이 발행하고 다른 회사가 신용보강한 증권이 없어서, 이렇게 해도 실질 차주 규칙과 결과가 같습니다. 그런 증권이 있거나 발행사와 신용보강 제공자가 같은 증권이 있으면, 증권을 실질 차주가 아닌 회사에 더하거나 두 번 더하게 됩니다. 정확한 규칙(신용보강 제공자가 있으면 그 회사만 실질 차주)은 02장의 Notebook이 적용하고, Graph 쿼리는 경로를 확인하고 결과를 대조하는 데 씁니다.
-
-관계 이름을 `|`로 묶어 둘 중 하나를 따라가게 하는 레이블 식은 GQL 문서에 있는 문법이지만, Ontology Graph에서 쓰는 것은 실제 Fabric에서 아직 확인하지 못했습니다. 오류가 나면 Troubleshooting처럼 관계마다 따로 실행해 더합니다.
 
 Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프라인이 Gold를 다시 만들면 Notebook의 마지막 단계가 이 Graph의 새로 고침을 요청하므로, 실습에서는 별도 일정을 걸지 않습니다. 직접 새로 고치려면 `ont_am`의 Manage → Graph 화면에서 Last refresh 카드의 새로 고침 아이콘을 누르거나, 작업 영역에서 Graph model의 … → Schedule → Refresh now를 누릅니다.
 
@@ -306,9 +313,7 @@ Graph는 적재한 시점의 데이터를 보여 줍니다. 02장의 파이프�
 - Ontology agent가 보이지 않거나 사용할 수 없다고 나오면 관리자에게 Copilot·Azure OpenAI 테넌트 설정(용량 지역 밖 처리 허용 포함)을 확인해 달라고 합니다.
 - Choose what to project에서 Ineligible이면 대개 엔터티 키가 없거나, 바인딩이 없거나, 한 엔터티가 테이블 여러 개에 바인딩된 경우입니다. 에이전트에게 Plan에서 해당 엔터티의 키·바인딩을 고치는 변경안을 요청하고 Act로 적용한 뒤 다시 Manage graph를 누릅니다.
 - GQL에서 `The specification (:Fund)-[:Fund_has_Holding]->(:Holding) does not match any edge type in the graph` 오류가 나면 `Fund_has_Holding`이 Graph에 적재되지 않은 것입니다. 7단계의 쿼리처럼 `Fund`에서 시작하지 말고 `Holding`에서 시작해 `h.fund_code`로 펀드를 거릅니다.
-- Graph 적재에서 `Security_guaranteedBy_Issuer`만 오류가 나면 강사에게 알립니다. 값이 대부분 비어 있는 열로 바인딩한 관계가 Graph에 적재되는지는 실제 Fabric에서 아직 확인하지 못했습니다. 대안(이것도 아직 확인하지 못함)은 `gold.security`에서 `guarantor_id`가 있는 3행의 `sec_id`, `guarantor_id`만 담은 Lakehouse 테이블을 만들고, 관계 타입 설정의 Use mapping table로 이 관계를 그 테이블에 바인딩하는 것입니다. 이 테이블은 02장의 파이프라인이 다시 만들지 않으므로 강사의 안내에 따라 진행합니다. 확인하지 못한 항목 전체는 [관리자 준비 가이드](../admin/README.md)에 있습니다.
 - GQL 쿼리 1에 `SEC-3012`만 나오면 `Security_guaranteedBy_Issuer`가 빠졌거나 Graph에 적재되지 않은 것입니다. `SEC-3012`가 두 번 나오고 PF 유동화증권이 없으면 이 관계가 `guarantor_id`가 아니라 `issuer_id`에 바인딩된 것입니다. Plan에서 이 관계를 `guarantor_id` = `issuer_id`로 바인딩하는 변경안을 받아 Act로 적용하고, 다시 Manage → Graph에서 적재합니다. 적재 뒤 `MATCH (s:Security)-[:Security_guaranteedBy_Issuer]->(i:Issuer) RETURN s.sec_id, i.issuer_name`을 실행하면 3행(SEC-8011·SEC-8031은 Tailspin건설, SEC-8021은 Wingtip건설)이 나와야 합니다.
-- GQL이 `[:Security_issuedBy_Issuer|Security_guaranteedBy_Issuer]`를 받아들이지 않으면 쿼리를 관계마다 한 번씩 실행해 결과를 더합니다. 쿼리 2를 `[:Security_issuedBy_Issuer]`로 바꾸면 BDST01 0.9347, BDCP01 2.1674가 나오고, `[:Security_guaranteedBy_Issuer]`로 바꾸면 BDST01 3.3512, MXBL01 2.8603이 나옵니다. 펀드별로 더하면 BDST01 4.2859, MXBL01 2.8603, BDCP01 2.1674입니다.
 - GQL에서 레이블이나 속성을 찾지 못한다는 오류가 나면 Components 창의 노드·에지 이름과 속성 이름을 확인하고 쿼리의 이름을 맞춥니다. 네임스페이스를 만들었다면 레이블 앞에 네임스페이스가 붙습니다.
 - GQL 결과가 비어 있으면 Materialization status가 Graph materialized이고 Last refresh가 Complete인지 확인합니다.
 - 5단계에서 인스턴스가 없으면 본인 `lh_am`에 `gold` 테이블이 있는지(02장), 엔터티가 그 테이블에 바인딩됐는지 확인합니다.
