@@ -116,20 +116,28 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
     <img src="../assets/screenshots/d03-rule-form.png" width="1000" alt="Rules > New rule 화면. 빨간 상자로 표시한 Name에 동일종목 투자 한도, Definition에 규칙 문구가 입력되어 있고, Linked ontology elements의 Entity types에 빨간 상자로 표시한 Fund, Holding, Security, LimitRule이 연결되어 있습니다. Additional metadata에 빨간 상자로 표시한 category : 투자한도가 추가되어 있고, 왼쪽 아래에 빨간 상자로 표시한 Create 버튼이 있습니다." />
 
-5.  Explorer의 Rules에서 같은 방법으로 규칙 두 개를 더 만듭니다. 시간이 부족하면 연결 요소와 메타데이터는 건너뛰고 Name과 Definition만 입력합니다.
+5.  Explorer의 Rules를 다시 누르고 Business rules 화면 오른쪽 위의 New rule을 눌러 같은 방법으로 규칙 두 개를 더 만듭니다. 시간이 부족하면 연결 요소와 메타데이터는 건너뛰고 Name과 Definition만 입력합니다.
 
     | Name | Definition | 연결할 엔터티 타입 | Additional metadata |
     |---|---|---|---|
     | `실질 차주 합산 한도` | 실질 차주는 채무증권의 상환을 실제로 책임지는 회사다. 신용보강 약정(채무인수·자금보충, Security_guaranteedBy_Issuer)이 있으면 보강 제공자, 없으면 발행사(Security_issuedBy_Issuer)다. 펀드별로 같은 실질 차주의 채무증권(Security.sec_class가 채무증권인 회사채·PF-ABCP·PF-ABSTB) 평가액(Holding.market_value_krw)을 합쳐 펀드 자산총액(Fund.total_asset_krw)으로 나눈 비중을 본다. 지분증권(주식)은 합치지 않는다. 한도는 실질 차주의 기준일 현재 가장 최근 장기 신용등급(Issuer.long_rating)으로 정하며 Issuer.obligor_limit_pct에 있다. AA- 이상 10%, A- ~ A+ 5%, BBB+ 이하·무등급 3%다. 한도의 90% 이상이면 주의, 한도를 넘으면 초과다. 초과는 초과가 시작된 날로부터 10일 안에 해소한다. Contoso 내부 신용 한도(가상)다. | `Fund`, `Holding`, `Security`, `Issuer`, `LimitRule` | `category` : `투자한도` |
     | `리밸런싱안 선택` | 한도를 넘은 펀드의 리밸런싱안(RebalanceOption) 가운데 하나만 실행해도 그 펀드의 모든 초과 한도를 해소하고, prepared_date + days_to_complete일이 해소 기한 이내인 안만 후보로 본다. 후보 가운데 est_cost_krw가 가장 낮은 안을 추천한다. 최종 실행은 담당자가 승인한다. | `RebalanceOption`, `Fund` | `category` : `리밸런싱` |
 
-확인할 결과: Explorer의 Rules 아래에 규칙 3개가 보이고, 규칙을 누르면 Definition과 연결한 엔터티 타입이 보입니다. 규칙은 지우면 되돌릴 수 없으므로 고칠 때는 규칙을 열어 수정한 뒤 Save를 누릅니다.
+확인할 결과: Explorer의 Rules를 누르면 Business rules 목록에 규칙 3개와 연결한 엔터티 타입이 보입니다. 규칙 이름을 누르면 Definition과 메타데이터를 볼 수 있습니다.
+
+<img src="../assets/screenshots/d03-rules-list.png" width="1000" alt="Business rules 목록. 빨간 상자로 표시한 규칙 3개(동일종목 투자 한도, 리밸런싱안 선택, 실질 차주 합산 한도)와 각 규칙의 Linked ontology elements가 보이고, 오른쪽 위에 빨간 상자로 표시한 New rule 버튼이 있습니다." />
+
+ 규칙은 지우면 되돌릴 수 없으므로 고칠 때는 규칙을 열어 수정한 뒤 Save를 누릅니다.
 
 ## 5. 바인딩과 데이터 확인
 
 적용이 끝났다고 바로 넘어가지 말고, 엔터티가 실제 데이터와 연결됐는지 확인합니다.
 
-1.  Explorer의 Entity types에서 `Holding`을 눌러 Configure 화면을 엽니다. 키가 `holding_id`이고, 속성이 `gold.holding`의 열(`fund_code`, `sec_id`, `oms_sec_code`, `quantity`, `market_value_krw`, `weight_pct` 등)에 바인딩되어 있는지 확인합니다. 같은 방법으로 `Security`를 열어 `sec_class`, `guarantor_id`, `support_type` 속성이 있는지 봅니다. Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
+1.  Explorer의 Entity Types에서 `Holding`을 누르고 리본의 View Entity Type details를 누릅니다. Configure 탭의 Entity type key가 `holding_id`이고, 속성의 Data source가 `holding` 테이블의 열(`fund_code`, `sec_id`, `oms_sec_code`, `quantity`, `market_value_krw`, `weight_pct` 등)인지 확인합니다. Data source는 `테이블.열`로 표시되고 스키마 이름(`gold`)은 나오지 않습니다. `holding.base_date`의 `holding`은 스키마가 아니라 `gold.holding` 테이블입니다.
+
+    <img src="../assets/screenshots/d03-holding-config.png" width="1000" alt="Holding 엔터티 타입의 Configure 화면. 빨간 상자로 표시한 Configure 탭과 Entity type key holding_id가 있고, Properties 표의 Data source 열에 빨간 상자로 표시한 holding.base_date, holding.fund_code, holding.sec_id 같은 테이블.열 바인딩이 보입니다. 오른쪽에는 Security와 Fund로 이어진 관계 그림이 있습니다." />
+
+    같은 방법으로 `Security`를 열어 `sec_class`, `guarantor_id`, `support_type` 속성이 있는지 봅니다. Relationship types에서 `Security_guaranteedBy_Issuer`를 눌러 `Security`의 `guarantor_id`가 `Issuer`의 `issuer_id`에 연결되어 있는지도 봅니다. 아무것도 바꾸지 않고 닫습니다.
 2.  리본의 Ontology agent를 눌러 에이전트 창을 엽니다. 스위치를 Plan으로 두고 아래 질문을 보냅니다. Plan에서는 데이터를 조회만 하고 바꾸지 않습니다.
 
     ``` text
