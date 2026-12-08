@@ -17,7 +17,7 @@
 ## 시작 전 확인
 
 - 03장을 마쳐 `ont_am`에 엔터티 타입 6개와 관계 타입 6개(`Security_guaranteedBy_Issuer` 포함), 업무 규칙이 있고 `gold` 테이블에 바인딩되어 있습니다.
-- 용량과 테넌트 설정, M365 Copilot 라이선스는 관리자가 준비합니다.
+- M365 Copilot은 따로 설치하지 않고 브라우저(`https://m365.cloud.microsoft/chat`)나 Teams 왼쪽의 Copilot에서 씁니다. 용량과 테넌트 설정, 사용자 라이선스, Copilot 에이전트 허용은 관리자가 준비합니다.
 - Fabric과 M365 Copilot에 같은 실습 계정으로 로그인합니다.
 
 Data agent는 Ontology를 문맥으로 읽습니다. 질문을 받으면 Ontology의 엔터티·관계 정의를 참고해 바인딩된 원본(`lh_am`의 `gold` 테이블)에 대한 쿼리를 만들고, 질문한 사람의 권한으로 실행합니다. Graph나 Lakehouse를 따로 연결하지 않습니다. Data agent는 데이터를 바꾸지 않습니다.
@@ -28,8 +28,11 @@ Data agent는 Ontology를 문맥으로 읽습니다. 질문을 받으면 Ontolog
 
 에이전트에게 묻기 전에 정답부터 계산합니다. `02_answers`는 Gold 테이블을 읽기만 합니다.
 
-1.  작업 영역에서 `02_answers`를 열고, [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결합니다.
+1.  작업 영역에서 `02_answers`를 열고, [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결합니다. 왼쪽 Explorer의 OneLake 아래에 `lh_am`이 보이면 됩니다.
 2.  도구 모음의 Run all을 누릅니다. 약 1분 걸립니다. 기다리는 동안 2단계를 진행합니다.
+
+    <img src="../assets/screenshots/d04-answers-lakehouse.png" width="1000" alt="02_answers Notebook 화면. 빨간 상자로 표시한 왼쪽 Explorer의 OneLake 아래 lh_am과 도구 모음의 Run all이 있고, 첫 셀에 질문 6개 표가 있습니다." />
+
 3.  `0. 준비` 셀의 출력과 맨 아래 정답 요약을 확인합니다. 질문별 셀 위에는 계산 방법과 예상 결과가 적혀 있습니다.
 
 예상 결과: `0. 준비` 셀에 아래 줄이 출력됩니다. 35행은 펀드 3개의 보유 종목 21행과 펀드별 실질 차주 14행입니다.
