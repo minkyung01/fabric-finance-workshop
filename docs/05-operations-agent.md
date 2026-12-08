@@ -262,9 +262,17 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
 
     예상 결과: `oa_am`이 보낸 카드의 제목이 4단계 규칙의 이름이고, 본문에 위험 이벤트 `LIM-BDST01-20261113`이 `open`이 되었다는 내용과 근거(BDST01의 실질 차주 Tailspin건설 4.29%, 한도 3%, 신용등급 BBB+, 해소 기한 2026-11-20), 추천 리밸런싱안 `OPT-S4`(비용 3,480,000원, 매도 후 2.84%)가 있습니다. Recommended action에 `ApplyRebalanceOption`과 한국어로 입력한 설명이 있고, 아래에 Proceed, Investigate further (preview), Dismiss, Ask a question 버튼이 있습니다. 메시지 문장은 AI가 만들므로 다를 수 있고, 펀드 이름이나 비용이 빠질 수도 있습니다.
 
+        <img src="../assets/screenshots/d05-teams-proposal.png" width="500" alt="Teams의 Fabric operations agent 채팅에 온 oa_am 카드. 빨간 상자로 표시한 제목 Limit Risk Event Status Opens와 본문에 위험 이벤트 LIM-BDST01-20261113이 open이 되었고 추천 리밸런싱안 OPT-S4가 등록되었다는 내용이 있고, 아래 Recommended action에 ApplyRebalanceOption 설명, 빨간 상자로 표시한 Proceed, Investigate further (preview), Dismiss, Ask a question 버튼이 있습니다." />
+
+        리허설 화면처럼 본문이 이벤트 ID와 추천안 ID만 짧게 알리고 비중·비용 근거가 빠질 수 있습니다. 이때도 2–3번으로 근거를 확인한 뒤 승인합니다.
+
 2.  카드의 Show details를 눌러 근거를 확인합니다.
 
     예상 결과: 이벤트 ID 속성은 `LIM-BDST01-20261113`, 상태 속성은 `open`, 추천안 속성은 `OPT-S4`입니다. Rule Condition에 이벤트별 최신 상태가 `open`으로 바뀔 때 알리고 승인 가능한 `ApplyRebalanceOption`을 제안하는 규칙이, Data Source에 `eh_am`이 보입니다. 속성 이름은 4단계 Playbook의 이름을 따릅니다.
+
+        같은 근거는 에이전트 실행 기록(Operation details)의 Alert sent 단계에서도 볼 수 있습니다. 아래 화면에서 수신자 ID는 가렸습니다. 승인 전이라 Status는 `In progress`, Action approver는 `No approval`입니다.
+
+        <img src="../assets/screenshots/d05-teams-details.png" width="1000" alt="oa_am의 Operation details. 왼쪽에 Rule trigger Limit Risk Event Status Opens, Status In progress, Action approver No approval이 있고, 오른쪽 Agent steps taken의 Alert sent 단계에서 빨간 상자로 표시한 Alert summary에 EventId LIM-BDST01-20261113, OptionId OPT-S4, EventStatusNormalized open, Rule Condition, Data Source eh_am이 있습니다." />
 
 3.  바로 Proceed를 누르지 않고 근거를 먼저 검토합니다.
 
@@ -292,9 +300,13 @@ Playbook은 Operations agent가 지침과 데이터를 읽고 만드는 감시 �
     | `event_id` | `LIM-BDST01-20261113` |
     | `option_id` | `OPT-S4` |
 
+    <img src="../assets/screenshots/d05-teams-confirm.png" width="500" alt="Confirm details for ApplyRebalanceOption 카드. 빨간 상자로 표시한 event_id 칸에 LIM-BDST01-20261113, option_id 칸에 OPT-S4가 채워져 있고, 아래 빨간 상자로 표시한 Confirm 버튼과 Cancel 버튼이 있습니다." />
+
 4.  값이 맞으면 Confirm을 누릅니다. 다르면 Cancel을 누르고 5단계의 이벤트를 다시 확인합니다.
 
 예상 결과: 카드에 You selected: Confirm이 보이고, 이어서 `oa_am`의 Action submitted 메시지(`ApplyRebalanceOption has been submitted using the provided parameters.`)가 옵니다. 접수 메시지가 완료를 뜻하지는 않습니다. `nb_apply_decision`이 `01_ingest_validate`까지 다시 실행하는 데 세션 시작을 포함해 약 3–5분 걸립니다.
+
+<img src="../assets/screenshots/d05-teams-submitted.png" width="500" alt="Confirm 뒤의 Teams 채팅. 빨간 상자로 표시한 You selected: Confirm 아래에 응답이 앱으로 전송되었습니다 안내가 있고, 이어진 oa_am 메시지에 빨간 상자로 표시한 Action submitted와 ApplyRebalanceOption has been submitted using the provided parameters. 문장이 있습니다." />
 
 ## 8. 실행과 반영 확인
 

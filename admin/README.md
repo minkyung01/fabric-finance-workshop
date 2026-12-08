@@ -206,7 +206,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
 | 03 | Ontology Get started |
 | 04 | M365 Copilot(Teams) 답변 |
-| 05 | Teams 승인 카드, Confirm, Monitor, Stop |
+| 05 | Monitor, Stop. Teams 제안 카드, 실행 기록(Operation details), Confirm, Action submitted 화면은 넣었습니다. |
 | 06 | App 항목의 Share 화면 |
 | 07 | 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 
