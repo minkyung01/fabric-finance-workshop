@@ -45,11 +45,20 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 
 ## 2. Data agent 만들고 Ontology 연결
 
-1.  본인 작업 영역에서 + New item을 누르고 `Data agent`로 검색해 Data agent를 고릅니다. 이름에 `da_am`을 입력하고 Create를 누릅니다. Welcome to Data Agent 창이 나오면 Skip for now를 누릅니다.
-2.  Build your data agent 화면에서 Add an ontology 카드를 누릅니다. 카드가 보이지 않으면 왼쪽 Explorer의 Sources에서 Add sources(또는 Add a data source)를 누르고 Add an ontology를 고릅니다. 목록에서 본인 작업 영역의 `ont_am`을 선택하고 Add를 누릅니다.
-3.  왼쪽 Explorer → Sources에서 `ont_am` → Entity types를 펼쳐 `Fund`, `Holding`, `Security`, `Issuer`, `LimitRule`, `RebalanceOption` 엔터티 6개가 있는지 확인합니다.
-4.  Entity types를 접고 Ontology data sources를 펼칩니다. `lh_am` → Schemas → `gold` → Tables 아래에 원본 테이블이 있는지 확인합니다. Lakehouse를 기타 데이터 원본으로 따로 추가하지 않습니다.
-5.  런타임 선택기에서 Preview runtime을 고릅니다. 공식 문서는 Ontology를 문맥으로 쓸 때 Preview runtime을 권장합니다. 새 에이전트의 기본값은 Standard runtime이고, 게시한 에이전트는 게시할 때의 런타임을 계속 사용합니다.
+1.  본인 작업 영역에서 + New item을 누르고 `Data agent`로 검색해 Data agent를 고릅니다. Create data agent 창에 `da_am`을 입력하고 Create를 누릅니다.
+2.  Build your data agent 화면에서 Add an ontology 카드를 누릅니다. 카드가 보이지 않으면 왼쪽 Explorer의 Add sources를 누르고 Add an ontology를 고릅니다.
+
+    <img src="../assets/screenshots/d04-agent-build.png" width="1000" alt="새 Data agent da_am 화면. 빨간 상자로 표시한 리본의 Runtime 선택기(Standard)와 가운데 Add an ontology 카드가 있고, 위에 Preview runtime now available 안내가 있습니다." />
+
+3.  OneLake catalog의 Add an ontology 창에서 본인 작업 영역의 `ont_am`(Type: Ontology)을 선택하고 Add를 누릅니다.
+
+    <img src="../assets/screenshots/d04-add-ontology.png" width="1000" alt="Add an ontology 창. 빨간 상자로 표시한 ont_am 행(Type Ontology)과 Add 버튼이 있습니다." />
+
+4.  왼쪽 Explorer → Sources에서 Ontology → `ont_am` → Entity types 아래에 `Fund`, `Holding`, `Issuer`, `LimitRule`, `RebalanceOption`, `Security` 엔터티 6개가 있는지 확인합니다.
+5.  Ontology data sources를 펼쳐 `lh_am` → Schemas → `gold` → Tables 아래에 원본 테이블이 있는지 확인합니다. Lakehouse를 Other data sources로 따로 추가하지 않습니다.
+6.  리본의 Runtime 선택기(처음에는 Standard)를 눌러 Preview를 고릅니다. Preview runtime은 Ontology 안의 여러 테이블을 잇는 질문에 더 잘 답하고, 한 번에 돌려주는 결과도 최대 25행에서 1,000행으로 늘어납니다. 이 장의 질문은 펀드·보유·종목·발행사 테이블을 이어야 하므로 Preview를 씁니다. 게시한 에이전트는 게시할 때 고른 런타임을 계속 씁니다.
+
+    <img src="../assets/screenshots/d04-agent-sources.png" width="1000" alt="ont_am을 추가한 da_am 화면. 빨간 상자로 표시한 리본의 Runtime 선택기, 왼쪽 Explorer의 Entity types 아래 엔터티 6개, Ontology data sources 아래 lh_am의 gold 테이블이 있습니다." />
 
 확인할 결과: Explorer에 `ont_am`과 엔터티 6개, Ontology data sources의 `gold` 테이블이 보이고, 런타임이 Preview runtime입니다. 원본을 추가한 직후 질문하면 아직 준비 중이라 데이터가 없다는 답이 나올 수 있습니다. 몇 분 기다린 뒤 다시 질문합니다.
 
