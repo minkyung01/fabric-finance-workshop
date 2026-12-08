@@ -56,7 +56,7 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 
 4.  왼쪽 Explorer → Sources에서 Ontology → `ont_am` → Entity types 아래에 `Fund`, `Holding`, `Issuer`, `LimitRule`, `RebalanceOption`, `Security` 엔터티 6개가 있는지 확인합니다.
 5.  Ontology data sources를 펼쳐 `lh_am` → Schemas → `gold` → Tables 아래에 원본 테이블이 있는지 확인합니다. Lakehouse를 Other data sources로 따로 추가하지 않습니다.
-6.  리본의 Runtime 선택기(처음에는 Standard)를 눌러 Preview를 고릅니다. Preview runtime은 Ontology 안의 여러 테이블을 잇는 질문에 더 잘 답하고, 한 번에 돌려주는 결과도 최대 25행에서 1,000행으로 늘어납니다. 이 장의 질문은 펀드·보유·종목·발행사 테이블을 이어야 하므로 Preview를 씁니다. 게시한 에이전트는 게시할 때 고른 런타임을 계속 씁니다.
+6.  리본의 Runtime 선택기(처음에는 Standard)를 눌러 Preview를 고릅니다. Preview runtime은 Ontology 안의 여러 테이블을 잇는 질문에 더 잘 답하고, 한 번에 돌려주는 결과도 최대 25행에서 1,000행으로 늘어납니다. 이 장의 질문은 펀드·보유·종목·발행사 테이블을 이어야 하므로 Preview를 씁니다. 리허설에서 Standard로 물었을 때 Q1은 맞았지만 Q2부터는 답이 틀렸습니다. 게시한 에이전트는 게시할 때 고른 런타임을 계속 씁니다.
 
     <img src="../assets/screenshots/d04-agent-sources.png" width="1000" alt="ont_am을 추가한 da_am 화면. 빨간 상자로 표시한 리본의 Runtime 선택기, 왼쪽 Explorer의 Entity types 아래 엔터티 6개, Ontology data sources 아래 lh_am의 gold 테이블이 있습니다." />
 
@@ -158,6 +158,7 @@ M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 �
 - Q4에서 초과라고 하면 Tailspin건설 주식을 실질 차주 합산에 넣은 것입니다. 지침의 실질 차주 합산 한도 줄(지분증권은 합산하지 않음)이 저장되어 있는지 확인하고, `MXBL01의 Tailspin건설 실질 차주 합산을 sec_class가 '채무증권'인 종목만으로 다시 계산해줘.`로 묻습니다.
 - Q6에 OPT-S1·OPT-S2·OPT-S3을 고르거나 매도 후 비중을 계산하지 못하면 `BDST01 리밸런싱안 5개를 하나씩 적용했을 때 완료일, 기한 충족 여부, 매도 후 Tailspin건설 실질 차주 비중, 모든 한도 해소 여부, 비용을 표로 보여줘.`로 표를 받아 `02_answers`의 Q6 표와 비교합니다. 그래도 계산하지 못하면 미확인으로 기록합니다. 같은 계산은 05장에서 `03_risk_event`가 `ops.option_eval`에 저장합니다.
 - 실행 단계에 쿼리가 없거나 조회 실패가 보이면 `ont_am`의 바인딩과 본인의 `lh_am` 읽기 권한을 확인합니다. 조회하지 못한 답은 정답으로 보지 않습니다.
+- Q1은 맞는데 Q2부터 답이 틀리면 리본의 Runtime이 Preview인지 확인합니다. Standard는 여러 테이블을 잇고 합산하는 질문에 약하고 결과를 최대 25행만 받습니다. Preview로 바꾼 뒤 Clear chat을 누르고 다시 묻습니다.
 - 같은 질문이라도 답이 달라질 수 있습니다. 지침을 고친 뒤에는 Clear chat을 누르고 다시 묻습니다.
 - Publish to Agent Store가 보이지 않거나 게시가 실패하면 테넌트 설정과 용량을 관리자에게 확인합니다.
 - M365 Copilot에 `da_am`이 보이지 않으면 Fabric과 같은 계정인지 확인하고 Expand Navigation 버튼을 누릅니다. 그래도 없으면 M365 관리자에게 Copilot 에이전트(확장)가 허용됐는지 확인해 달라고 합니다.
