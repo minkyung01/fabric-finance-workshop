@@ -133,7 +133,7 @@ Ontology는 데이터를 복사하지 않고 Lakehouse 테이블에 바인딩만
 
 적용이 끝났다고 바로 넘어가지 말고, 엔터티가 실제 데이터와 연결됐는지 확인합니다.
 
-1.  Explorer의 Entity Types에서 `Holding`을 누르고 리본의 View Entity Type details를 누릅니다. Configure 탭의 Entity type key가 `holding_id`이고, 속성의 Data source가 `holding` 테이블의 열(`fund_code`, `sec_id`, `oms_sec_code`, `quantity`, `market_value_krw`, `weight_pct` 등)인지 확인합니다. Data source는 `테이블.열`로 표시되고 스키마 이름(`gold`)은 나오지 않습니다. `holding.base_date`의 `holding`은 스키마가 아니라 `gold.holding` 테이블입니다.
+1.  Explorer의 Entity Types에서 `Holding`을 누르고 리본의 View Entity Type details를 누릅니다. Configure 탭의 Entity type key가 `holding_id`이고, 속성의 Data source가 `holding` 테이블의 열(`fund_code`, `sec_id`, `oms_sec_code`, `quantity`, `market_value_krw`, `weight_pct` 등)인지 확인합니다.
 
     <img src="../assets/screenshots/d03-holding-config.png" width="1000" alt="Holding 엔터티 타입의 Configure 화면. 빨간 상자로 표시한 Configure 탭과 Entity type key holding_id가 있고, Properties 표의 Data source 열에 빨간 상자로 표시한 holding.base_date, holding.fund_code, holding.sec_id 같은 테이블.열 바인딩이 보입니다. 오른쪽에는 Security와 Fund로 이어진 관계 그림이 있습니다." />
 
