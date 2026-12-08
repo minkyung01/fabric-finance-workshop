@@ -30,7 +30,7 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 ## 시작 전 확인
 
 - 02장을 마쳐 `lh_am`에 `gold` 테이블과 `ops.limit_check`가 있고, BDST01의 실질 차주 Tailspin건설 초과 1행이 보입니다. 04장의 Q6 정답(OPT-S4)도 확인했습니다.
-- 작업 영역 Contributor 이상 권한이 필요합니다. 용량과 테넌트 설정은 관리자가 준비합니다. Operations agent는 평가판(Trial) 용량에서는 만들 수 없습니다.
+- 작업 영역 Contributor 이상 권한이 필요합니다. 용량과 테넌트 설정은 관리자가 준비합니다. 공식 문서는 Operations agent가 평가판(Trial) 용량을 지원하지 않는다고 안내하지만, 리허설에서는 평가판 용량에서도 만들고 지식·액션을 추가할 수 있었습니다.
 - Teams(데스크톱 또는 웹)에 Fabric과 같은 실습 계정으로 로그인해 둡니다.
 
 ## 1. Eventhouse와 LimitRiskEvent 테이블 만들기
@@ -146,7 +146,9 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 
     예상 결과: Knowledge에 `eh_am`이 KQL Database 형식으로 보입니다. 데이터 원본은 하나만 연결할 수 있습니다.
 
-4.  Actions의 Add action을 누르고 Select action type에서 Fabric item을 고릅니다. Browse를 누르고 Filter by keyword에 `nb_apply_decision`을 입력해 Location이 본인 작업 영역인 항목을 고른 뒤 Add를 누릅니다.
+4.  Actions의 Add action을 누르고 Select action type에서 Fabric item을 고릅니다. Browse를 누르고 Filter by keyword에 `nb_apply_decision`을 입력해 Location이 본인 작업 영역인 항목을 고른 뒤 Add를 누릅니다. 목록에는 권한이 있는 다른 참가자 작업 영역의 같은 이름 Notebook도 보이므로 Location을 꼭 확인합니다. 다른 작업 영역의 Notebook을 고르면 승인할 때 그 참가자의 데이터가 바뀝니다.
+
+    <img src="../assets/screenshots/d05-action-browse.png" width="1000" alt="Choose the item you want the agent to run 창. 같은 이름의 nb_apply_decision이 여러 작업 영역에 보이고, 빨간 상자로 표시한 본인 작업 영역의 nb_apply_decision을 고릅니다." />
 
 5.  아래와 같이 입력하고 Next를 누릅니다. Action name은 영어로, Action description과 매개 변수 Description은 한국어로 입력합니다. Parameters의 `event_id`, `option_id`는 Notebook의 parameters 셀에서 자동으로 채워지므로 이름은 바꾸지 않고 Description만 입력합니다.
 
@@ -157,9 +159,13 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
     | `event_id`의 Description | `담당자가 승인한 위험 이벤트 ID입니다. LimitRiskEvent.event_id 값을 전달합니다.` |
     | `option_id`의 Description | `담당자가 승인한 추천 리밸런싱안 ID입니다. LimitRiskEvent.recommended_option_id 값을 전달합니다.` |
 
+    <img src="../assets/screenshots/d05-action-details.png" width="1000" alt="Add action의 Action details. 빨간 상자로 표시한 Fabric item nb_apply_decision, Action name ApplyRebalanceOption, Parameters의 event_id와 option_id 설명이 입력되어 있습니다." />
+
 6.  Review and create에서 Action type이 `Notebook`, Item name이 `nb_apply_decision`, Workspace가 본인 작업 영역이고 Parameters가 2개인지 확인한 뒤 Create를 누릅니다.
 
-    예상 결과: Actions에 `ApplyRebalanceOption`이 Action connected 상태로 보입니다.
+    예상 결과: Knowledge에 `eh_am`(KQL Database), Actions에 `ApplyRebalanceOption`이 Action connected 상태로 보이고, Generate playbook 버튼이 활성화됩니다.
+
+    <img src="../assets/screenshots/d05-agent-setup.png" width="800" alt="Agent setup. 빨간 상자로 표시한 Knowledge의 eh_am(KQL Database), Actions의 ApplyRebalanceOption(Action connected), 오른쪽 위 Generate playbook 버튼이 있습니다." />
 
 7.  도구 모음 왼쪽의 저장 아이콘을 누릅니다.
 

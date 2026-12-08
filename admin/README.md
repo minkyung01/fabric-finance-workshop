@@ -19,7 +19,7 @@ Workshop 환경을 준비하고 정리하는 관리자용 문서입니다. 참�
 
 | 리소스 | 값 |
 |---|---|
-| Fabric 용량 | 유료 F SKU. F8 이상을 권장하고 최소 F2입니다. Operations agent는 평가판(Trial) 용량, East US 지역, 고객 관리형 키(CMK)를 쓰는 작업 영역에서 쓸 수 없습니다. Spark는 1 CU당 2 vCore를 쓰므로 F2는 4 vCore(버스트 20), F8은 16 vCore(버스트 48)입니다. 한도를 넘으면 Notebook 실행이 HTTP 430 오류로 거절되므로, 참가자가 동시에 실행해도 여유가 있는지 리허설 때 Capacity Metrics 앱으로 확인합니다. |
+| Fabric 용량 | 유료 F SKU. F8 이상을 권장하고 최소 F2입니다. 공식 문서는 Operations agent를 평가판(Trial) 용량, East US 지역, 고객 관리형 키(CMK)를 쓰는 작업 영역에서 쓸 수 없다고 안내합니다. 리허설(Korea Central 평가판 용량)에서는 Operations agent 만들기, 지식·액션 추가까지 됐지만 Start 뒤 감시·알림은 Teams가 없어 확인하지 못했으므로 본 실습은 유료 F SKU로 진행합니다. Spark는 1 CU당 2 vCore를 쓰므로 F2는 4 vCore(버스트 20), F8은 16 vCore(버스트 48)입니다. 한도를 넘으면 Notebook 실행이 HTTP 430 오류로 거절되므로, 참가자가 동시에 실행해도 여유가 있는지 리허설 때 Capacity Metrics 앱으로 확인합니다. |
 | 참가자 계정 | `p011`부터 참가자 수만큼 실습 테넌트에 미리 만듭니다(예: `p011@contoso.com`). 아래 스크립트는 계정을 만들지 않습니다. |
 | 라이선스 | F SKU 용량의 작업 영역에서는 Fabric(무료) 라이선스로 충분합니다. Power BI 항목을 쓰지 않으므로 Pro가 필요 없습니다. 04장의 M365 Copilot에는 사용하는 사람마다 Microsoft Copilot 라이선스나 Office 365 상업용 구독 사용자 라이선스가 필요합니다. 05장은 Teams를 씁니다. Microsoft Fabric (Free)만 있는 계정에는 Copilot과 Teams가 모두 없습니다. Microsoft 365 관리 센터의 결제 > 서비스 구매에서 Teams가 포함된 Microsoft 365 요금제 체험판을 추가하면 Copilot Chat과 Teams를 쓸 수 있습니다. 다만 Microsoft 365 Copilot 라이선스가 없는 사용자는 조직 데이터를 쓰는 에이전트를 종량제로만 쓸 수 있고, 이 기능은 기본으로 꺼져 있어 Copilot Studio 청구 정책을 연결해야 합니다([Copilot Chat 에이전트 관리](https://learn.microsoft.com/en-us/copilot/manage/manage-agents-copilot-chat)). 라이선스를 준비하지 못하면 04장 5단계는 강사 시연이나 화면 캡처로 대신하고, 참가자는 Fabric의 Data agent 테스트 채팅까지 진행합니다. Teams도 없으면 05장 6–7단계의 Teams 제안·승인을 강사 시연으로 대신하고, 참가자는 `nb_apply_decision`을 기본 매개 변수(`LIM-BDST01-20261113`, `OPT-S4`)로 직접 실행해 8단계부터 확인합니다([05장 Troubleshooting](../docs/05-operations-agent.md#troubleshooting)). 체험판을 시작할 때 본인 확인용 카드를 등록해야 하는데, 리허설 테넌트에서는 청구지 국가가 테넌트의 결제 계정 국가(미국)로 잠겨 있어 한국 카드로 등록하지 못했습니다. 실습 테넌트를 고를 때 결제 계정 국가를 확인합니다. |
 | 작업 영역 | 참가자마다 `ws-pNNN` 1개. 참가자에게 Contributor 역할을 줍니다. |
@@ -206,7 +206,7 @@ Notebook 원본은 `notebooks/src/`에 있습니다. 원본을 고치면 `python
 | 02 | Notebook 실행 결과(원천 10개 행 수, V01–V04, 정상이 아닌 한도 점검 3행), Notebook 작업을 추가한 파이프라인, 일정 설정, 검증 실패(V04) 실행의 오류 |
 | 03 | Ontology Get started |
 | 04 | M365 Copilot(Teams) 답변 |
-| 05 | KQL `open` 행, `oa_am`의 Knowledge·Actions·Playbook, Teams 승인 카드, Confirm, Monitor, KQL 3행(open·approved·resolved), SQL 결과, Stop |
+| 05 | KQL `open` 행, `oa_am`의 Playbook, Teams 승인 카드, Confirm, Monitor, KQL 3행(open·approved·resolved), SQL 결과, Stop |
 | 06 | Fabric app 대시보드(요약, 주의·초과 대상, 리밸런싱안 비교, 위험 이벤트), `rayfin up` 결과, App 항목의 Share 화면 |
 | 07 | 다시 물은 답변(Q2·Q5·Q6), 최종 상태(`ops.limit_check`의 BDST01 Tailspin건설 2.84% 주의, `ops.trade_log` 1행) |
 

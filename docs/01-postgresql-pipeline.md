@@ -27,7 +27,7 @@
 2.  왼쪽 Workspaces / 작업 영역을 누르고 본인 작업 영역 `ws-pNNN`을 엽니다.
 3.  오른쪽 위 Workspace settings / 작업 영역 설정을 누르고 왼쪽 목록에서 Workspace type / 작업 영역 유형을 누릅니다.
 
-    예상 결과: Current workspace type이 Fabric이고, Details에 관리자가 안내한 용량 이름과 SKU가 보입니다. Trial이나 Pro로 표시되면 Ontology·Data agent·Operations agent 단계를 진행할 수 없으니 관리자에게 알립니다. 확인했으면 X로 설정 창을 닫습니다.
+    예상 결과: Current workspace type이 Fabric이고, Details에 관리자가 안내한 용량 이름과 SKU가 보입니다. Pro로 표시되면 Ontology·Data agent·Operations agent 단계를 진행할 수 없으니 관리자에게 알립니다. 관리자가 안내한 용량과 다르게 표시되어도 알립니다. 확인했으면 X로 설정 창을 닫습니다.
 
 4.  작업 영역 목록에 관리자가 미리 넣어 둔 아래 항목이 있는지 확인합니다.
 
