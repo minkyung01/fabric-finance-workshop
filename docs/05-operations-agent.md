@@ -38,7 +38,7 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 이 테이블은 상태 이력입니다. 같은 `event_id`의 상태가 바뀔 때 새 행을 추가하고, 시간 열 `status_time`으로 순서를 구분합니다. Operations agent는 데이터의 시간 값으로 새로 들어온 행을 찾으므로 시간 열이 꼭 있어야 합니다.
 
 1.  작업 영역에서 + New item → Eventhouse를 고르고 Name에 `eh_am`을 입력해 Create를 누릅니다. 1–2분 뒤 Eventhouse가 열리고 같은 이름의 KQL Database `eh_am`과 KQL Queryset `eh_am_queryset`이 함께 만들어집니다. 이름은 바꾸지 않습니다. `03_risk_event`와 `nb_apply_decision`이 `eh_am`을 이름으로 찾기 때문입니다.
-2.  작업 영역에서 `eh_am_queryset`을 엽니다. 목록에 없으면 + New item → KQL Queryset을 고르고 Name에 `eh_am_queryset`을 입력해 Create를 누른 뒤, 데이터 원본을 고르는 창의 OneLake catalog에서 Location이 본인 작업 영역인 KQL Database `eh_am`을 골라 Connect를 누릅니다.
+2.  `eh_am_queryset`을 엽니다. Eventhouse 왼쪽 KQL databases의 `eh_am` 아래에 있고, 작업 영역 목록에서 열어도 됩니다. 목록에 없으면 + New item → KQL Queryset을 고르고 Name에 `eh_am_queryset`을 입력해 Create를 누른 뒤, 데이터 원본을 고르는 창의 OneLake catalog에서 Location이 본인 작업 영역인 KQL Database `eh_am`을 골라 Connect를 누릅니다.
 3.  편집 창의 내용을 지우고 아래 명령 전체를 붙여 넣은 뒤 Run을 누릅니다.
 
     ``` text
@@ -71,13 +71,17 @@ Operations agent가 감시하는 것은 Lakehouse가 아니라 Eventhouse의 `Li
 
 예상 결과: Done이 표시되고 왼쪽 Tables 아래에 `LimitRiskEvent`가 생깁니다. 결과 창의 TableName이 `LimitRiskEvent`인 1행은 생성된 테이블의 스키마 정보이며, 위험 이벤트가 들어왔다는 뜻은 아닙니다. 실제 이벤트는 5단계에서 보냅니다.
 
+<img src="../assets/screenshots/d05-table-created.png" width="1000" alt="KQL Queryset 화면. 빨간 상자로 표시한 eh_am_queryset에서 명령을 붙여 넣고 Run을 누르면 결과 창에 Done이 표시되고, 왼쪽 Tables 아래에 LimitRiskEvent가 생깁니다." />
+
 ## 2. 승인 반영 Notebook 확인
 
 승인할 때(7단계) 실행될 `nb_apply_decision`을 먼저 확인합니다. Operations agent가 넘기는 `event_id`, `option_id`로 위험 이벤트와 추천안을 확인한 뒤 체결 기록 → Eventhouse `approved` → `01_ingest_validate` 재실행 → `resolved`를 차례로 처리합니다. 지금은 열어서 확인만 하고 실행하지 않습니다.
 
 1.  작업 영역에서 `nb_apply_decision`을 엽니다.
-2.  [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결합니다.
-3.  매개 변수 셀이 parameters 셀이고 `event_id`, `option_id` 두 변수가 있는지 확인합니다.
+2.  [02장 1단계](02-notebook-operations.md#1-notebook을-lakehouse에-연결하고-직접-실행)와 같은 방법으로 본인 `lh_am`을 기본 Lakehouse로 연결합니다. OneLake catalog 목록에는 `lh_am` 두 줄 외에 `eh_am`과 `ont_am_eh_`로 시작하는 KQL Database도 보입니다. 아이콘이 Lakehouse인 `lh_am`을 고릅니다.
+3.  매개 변수 셀이 parameters 셀이고 `event_id`, `option_id` 두 변수가 있는지 확인합니다. 셀 오른쪽 아래에 Parameters가 표시됩니다.
+
+    <img src="../assets/screenshots/d05-apply-params.png" width="1000" alt="nb_apply_decision의 첫 두 셀. 제목 리밸런싱안 승인 반영 아래 빨간 상자로 표시한 매개 변수 셀에 event_id와 option_id가 있고 오른쪽 아래에 Parameters가 표시됩니다." />
 4.  아래로 내려 제목 4개와 하는 일을 확인합니다.
 
     | 제목 | 하는 일 |

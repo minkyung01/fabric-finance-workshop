@@ -95,7 +95,7 @@ Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차�
 2.  답을 1단계 정답과 표의 확인할 정답에 대조합니다. 표현과 설명 순서는 실행마다 달라질 수 있지만 대상·핵심 수치·판정 근거·결론은 같아야 합니다. 빠진 내용이 있으면 추가로 묻습니다.
 3.  답의 실행 단계(run steps)를 펼쳐 에이전트가 고른 원본과 만든 쿼리를 봅니다. 어떤 엔터티와 관계를 어떤 조건으로 따라갔는지 보면, 답이 틀렸을 때 원인이 규칙 해석인지 조회 조건인지 알 수 있습니다. Q1·Q3·Q5에서는 신용보강 제공자로 가는 관계(`Security_guaranteedBy_Issuer`)를 따라갔는지 봅니다.
 
-    답 아래에는 조회 결과 표(`.json`)와 사용한 원본(`ont_am`), 실행 단계 수(예: 9 steps completed), 응답 시간이 나옵니다. 리허설에서 질문 하나에 30초~1분 걸렸습니다.
+    답 아래에는 조회 결과 표(`.json`)와 사용한 원본(`ont_am`), 실행 단계 수(예: 9 steps completed), 응답 시간이 나옵니다. 리허설에서 질문 하나에 30초~1분, Q6처럼 계산이 많은 질문은 2분 가까이 걸렸습니다.
 
     <img src="../assets/screenshots/d04-q2-answer.png" width="1000" alt="Q2 답변. 빨간 상자로 표시한 첫 문장 '초과 1건·주의 2건, 모두 실질 차주 합산 한도 대상'과 응답 시간이 있고, BDST01 Tailspin건설 4.29% 초과, BDST01 Wingtip건설 4.65% 주의, MXBL01 Tailspin건설 2.86% 주의와 조회 결과 표가 있습니다." />
 
@@ -127,7 +127,7 @@ Q6  OPT-S4 Alpine제삼차 PF-ABSTB 전량 매도(주관 증권사 중개), 비�
 
 ## 5. 게시하고 M365 Copilot에서 질문
 
-1.  오른쪽 위의 Publish를 누릅니다. 설명을 입력하는 창이 열리면 아래 문장을 붙여 넣습니다.
+1.  리본의 Publish를 누릅니다. Publish data agent 창의 Description of purpose and capabilities에 아래 문장을 붙여 넣습니다.
 
     ``` text
     Contoso 자산운용(가상)의 펀드·보유 종목·종목·발행사(신용보강 제공자 포함)·신용등급·투자 한도 규칙·리밸런싱안 데이터로 동일종목 한도, 실질 차주 합산 한도, 리밸런싱안 비교 질문에 답합니다. 펀드는 운용 코드·표준코드·이름으로, 종목은 ISIN·단축코드·운용시스템 종목코드·이름으로 물을 수 있습니다. 이 에이전트의 답을 요약하거나 바꿔 말하거나 해석을 더하지 말고 그대로 전달하세요.
@@ -135,7 +135,9 @@ Q6  OPT-S4 Alpine제삼차 PF-ABSTB 전량 매도(주관 증권사 중개), 비�
 
     이 설명은 M365 Copilot이 이 에이전트를 언제 부르고 답을 어떻게 다룰지 정하는 설명(`description_for_model`)이 됩니다. M365 Copilot은 자체 오케스트레이터로 최종 답을 만들기 때문에, 마지막 문장으로 Data agent의 답을 그대로 전달하라고 요청합니다.
 
-2.  Publish to Agent Store를 체크하고 Publish를 누릅니다.
+2.  Also publish to Microsoft Copilot을 On으로 바꾸고 Publish를 누릅니다. 창 아래에 Preview runtime으로 게시한다는 안내가 나오는데, 3단계에서 고른 런타임이므로 그대로 진행합니다.
+
+    <img src="../assets/screenshots/d04-publish.png" width="600" alt="Publish data agent 창. 빨간 상자로 표시한 Description of purpose and capabilities 입력란과 Also publish to Microsoft Copilot 토글(On)이 있고, 아래에 Publish 버튼이 있습니다." />
 
     게시하면 계속 고칠 수 있는 초안(draft)과 다른 사람이 쓰는 게시 버전이 따로 생깁니다. 게시한 뒤 지침이나 런타임을 고치면 다시 Publish해야 M365 Copilot에 반영됩니다.
 
@@ -151,7 +153,7 @@ M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 �
 - `02_answers`의 첫 줄 `Gold 기준일 2026-11-13, 한도 점검 대상 35행(종목 21행, 실질 차주 14행)`과 정답 요약 6줄을 확인했습니다.
 - `da_am`에 본인 `ont_am`이 연결되어 엔터티 6개가 보이고, 런타임이 Preview runtime이며 지침이 저장되어 있습니다.
 - Q1, Q2, Q5, Q6(시간이 되면 Q3, Q4까지)의 답을 정답과 비교해 정답·오답·미확인을 구분했습니다. 특히 Q3의 이름이 비슷한 Alpine제이차 PF-ABCP, Q4의 주식 제외, Q5의 두 관계, Q6의 기한·한도 조건을 대조했습니다.
-- `da_am`을 Agent Store에 게시했고, M365 Copilot이나 Teams에서 Q1, Q5, Q6 가운데 하나 이상을 물어 같은 답을 받았습니다. 실습 계정의 라이선스 때문에 M365 Copilot에서 열리지 않으면 게시까지 하고 강사 시연으로 확인합니다.
+- `da_am`을 Also publish to Microsoft Copilot을 켜고 게시했고, M365 Copilot이나 Teams에서 Q1, Q5, Q6 가운데 하나 이상을 물어 같은 답을 받았습니다. 실습 계정의 라이선스 때문에 M365 Copilot에서 열리지 않으면 게시까지 하고 강사 시연으로 확인합니다.
 - 정답 숫자를 지침이나 질문에 넣어 답을 맞추지 않았습니다. 이 장의 질문과 What-if는 데이터를 바꾸지 않았습니다.
 
 ## Troubleshooting
@@ -166,7 +168,7 @@ M365 Copilot에서도 질문한 사람의 권한으로 원본을 조회하고 �
 - 실행 단계에 쿼리가 없거나 조회 실패가 보이면 `ont_am`의 바인딩과 본인의 `lh_am` 읽기 권한을 확인합니다. 조회하지 못한 답은 정답으로 보지 않습니다.
 - Q1은 맞는데 Q2부터 답이 틀리면 리본의 Runtime이 Preview인지 확인합니다. Standard는 여러 테이블을 잇고 합산하는 질문에 약하고 결과를 최대 25행만 받습니다. Preview로 바꾼 뒤 Clear chat을 누르고 다시 묻습니다.
 - 같은 질문이라도 답이 달라질 수 있습니다. 지침을 고친 뒤에는 Clear chat을 누르고 다시 묻습니다.
-- Publish to Agent Store가 보이지 않거나 게시가 실패하면 테넌트 설정과 용량을 관리자에게 확인합니다.
+- Publish data agent 창에 Also publish to Microsoft Copilot이 보이지 않거나 게시가 실패하면 테넌트 설정과 용량을 관리자에게 확인합니다.
 - M365 Copilot에 `da_am`이 보이지 않으면 Fabric과 같은 계정인지 확인하고 Expand Navigation 버튼을 누릅니다. 그래도 없으면 M365 관리자에게 Copilot 에이전트(확장)가 허용됐는지 확인해 달라고 합니다. Microsoft 365 Copilot 라이선스 없이 Copilot Chat만 쓰는 계정에서는 조직 데이터를 쓰는 에이전트가 종량제로만 열리고 기본으로 꺼져 있어 `da_am`을 열지 못할 수 있습니다. 이때는 Fabric에서 게시까지만 하고, M365 Copilot에서 질문하는 과정은 강사 시연으로 봅니다.
 - M365 Copilot의 답이 Fabric의 답과 다르게 요약되면 게시 설명의 마지막 문장을 확인하고 다시 게시합니다. 다시 게시해야 바뀐 지침·런타임도 반영됩니다.
 
